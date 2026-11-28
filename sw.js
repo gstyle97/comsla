@@ -1,5 +1,5 @@
 // ComSLA: funziona anche senza internet dopo il primo avvio
-const VERSIONE = 'comsla-v15';
+const VERSIONE = 'comsla-v16';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icona-192.png', './icona-512.png', './icona-maskable.png', './apple-touch-icon.png'];
 const ESTERNI = ['cdn.jsdelivr.net', 'storage.googleapis.com'];
 
