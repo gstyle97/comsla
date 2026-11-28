@@ -1,0 +1,65 @@
+# ComSLA
+
+**Comunicatore gratuito per persone con SLA** (e per chiunque faccia fatica a parlare e a usare le mani).
+Si usa con una normale webcam: **la testa muove il puntatore**, **chiudere gli occhi fa clic**.
+
+ComSLA è nato per una mamma con la SLA ed è un **progetto gratuito e senza scopo di lucro**.
+Chiediamo l'aiuto della comunità per **farlo conoscere** a chi ne ha bisogno e per **migliorarlo**.
+
+👉 **Usalo subito:** https://gstyle97.github.io/comsla
+
+---
+
+## Cosa fa
+
+- **Puntatore con la testa** e **clic chiudendo gli occhi** (oppure fermando il puntatore su un pulsante).
+- **Taratura a 5 punti**: si adatta a quanto la persona riesce a muovere la testa; sensibilità orizzontale e verticale regolabili.
+- **Tabella personale**, frasi rapide, bisogni, salute, sentimenti, persone, parole frequenti.
+- **Tastiera** con suggerimento delle parole.
+- **Voce**: legge ad alta voce frasi e messaggi con la sintesi vocale del computer.
+- **Frasi personalizzate**, salvate sul computer, esportabili e importabili.
+- **Pulsante AIUTO** con allarme sonoro e visivo.
+- **Internet**: pulsanti grandi per aprire siti e social (YouTube, Facebook, WhatsApp…), con siti aggiungibili.
+- **Telecomando TV Samsung** (Tizen, dal 2016): volume, canali, numeri, frecce, OK, spegnimento.
+- **Italiano e portoghese**.
+- **App installabile** e **funziona senza internet** dopo il primo avvio.
+- **Privacy**: le immagini della webcam vengono elaborate solo sul computer e non vengono inviate da nessuna parte. Impostazioni e frasi restano nel browser.
+
+## Come si usa
+
+1. Apri https://gstyle97.github.io/comsla con **Google Chrome** o **Microsoft Edge** su un computer con webcam.
+2. Premi **Installa come app** (oppure l'icona di installazione nella barra degli indirizzi).
+3. Premi **Avvia con la webcam**, consenti la fotocamera e fai la taratura: basta un **piccolo movimento** della testa verso ogni punto giallo.
+
+### Usare tutto il computer con la testa
+
+Per navigare liberamente su siti e social si può affiancare un programma gratuito che muove il mouse del computer con il viso, per esempio [Project Gameface](https://github.com/google/project-gameface) di Google.
+La webcam può essere usata da un solo programma alla volta: nella sezione **Internet** c'è il pulsante **Libera la webcam**; oppure si avvia ComSLA con **Usa solo il mouse**.
+
+### TV Samsung
+
+In **TV › Collega la TV**: inserisci l'indirizzo IP della TV, apri una volta la pagina indicata per accettare il certificato della TV, poi premi **Collega** e accetta sulla TV.
+TV e computer devono stare sulla stessa rete Wi‑Fi. La TV deve essere già accesa.
+
+## Come aiutare
+
+- **Condividilo** con associazioni, centri SLA, logopedisti, terapisti occupazionali, famiglie.
+- **Segnala problemi e idee** nella sezione [Issues](https://github.com/gstyle97/comsla/issues).
+- **Traduci** in altre lingue: tutti i testi sono nell'oggetto `TESTI` e le parole in `VOCI`, dentro `index.html`.
+- **Migliora il codice**: un solo file `index.html`, senza strumenti di compilazione. Le proposte di modifica (pull request) sono benvenute.
+- **Prova con altri televisori** (LG, Sony, Android TV…) e raccontaci cosa funziona.
+
+## Struttura
+
+| File | Contenuto |
+|---|---|
+| `index.html` | Tutta l'app: interfaccia, testi, tracciamento della testa (MediaPipe Face Landmarker), voce, TV |
+| `sw.js` | Funzionamento senza internet |
+| `manifest.webmanifest` | Installazione come app |
+| `icona-*.png` | Icone |
+
+## Avvertenze
+
+ComSLA **non è un dispositivo medico** e non sostituisce gli ausili prescritti. In caso di emergenza non affidarti solo al pulsante AIUTO.
+
+Ispirato all'esperienza di [eSLA](https://www.esla.it), comunicatore gratuito per persone con SLA.

@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ComSLA</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b2430">
+<link rel="icon" href="icona-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{
+  --bg:#eef1f4; --ink:#111827; --pane:#ffffff; --line:#c9d1da;
+  --accent:#ffd000; --ok:#1f8a4c; --sos:#c81e1e; --blue:#1f5fbf;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.3 "Segoe UI",Roboto,Arial,sans-serif;overflow:hidden;
+  display:grid;grid-template-rows:auto 1fr;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* Barra del messaggio */
+header{display:flex;gap:12px;padding:12px;background:#1b2430;align-items:stretch}
+#msg{flex:1;background:#fff;border-radius:16px;padding:10px 20px;font-size:clamp(26px,3vw,44px);font-weight:600;
+  display:flex;align-items:center;min-height:96px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#msg.vuoto{color:#8a94a3;font-weight:400}
+.hbtn{border:0;border-radius:16px;padding:0 22px;font-size:clamp(18px,1.7vw,26px);font-weight:700;min-width:120px;background:#e8edf3}
+.hbtn.parla{background:var(--ok);color:#fff;min-width:170px}
+.hbtn.sos{background:var(--sos);color:#fff;min-width:150px}
+.hbtn.pausa{background:#6b7280;color:#fff}
+
+/* Corpo */
+main{display:grid;grid-template-columns:230px 1fr;gap:12px;padding:12px;min-height:0}
+nav{display:flex;flex-direction:column;gap:6px;min-height:0}
+.cat{flex:1;border:3px solid transparent;border-radius:12px;font-size:19px;font-weight:700;text-align:left;padding:0 16px;
+  background:var(--pane);border-left:14px solid var(--c)}
+.cat.attiva{background:var(--c);color:#fff}
+#cam-box{position:relative;height:112px;border-radius:14px;overflow:hidden;background:#000;flex:none}
+#cam{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#stato{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px;padding:4px 8px}
+
+#contenuto{display:grid;grid-template-rows:1fr auto;gap:10px;min-height:0}
+#griglia{display:grid;gap:12px;min-height:0}
+.tile{border:3px solid var(--line);border-radius:18px;background:var(--pane);font-size:clamp(20px,2.3vw,34px);font-weight:650;
+  padding:8px 12px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;
+  border-top:12px solid var(--c,#9aa5b1);transition:transform .08s}
+.tile.parola{font-size:clamp(22px,2.6vw,38px)}
+.tile.vuota{visibility:hidden}
+.tile.speciale{background:#e7f0ff;border-color:var(--blue);color:var(--blue)}
+.tile.elimina{background:#ffe9e9;border-color:var(--sos)}
+.tile.tasto{font-size:clamp(26px,3vw,44px);border-top-width:3px}
+.tile.sugg{background:#fff8d6;border-top-color:#d9a400}
+#pagine{display:flex;gap:12px;align-items:stretch;height:84px}
+#pagine .tile{flex:1;font-size:26px;border-top-width:3px}
+#pagine .info{flex:2;display:flex;align-items:center;justify-content:center;font-size:22px;color:#4b5563}
+
+/* Elemento sotto il puntatore */
+.hover{outline:8px solid var(--accent);outline-offset:-2px;transform:scale(1.03);box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:2;position:relative}
+
+/* Puntatore */
+#cur{position:fixed;left:0;top:0;width:84px;height:84px;margin:-42px 0 0 -42px;pointer-events:none;z-index:1000;display:none}
+#cur svg{width:100%;height:100%}
+#cur .dot{fill:rgba(255,208,0,.35);stroke:#111;stroke-width:3}
+#cur .ring{fill:none;stroke:#1f8a4c;stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+body.in-pausa #cur{opacity:.25}
+
+/* Finestre */
+.velo{position:fixed;inset:0;background:rgba(10,15,25,.72);display:none;align-items:center;justify-content:center;z-index:500;padding:20px}
+.velo.aperto{display:flex}
+.finestra{background:#fff;border-radius:22px;padding:20px 24px;width:min(1100px,100%);max-height:100%;overflow:auto}
+.finestra h2{margin:0 0 10px;font-size:30px}
+.finestra p{font-size:20px;margin:8px 0}
+.doppio{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+@media(max-width:900px){.doppio{grid-template-columns:1fr}}
+.riga{display:grid;grid-template-columns:1fr 64px 100px 64px;gap:8px;align-items:center;margin:5px 0}
+.riga .tile.scelta{grid-column:2/5;height:54px;font-size:20px}
+.riga .lab{font-size:18px;font-weight:600;line-height:1.2}
+.riga .val{font-size:22px;text-align:center;font-weight:700}
+.riga .tile{height:54px;font-size:28px;border-top-width:3px;padding:4px}
+.azioni{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.azioni .tile{flex:1;min-width:150px;height:72px;font-size:21px;border-top-width:3px}
+textarea{width:100%;font:inherit;font-size:26px;padding:12px;border-radius:12px;border:3px solid var(--line);min-height:110px}
+#avvio .finestra{max-width:900px}
+#avvio ol{font-size:20px;line-height:1.5}
+#calib{position:fixed;inset:0;z-index:900;display:none;align-items:center;justify-content:center;flex-direction:column;
+  background:rgba(10,15,25,.85);color:#fff;font-size:34px;text-align:center;gap:24px}
+#calib .bersaglio{position:fixed;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 14px rgba(255,208,0,.3);transition:left .5s,top .5s}
+#calib-testo{max-width:900px;padding:0 20px}
+#calib-barra{width:320px;height:14px;border-radius:7px;background:rgba(255,255,255,.2);overflow:hidden}
+#calib-barra div{height:100%;width:0;background:var(--ok)}
+#banner-pausa{position:fixed;left:50%;top:130px;transform:translateX(-50%);background:#6b7280;color:#fff;padding:14px 28px;
+  border-radius:14px;font-size:24px;display:none;z-index:400;text-align:center}
+body.in-pausa #banner-pausa{display:block}
+#sos-flash{position:fixed;inset:0;border:18px solid var(--sos);pointer-events:none;display:none;z-index:999}
+.comunita{background:#fdf2f8;border:2px solid #d6336c;border-radius:14px;padding:12px 16px;font-size:17px;margin:12px 0}
+.comunita a{color:#9d174d;font-weight:700}
+.campo{width:100%;font:inherit;font-size:24px;padding:10px 12px;border-radius:12px;border:3px solid var(--line);margin:4px 0 10px}
+#pagine .stato-tv{flex:3;display:flex;align-items:center;justify-content:center;font-size:20px;color:#374151;background:#fff;border-radius:14px;padding:0 12px;text-align:center}
+.tile.tv{font-size:clamp(20px,2.2vw,30px)}
+.tile.sito{flex-direction:column;gap:4px}
+.tile.sito small{font-size:15px;font-weight:500;color:#6b7280}
+</style>
+</head>
+<body>
+
+<header>
+  <div id="msg" class="vuoto"></div>
+  <button class="hbtn parla" data-act="parla" data-txt="parla"></button>
+  <button class="hbtn" data-act="cancella" data-txt="canc"></button>
+  <button class="hbtn" data-act="svuota" data-txt="svuota"></button>
+  <button class="hbtn sos" data-act="sos" data-txt="aiuto"></button>
+  <button class="hbtn pausa" data-act="pausa" data-txt="pausa"></button>
+  <button class="hbtn" data-act="impostazioni" data-txt="imp"></button>
+</header>
+
+<main>
+  <nav id="nav"></nav>
+  <section id="contenuto">
+    <div id="griglia"></div>
+    <div id="pagine"></div>
+  </section>
+</main>
+
+<div id="cur"><svg viewBox="0 0 84 84"><circle class="dot" cx="42" cy="42" r="22"/><circle class="ring" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2"/></svg></div>
+<div id="banner-pausa" data-txt="pausaBanner"></div>
+<div id="sos-flash"></div>
+<div id="calib"><div id="calib-testo"></div><div id="calib-barra"><div></div></div><div class="bersaglio" id="bersaglio"></div></div>
+
+<div class="velo" id="modale"><div class="finestra" id="modale-corpo"></div></div>
+
+<div class="velo aperto" id="avvio"><div class="finestra">
+  <div class="azioni" style="margin:0 0 14px">
+    <button class="tile" id="lingua-it" style="height:60px">Italiano</button>
+    <button class="tile" id="lingua-pt" style="height:60px">Português</button>
+  </div>
+  <h2 data-txt="avvioTitolo"></h2>
+  <ol id="avvio-lista"></ol>
+  <p style="font-size:17px;color:#4b5563" data-txt="avvioNota"></p>
+  <div class="comunita" id="comunita"></div>
+  <div class="azioni">
+    <button class="tile speciale" id="btn-avvia" data-txt="avviaCam"></button>
+    <button class="tile" id="btn-mouse" data-txt="soloMouse"></button>
+    <button class="tile speciale" id="btn-installa" data-txt="installa" style="display:none"></button>
+  </div>
+  <p id="avvio-errore" style="color:var(--sos);font-weight:700"></p>
+</div></div>
+
+<input type="file" id="file-import" accept=".json,application/json" style="display:none">
+
+<script>
+{
+/* ================= TESTI DELL'INTERFACCIA ================= */
+const TESTI = {
+ it:{
+  placeholder:'Il messaggio appare qui', parla:'Parla', canc:'⌫ Parola', svuota:'Svuota', aiuto:'AIUTO', pausa:'Pausa', imp:'Impostazioni',
+  pausaBanner:'In pausa – tieni gli occhi chiusi 3 secondi per riprendere',
+  avvioTitolo:'ComSLA – comunica con la testa e gli occhi',
+  avvioLista:['Posiziona la webcam davanti al viso, con una buona luce frontale.',
+    'Premi <b>Avvia con la webcam</b> e consenti l\'accesso alla fotocamera.',
+    'La prima volta c\'è una taratura: il punto giallo appare al centro, in alto, in basso, a sinistra e a destra. Basta un <b>piccolo movimento</b> della testa verso il punto. Dalla volta dopo serve solo guardare il centro.',
+    '<b>Muovi la testa</b> per spostare il puntatore. <b>Chiudi gli occhi</b> un attimo (più di un battito normale) per premere il pulsante evidenziato.',
+    'Sensibilità, tempi e lingua si regolano in <b>Impostazioni</b>.'],
+  avvioNota:'Serve la connessione a internet all\'avvio (per il riconoscimento del viso). Va aperto in Google Chrome o Microsoft Edge, non dentro l\'anteprima della chat. Le frasi aggiunte restano salvate in questo browser su questo computer.',
+  avviaCam:'Avvia con la webcam', soloMouse:'Usa solo il mouse', caricamento:'Caricamento…', riprova:'Riprova',
+  camSpenta:'Webcam spenta', visoNo:'Viso non visibile', occhiChiusi:'Occhi chiusi', visoOk:'Viso rilevato',
+  indietro:'◀ Indietro', avanti:'Avanti ▶', pagina:'Pagina {a} di {b}',
+  salvaMsg:'Salva il messaggio come frase', nuova:'+ Scrivi nuova frase', eliminaOn:'Elimina frasi', eliminaOff:'Fine eliminazione',
+  nessuna:'Nessuna frase ancora. Chi assiste può usare «Scrivi nuova frase».', spazio:'Spazio',
+  elimTitolo:'Eliminare questa frase?', elimSi:'Sì, elimina',
+  nuovaTitolo:'Nuova frase o parola', nuovaNota:'Scrivi il testo con la tastiera del computer (per chi assiste).',
+  dove:'Dove metterla', tipo:'Tipo', tipoFrase:'Frase (si pronuncia subito)', tipoParola:'Parola (si aggiunge al messaggio)', salva:'Salva', annulla:'Annulla',
+  impTitolo:'Impostazioni', i_gain:'Sensibilità orizzontale', i_gainV:'Sensibilità verticale', i_smooth:'Fluidità del puntatore',
+  i_close:'Tempo con gli occhi chiusi per cliccare', i_soglia:'Quanto chiusi devono essere gli occhi', i_dwell:'Tempo di sosta (modalità sosta)', i_rate:'Velocità della voce',
+  s_lingua:'Lingua', s_modo:'Come si clicca', o_occhi:'Chiudendo gli occhi', o_sosta:'Fermando il puntatore', o_entrambi:'Tutti e due',
+  s_unOcchio:'Occhi da chiudere', o_due:'Tutti e due', o_uno:'Ne basta uno', s_specchio:'Direzione orizzontale', s_invY:'Direzione verticale',
+  o_normale:'Normale', o_invertita:'Invertita', s_ogni:'Pronuncia ogni parola', s_suono:'Suono al clic', s_cam:'Mostra la webcam',
+  si:'Sì', no:'No', voce:'Voce', prova:'Prova', predefVoce:'Predefinita',
+  ricalCentro:'Ricalibra il centro', ricalTutto:'Taratura completa', esporta:'Esporta frasi', importa:'Importa frasi', valori:'Valori iniziali', chiudi:'Chiudi',
+  cal_c:'Guarda il punto giallo al centro, con la testa in posizione comoda',
+  cal_su:'Ora muovi appena la testa verso il punto in alto: basta un piccolo movimento',
+  cal_giu:'Ora muovi appena la testa verso il punto in basso', cal_sx:'Ora muovi appena la testa verso il punto a sinistra',
+  cal_dx:'Ora muovi appena la testa verso il punto a destra', calNoViso:'Non vedo il viso: avvicinati alla webcam e accendi una luce davanti',
+  dSos:'Aiuto! Ho bisogno di aiuto, venite subito!', dSalvata:'Frase salvata', dVuoto:'Il messaggio è vuoto', dProva:'Ciao, questa è la mia voce',
+  erAnteprima:'Il programma è aperto dentro un\'anteprima (per esempio nella chat di Claude), che blocca webcam e internet. Scarica il file sul computer e aprilo con doppio clic in Google Chrome.',
+  erWebcam:'La webcam non si avvia: controlla che sia collegata, che nessun altro programma la stia usando e di aver premuto «Consenti».',
+  erRete:'Non riesco a scaricare il riconoscimento del viso (passo: {f}). Controlla la connessione a internet; se c\'è un antivirus o un blocco pubblicità, prova a disattivarlo.',
+  fileNo:'File non valido', installa:'Installa come app', salvAuto:'Le impostazioni e le frasi si salvano da sole su questo computer.',
+  c_tabella:'Tabella', c_rapide:'Rapide', c_bisogni:'Bisogni', c_salute:'Salute', c_sentimenti:'Sentimenti', c_persone:'Persone', c_parole:'Parole', c_tastiera:'Tastiera', c_internet:'Internet', c_tv:'TV', c_mie:'Le mie frasi',
+  comunita:'<b>ComSLA è un progetto gratuito e senza scopo di lucro</b>, nato per una mamma con la SLA. Chiediamo l\'aiuto della comunità per <b>farlo conoscere</b> a chi ne ha bisogno e per <b>migliorarlo</b>: segnalazioni, idee, traduzioni e codice sono benvenuti su <a href="{url}" target="_blank" rel="noopener">{url}</a>.',
+  info:'Informazioni', infoTitolo:'Informazioni su ComSLA',
+  infoTesto:'ComSLA non è un dispositivo medico. Per usare tutto il computer con la testa (siti, social, video) si può affiancare un programma gratuito che muove il mouse con il viso, per esempio Project Gameface di Google: in quel caso ComSLA va usato con «Usa solo il mouse», perché la webcam può essere usata da un solo programma alla volta.',
+  aggSito:'+ Aggiungi sito', elimSiti:'Elimina siti', nomeSito:'Nome', indirizzo:'Indirizzo (es. https://www.youtube.com)',
+  sitoBloccato:'Il browser ha bloccato l\'apertura del sito.', sitoBloccatoNota:'Chi assiste: clicca sull\'icona nella barra degli indirizzi e scegli «Consenti sempre popup e reindirizzamenti». Intanto puoi aprirlo da qui:',
+  apri:'Apri', liberaCam:'Libera la webcam', riaccendiCam:'Riaccendi la webcam',
+  tvImp:'Collega la TV', tvTitolo:'TV Samsung', tvNota:'Funziona con le TV Samsung con sistema Tizen (dal 2016 in poi), sulla stessa rete Wi‑Fi del computer. La TV deve essere accesa: da spenta non si può accendere via rete.',
+  tvIp:'Indirizzo IP della TV (sulla TV: Impostazioni › Generali › Rete › Stato rete › Impostazioni IP)',
+  tvPasso1:'1. Apri questa pagina e scegli «Avanzate › Procedi» (serve una sola volta):', tvPasso2:'2. Premi «Collega» e sulla TV scegli «Consenti». Se Chrome chiede di accedere alla rete locale, scegli «Consenti».',
+  tvCollega:'Collega', tvProva:'Prova (volume +)', tvStatoNo:'TV non collegata', tvStatoAtt:'Collegamento… accetta sulla TV', tvStatoOk:'TV collegata', tvStatoErr:'Non riesco a collegare la TV: controlla IP, rete e i passi in «Collega la TV»',
+  tvNegato:'La TV ha rifiutato il collegamento: sulla TV vai in Impostazioni › Generali › Gestione dispositivi esterni e consenti ComSLA',
+  t_volsu:'Volume +', t_volgiu:'Volume −', t_chsu:'Canale +', t_chgiu:'Canale −', t_muto:'Muto', t_ok:'OK', t_indietro:'Indietro', t_home:'Home', t_fonte:'Sorgente', t_menu:'Menu', t_spegni:'Spegni TV'
+ },
+ pt:{
+  placeholder:'A mensagem aparece aqui', parla:'Falar', canc:'⌫ Palavra', svuota:'Limpar', aiuto:'SOCORRO', pausa:'Pausa', imp:'Definições',
+  pausaBanner:'Em pausa – mantém os olhos fechados 3 segundos para continuar',
+  avvioTitolo:'ComSLA – comunica com a cabeça e os olhos',
+  avvioLista:['Coloca a webcam à frente do rosto, com boa luz de frente.',
+    'Carrega em <b>Iniciar com a webcam</b> e permite o acesso à câmara.',
+    'Da primeira vez há uma calibração: o ponto amarelo aparece ao centro, em cima, em baixo, à esquerda e à direita. Basta um <b>pequeno movimento</b> da cabeça para o ponto. Das vezes seguintes só é preciso olhar para o centro.',
+    '<b>Move a cabeça</b> para mexer o ponteiro. <b>Fecha os olhos</b> um momento (mais do que um piscar normal) para carregar no botão iluminado.',
+    'Sensibilidade, tempos e língua ajustam-se em <b>Definições</b>.'],
+  avvioNota:'É preciso ligação à internet ao iniciar (para o reconhecimento do rosto). Abre no Google Chrome ou Microsoft Edge, não dentro da pré-visualização do chat. As frases adicionadas ficam guardadas neste navegador, neste computador.',
+  avviaCam:'Iniciar com a webcam', soloMouse:'Usar só o rato', caricamento:'A carregar…', riprova:'Tentar de novo',
+  camSpenta:'Webcam desligada', visoNo:'Rosto não visível', occhiChiusi:'Olhos fechados', visoOk:'Rosto detetado',
+  indietro:'◀ Anterior', avanti:'Seguinte ▶', pagina:'Página {a} de {b}',
+  salvaMsg:'Guardar a mensagem como frase', nuova:'+ Escrever nova frase', eliminaOn:'Apagar frases', eliminaOff:'Terminar',
+  nessuna:'Ainda não há frases. Quem ajuda pode usar «Escrever nova frase».', spazio:'Espaço',
+  elimTitolo:'Apagar esta frase?', elimSi:'Sim, apagar',
+  nuovaTitolo:'Nova frase ou palavra', nuovaNota:'Escreve o texto com o teclado do computador (para quem ajuda).',
+  dove:'Onde a colocar', tipo:'Tipo', tipoFrase:'Frase (diz-se logo)', tipoParola:'Palavra (junta-se à mensagem)', salva:'Guardar', annulla:'Cancelar',
+  impTitolo:'Definições', i_gain:'Sensibilidade horizontal', i_gainV:'Sensibilidade vertical', i_smooth:'Suavidade do ponteiro',
+  i_close:'Tempo com os olhos fechados para clicar', i_soglia:'Quanto fechados têm de estar os olhos', i_dwell:'Tempo de paragem (modo paragem)', i_rate:'Velocidade da voz',
+  s_lingua:'Língua', s_modo:'Como se clica', o_occhi:'Fechando os olhos', o_sosta:'Parando o ponteiro', o_entrambi:'Os dois',
+  s_unOcchio:'Olhos a fechar', o_due:'Os dois', o_uno:'Basta um', s_specchio:'Direção horizontal', s_invY:'Direção vertical',
+  o_normale:'Normal', o_invertita:'Invertida', s_ogni:'Dizer cada palavra', s_suono:'Som ao clicar', s_cam:'Mostrar a webcam',
+  si:'Sim', no:'Não', voce:'Voz', prova:'Testar', predefVoce:'Predefinida',
+  ricalCentro:'Recalibrar o centro', ricalTutto:'Calibração completa', esporta:'Exportar frases', importa:'Importar frases', valori:'Valores iniciais', chiudi:'Fechar',
+  cal_c:'Olha para o ponto amarelo ao centro, com a cabeça numa posição confortável',
+  cal_su:'Agora mexe só um pouco a cabeça para o ponto de cima: basta um pequeno movimento',
+  cal_giu:'Agora mexe só um pouco a cabeça para o ponto de baixo', cal_sx:'Agora mexe só um pouco a cabeça para o ponto da esquerda',
+  cal_dx:'Agora mexe só um pouco a cabeça para o ponto da direita', calNoViso:'Não vejo o rosto: aproxima-te da webcam e acende uma luz à frente',
+  dSos:'Socorro! Preciso de ajuda, venham depressa!', dSalvata:'Frase guardada', dVuoto:'A mensagem está vazia', dProva:'Olá, esta é a minha voz',
+  erAnteprima:'O programa está aberto dentro de uma pré-visualização (por exemplo no chat do Claude), que bloqueia a webcam e a internet. Descarrega o ficheiro para o computador e abre-o com duplo clique no Google Chrome.',
+  erWebcam:'A webcam não arranca: verifica que está ligada, que nenhum outro programa a está a usar e que carregaste em «Permitir».',
+  erRete:'Não consigo descarregar o reconhecimento do rosto (passo: {f}). Verifica a ligação à internet; se houver antivírus ou bloqueador de anúncios, experimenta desativá-lo.',
+  fileNo:'Ficheiro inválido', installa:'Instalar como app', salvAuto:'As definições e as frases guardam-se sozinhas neste computador.',
+  c_tabella:'Tabela', c_rapide:'Rápidas', c_bisogni:'Necessidades', c_salute:'Saúde', c_sentimenti:'Sentimentos', c_persone:'Pessoas', c_parole:'Palavras', c_tastiera:'Teclado', c_internet:'Internet', c_tv:'TV', c_mie:'As minhas frases',
+  comunita:'<b>O ComSLA é um projeto gratuito e sem fins lucrativos</b>, nascido para uma mãe com ELA. Pedimos a ajuda da comunidade para o <b>dar a conhecer</b> a quem precisa e para o <b>melhorar</b>: sugestões, ideias, traduções e código são bem-vindos em <a href="{url}" target="_blank" rel="noopener">{url}</a>.',
+  info:'Informações', infoTitolo:'Sobre o ComSLA',
+  infoTesto:'O ComSLA não é um dispositivo médico. Para usar todo o computador com a cabeça (sites, redes sociais, vídeos) pode-se juntar um programa gratuito que move o rato com o rosto, por exemplo o Project Gameface da Google: nesse caso o ComSLA deve ser usado com «Usar só o rato», porque a webcam só pode ser usada por um programa de cada vez.',
+  aggSito:'+ Adicionar site', elimSiti:'Apagar sites', nomeSito:'Nome', indirizzo:'Endereço (ex. https://www.youtube.com)',
+  sitoBloccato:'O navegador bloqueou a abertura do site.', sitoBloccatoNota:'Quem ajuda: clica no ícone na barra de endereços e escolhe «Permitir sempre pop-ups e redirecionamentos». Entretanto podes abri-lo daqui:',
+  apri:'Abrir', liberaCam:'Libertar a webcam', riaccendiCam:'Voltar a ligar a webcam',
+  tvImp:'Ligar a TV', tvTitolo:'TV Samsung', tvNota:'Funciona com TVs Samsung com sistema Tizen (de 2016 em diante), na mesma rede Wi‑Fi do computador. A TV tem de estar ligada: desligada não se pode ligar pela rede.',
+  tvIp:'Endereço IP da TV (na TV: Definições › Geral › Rede › Estado da rede › Definições IP)',
+  tvPasso1:'1. Abre esta página e escolhe «Avançadas › Continuar» (só é preciso uma vez):', tvPasso2:'2. Carrega em «Ligar» e na TV escolhe «Permitir». Se o Chrome pedir acesso à rede local, escolhe «Permitir».',
+  tvCollega:'Ligar', tvProva:'Testar (volume +)', tvStatoNo:'TV não ligada', tvStatoAtt:'A ligar… aceita na TV', tvStatoOk:'TV ligada', tvStatoErr:'Não consigo ligar à TV: verifica o IP, a rede e os passos em «Ligar a TV»',
+  tvNegato:'A TV recusou a ligação: na TV vai a Definições › Geral › Gestor de dispositivos externos e permite o ComSLA',
+  t_volsu:'Volume +', t_volgiu:'Volume −', t_chsu:'Canal +', t_chgiu:'Canal −', t_muto:'Sem som', t_ok:'OK', t_indietro:'Voltar', t_home:'Início', t_fonte:'Fonte', t_menu:'Menu', t_spegni:'Desligar TV'
+ }
+};
+
+/* ================= PAROLE E FRASI ================= */
+const CATEGORIE = [
+  {id:'tabella', c:'#d6336c', tipo:'frase', cols:5, rows:5},
+  {id:'rapide', c:'#1f8a4c', tipo:'frase'},
+  {id:'bisogni', c:'#1f5fbf', tipo:'frase'},
+  {id:'salute', c:'#c2410c', tipo:'frase'},
+  {id:'sentimenti', c:'#9333ea', tipo:'frase'},
+  {id:'persone', c:'#b7791f', tipo:'parola'},
+  {id:'parole', c:'#0f766e', tipo:'parola'},
+  {id:'tastiera', c:'#374151', tipo:'tastiera'},
+  {id:'internet', c:'#0369a1', tipo:'siti'},
+  {id:'tv', c:'#111827', tipo:'tv'},
+  {id:'mie', c:'#6b21a8', tipo:'frase'},
+];
+const VOCI = {
+ it:{
+  tabella:['Bagno','Bere','Frutta','Yogurt','Naso','Viso','Orecchie','Mento','Piedi freddi','Sudore','Alzare','Sedere',
+    'Sdraiare','Fame','Pastina','Tosse','Enzo','Marta','Mattia','Sciroppo','Telefono','Banca','Televisione','TV','Battere petto'],
+  rapide:['Sì','No','Non lo so','Grazie','Per favore','Aspetta un momento','Puoi ripetere?','Va bene','Basta così',
+    'Ti voglio bene','Vieni qui','Lasciami riposare','Ho capito','Non ho capito','Dopo','Adesso'],
+  bisogni:['Ho sete','Ho fame','Devo andare in bagno','Ho bisogno di aspirare','Cambiami posizione','Sistemami il cuscino',
+    'Ho caldo','Ho freddo','Mettimi la coperta','Toglimi la coperta','Asciugami la bocca','Mi prude',
+    'Voglio alzarmi','Voglio sdraiarmi','Voglio dormire','Alza lo schienale','Abbassa lo schienale','Puliscimi gli occhiali',
+    'Accendi la luce','Spegni la luce','Apri la finestra','Chiudi la finestra','Accendi la TV','Spegni la TV',
+    'Cambia canale','Alza il volume','Abbassa il volume','Passami il telefono'],
+  salute:['Ho dolore','Mi fa male qui','Mi manca il respiro','Controlla la maschera','Controlla il ventilatore','Ho la nausea',
+    'Mi gira la testa','Sono stanca','Voglio la medicina','Chiama il dottore','Chiama l\'infermiera','Sto bene',
+    'Non sto bene','Ho mal di testa','Mi fa male la schiena','Mi fanno male le gambe','Ho la bocca secca','Ho bisogno di tossire'],
+  sentimenti:['Sono felice','Sono triste','Ho paura','Sono arrabbiata','Sono preoccupata','Mi annoio',
+    'Sono contenta di vederti','Mi manchi','Grazie di tutto','Scusa','Non ti preoccupare','Sono tranquilla',
+    'Abbracciami','Raccontami qualcosa','Voglio stare da sola','Resta con me'],
+  persone:['io','tu','Vincenzo','Enzo','Marta','Mattia','figlio','figlia','marito','nipote','sorella','fratello','dottore',
+    'infermiera','badante','fisioterapista','amica','vicina','prete','tutti','nessuno','lui','lei'],
+  parole:['sì','no','voglio','non','ho','sono','mi','ti','per favore','grazie','acqua','mangiare','bere','dormire','bagno',
+    'letto','sedia','televisione','telefono','occhiali','luce','finestra','coperta','cuscino','medicina','male','freddo',
+    'caldo','stanca','bene','più','meno','ancora','basta','adesso','dopo','oggi','domani','ieri','mattina','pomeriggio',
+    'sera','notte','casa','chi','cosa','dove','quando','perché','come','aiuto','aspetta','vieni','chiama','apri','chiudi',
+    'accendi','spegni','alza','abbassa','girami','testa','schiena','gamba','braccio','pancia','gola','bocca','occhi',
+    'naso','mano','piedi','e','con','di','a','il','la','un','una','qui','lì'],
+  frequenti:['che','non','per','sono','come','anche','questo','quello','molto','tutto','sempre','ancora','grazie',
+    'voglio','vorrei','posso','puoi','fammi','dammi','prendi','portami','andare','fare','vedere','sentire','parlare','chiamare'],
+  lettere:'A B C D E F G H I L M N O P Q R S T U V Z J K W X Y À È É Ì Ò Ù'.split(' ')
+ },
+ pt:{
+  tabella:['Casa de banho','Beber','Fruta','Iogurte','Nariz','Cara','Orelhas','Queixo','Pés frios','Suor','Levantar','Sentar',
+    'Deitar','Fome','Massinha','Tosse','Enzo','Marta','Mattia','Xarope','Telefone','Banco','Televisão','TV','Bater no peito'],
+  rapide:['Sim','Não','Não sei','Obrigada','Por favor','Espera um momento','Podes repetir?','Está bem','Chega',
+    'Gosto muito de ti','Anda cá','Deixa-me descansar','Percebi','Não percebi','Depois','Agora'],
+  bisogni:['Tenho sede','Tenho fome','Preciso de ir à casa de banho','Preciso de aspirar','Muda-me de posição','Ajeita-me a almofada',
+    'Tenho calor','Tenho frio','Põe-me o cobertor','Tira-me o cobertor','Limpa-me a boca','Tenho comichão',
+    'Quero levantar-me','Quero deitar-me','Quero dormir','Levanta a cabeceira','Baixa a cabeceira','Limpa-me os óculos',
+    'Acende a luz','Apaga a luz','Abre a janela','Fecha a janela','Liga a televisão','Desliga a televisão',
+    'Muda de canal','Aumenta o volume','Baixa o volume','Dá-me o telefone'],
+  salute:['Tenho dores','Dói-me aqui','Falta-me o ar','Verifica a máscara','Verifica o ventilador','Tenho náuseas',
+    'Estou tonta','Estou cansada','Quero o medicamento','Chama o médico','Chama a enfermeira','Estou bem',
+    'Não estou bem','Tenho dor de cabeça','Doem-me as costas','Doem-me as pernas','Tenho a boca seca','Preciso de tossir'],
+  sentimenti:['Estou feliz','Estou triste','Tenho medo','Estou zangada','Estou preocupada','Estou aborrecida',
+    'Fico contente por te ver','Tenho saudades tuas','Obrigada por tudo','Desculpa','Não te preocupes','Estou tranquila',
+    'Abraça-me','Conta-me alguma coisa','Quero estar sozinha','Fica comigo'],
+  persone:['eu','tu','Vincenzo','Enzo','Marta','Mattia','filho','filha','marido','neto','neta','irmã','irmão','médico',
+    'enfermeira','cuidadora','fisioterapeuta','amiga','vizinha','padre','todos','ninguém','ele','ela'],
+  parole:['sim','não','quero','tenho','estou','sou','me','te','por favor','obrigada','água','comer','beber','dormir',
+    'casa de banho','cama','cadeira','televisão','telefone','óculos','luz','janela','cobertor','almofada','medicamento','dor',
+    'frio','calor','cansada','bem','mal','mais','menos','ainda','chega','agora','depois','hoje','amanhã','ontem','manhã',
+    'tarde','noite','casa','quem','o quê','onde','quando','porquê','como','ajuda','espera','vem','chama','abre','fecha',
+    'liga','desliga','levanta','baixa','vira-me','cabeça','costas','perna','braço','barriga','garganta','boca','olhos',
+    'nariz','mão','pés','e','com','de','a','o','um','uma','aqui','ali'],
+  frequenti:['que','para','também','isto','isso','muito','tudo','sempre','queria','posso','podes','faz-me','dá-me',
+    'traz-me','ir','fazer','ver','ouvir','falar','chamar','preciso','gosto'],
+  lettere:'A B C D E F G H I J L M N O P Q R S T U V X Z K W Y Á Â Ã À Ç É Ê Í Ó Ô Õ Ú'.split(' ')
+ }
+};
+const VOCE_LANG = {it:'it-IT', pt:'pt-PT'};
+const URL_PROGETTO = 'https://github.com/gstyle97/comsla';
+const SITI = {
+  it:[['Google','https://www.google.it'],['YouTube','https://www.youtube.com'],['Facebook','https://www.facebook.com'],['Instagram','https://www.instagram.com'],
+      ['WhatsApp','https://web.whatsapp.com'],['RaiPlay','https://www.raiplay.it'],['Notizie ANSA','https://www.ansa.it'],['Meteo','https://www.ilmeteo.it']],
+  pt:[['Google','https://www.google.pt'],['YouTube','https://www.youtube.com'],['Facebook','https://www.facebook.com'],['Instagram','https://www.instagram.com'],
+      ['WhatsApp','https://web.whatsapp.com'],['RTP Play','https://www.rtp.pt/play'],['Notícias RTP','https://www.rtp.pt/noticias'],['Meteorologia IPMA','https://www.ipma.pt']]
+};
+const TASTI_TV = [ // griglia 6x5 del telecomando: [etichetta, tasto Samsung]; null = spazio vuoto
+  ['t_volsu','KEY_VOLUP'],['t_chsu','KEY_CHUP'],['t_fonte','KEY_SOURCE'],['@▲','KEY_UP'],['t_menu','KEY_MENU'],['t_muto','KEY_MUTE'],
+  ['t_volgiu','KEY_VOLDOWN'],['t_chgiu','KEY_CHDOWN'],['@◀','KEY_LEFT'],['t_ok','KEY_ENTER'],['@▶','KEY_RIGHT'],['t_indietro','KEY_RETURN'],
+  ['t_home','KEY_HOME'],null,null,['@▼','KEY_DOWN'],null,['t_spegni','KEY_POWER'],
+  ['@1','KEY_1'],['@2','KEY_2'],['@3','KEY_3'],['@4','KEY_4'],['@5','KEY_5'],['@6','KEY_6'],
+  ['@7','KEY_7'],['@8','KEY_8'],['@9','KEY_9'],['@0','KEY_0'],null,null
+];
+
+/* ================= STATO ================= */
+const PREDEF = {lingua:'it', gain:1.8, gainV:2.0, smooth:0.7, closeMs:700, soglia:0.5, modo:'occhi', dwellMs:1500, rate:0.95,
+  voci:{it:0, pt:0}, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:true, unOcchio:false, suono:true, ver:3};
+let imp = JSON.parse(JSON.stringify(PREDEF));
+let mie = [];          // {testo, cat, tipo, lingua}
+let calSalvata = null; // ampiezze dei movimenti della testa
+try{
+  const s = JSON.parse(localStorage.getItem('comunicatore_v2')||'null');
+  if(s){
+    if(s.imp) Object.assign(imp, s.imp);
+    if(Array.isArray(s.mie)) mie = s.mie;
+    if(s.cal) calSalvata = s.cal;
+    if(!s.imp || s.imp.ver !== 3){ imp.gain = PREDEF.gain; imp.gainV = PREDEF.gainV; imp.ver = 3; imp.voci = imp.voci || {it:0,pt:0}; }
+  } else {
+    const v1 = JSON.parse(localStorage.getItem('comunicatore_v1')||'{}');
+    if(Array.isArray(v1.mie)) mie = v1.mie;
+  }
+}catch(e){}
+mie.forEach(m => { if(!m.lingua) m.lingua = 'it'; });
+function salva(){ try{ localStorage.setItem('comunicatore_v2', JSON.stringify({imp, mie, cal:calSalvata})); }catch(e){} }
+
+let catAtt = 'tabella', pagina = 0, msg = '', eliminaModo = false, inPausa = false;
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T = (k, par) => {
+  let t = (TESTI[imp.lingua] && TESTI[imp.lingua][k] !== undefined) ? TESTI[imp.lingua][k] : TESTI.it[k];
+  if(par && typeof t === 'string') for(const p in par) t = t.replace('{'+p+'}', par[p]);
+  return t;
+};
+const L = () => VOCI[imp.lingua] || VOCI.it;
+
+function applicaTesti(){
+  document.documentElement.lang = imp.lingua;
+  document.querySelectorAll('[data-txt]').forEach(el => { el.textContent = T(el.dataset.txt); });
+  $('avvio-lista').innerHTML = T('avvioLista').map(x => `<li>${x}</li>`).join('');
+  $('comunita').innerHTML = T('comunita').split('{url}').join(URL_PROGETTO);
+  $('lingua-it').classList.toggle('speciale', imp.lingua==='it');
+  $('lingua-pt').classList.toggle('speciale', imp.lingua==='pt');
+  mostraMsg();
+}
+
+/* ================= VOCE E SUONI ================= */
+let voci = [];
+function caricaVoci(){
+  const tutte = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  const pref = imp.lingua;
+  voci = tutte.filter(v => v.lang && v.lang.toLowerCase().startsWith(pref));
+  if(pref === 'pt') voci.sort((a,b) => (b.lang==='pt-PT') - (a.lang==='pt-PT'));
+}
+if(window.speechSynthesis){ caricaVoci(); speechSynthesis.onvoiceschanged = caricaVoci; }
+function parla(t){
+  if(!t || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = VOCE_LANG[imp.lingua]; u.rate = imp.rate;
+  const v = voci[imp.voci[imp.lingua]||0];
+  if(v){ u.voice = v; u.lang = v.lang; }
+  speechSynthesis.speak(u);
+}
+let actx = null;
+function bip(f=880, d=0.08, vol=0.15){
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = f; g.gain.value = vol; o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + d);
+  }catch(e){}
+}
+function sos(){
+  const fl = $('sos-flash'); fl.style.display='block';
+  let n=0; const t = setInterval(()=>{ bip(n%2?660:990,0.35,0.35); if(++n>=6){clearInterval(t); fl.style.display='none';} },400);
+  setTimeout(()=>parla(T('dSos')), 2500);
+}
+
+/* ================= MESSAGGIO ================= */
+function mostraMsg(){
+  const m = $('msg');
+  m.textContent = msg || T('placeholder');
+  m.classList.toggle('vuoto', !msg);
+}
+function aggiungiParola(w){
+  msg = (msg && !msg.endsWith(' ') ? msg + ' ' : msg) + w;
+  mostraMsg();
+  if(imp.ogniParola) parla(w);
+}
+
+/* ================= DISEGNO DELLE SCHERMATE ================= */
+function vociCategoria(cat){
+  const base = (L()[cat.id] || []).map(t => ({testo:t, tipo:cat.tipo}));
+  const agg = mie.map((m,i)=>({...m, idx:i})).filter(m => m.cat === cat.id && m.lingua === imp.lingua);
+  return cat.id === 'mie' ? agg : base.concat(agg);
+}
+function renderNav(){
+  $('nav').innerHTML = CATEGORIE.map(c =>
+    `<button class="cat ${c.id===catAtt?'attiva':''}" style="--c:${c.c}" data-act="cat" data-id="${c.id}">${esc(T('c_'+c.id))}</button>`
+  ).join('') + `<div id="cam-box" style="display:${imp.mostraCam?'block':'none'}"><video id="cam" playsinline muted></video><div id="stato">${esc(T(stream?'visoOk':'camSpenta'))}</div></div>`;
+  if(stream){ $('cam').srcObject = stream; $('cam').play().catch(()=>{}); }
+}
+function render(){
+  const cat = CATEGORIE.find(c=>c.id===catAtt);
+  const g = $('griglia'), p = $('pagine');
+  if(cat.tipo === 'tastiera'){ renderTastiera(); return; }
+  if(cat.tipo === 'tv'){ renderTv(cat); return; }
+  if(cat.tipo === 'siti'){ renderSiti(cat); return; }
+  const elenco = vociCategoria(cat);
+  const speciali = [];
+  if(cat.id === 'mie'){
+    speciali.push({sp:'salvaMsg', testo:T('salvaMsg')});
+    speciali.push({sp:'nuova', testo:T('nuova')});
+    speciali.push({sp:'eliminaModo', testo: eliminaModo ? T('eliminaOff') : T('eliminaOn')});
+  }
+  const parola = cat.tipo === 'parola';
+  const cols = cat.cols || (parola ? 5 : 4), rows = cat.rows || (parola ? 4 : 3);
+  const per = cols*rows - speciali.length;
+  const tot = Math.max(1, Math.ceil(elenco.length / per));
+  if(pagina >= tot) pagina = tot-1;
+  const pezzo = elenco.slice(pagina*per, pagina*per+per);
+  g.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  g.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
+  const elim = eliminaModo && cat.id === 'mie';
+  let html = speciali.map(s => `<button class="tile speciale" data-act="${s.sp}">${esc(s.testo)}</button>`).join('');
+  html += pezzo.map(v => {
+    const cls = ['tile', v.tipo==='parola'?'parola':'', elim?'elimina':''].join(' ');
+    const act = elim ? 'chiediElimina' : (v.tipo==='parola'?'parola':'frase');
+    return `<button class="${cls}" style="--c:${cat.c}" data-act="${act}" data-t="${esc(v.testo)}" ${v.idx!==undefined?`data-idx="${v.idx}"`:''}>${esc(v.testo)}</button>`;
+  }).join('');
+  const vuote = cols*rows - speciali.length - pezzo.length;
+  if(cat.id==='mie' && !elenco.length)
+    html += `<div class="tile" style="font-size:20px;color:#6b7280;grid-column:span ${Math.min(2,vuote)}">${esc(T('nessuna'))}</div>`;
+  for(let i = (cat.id==='mie' && !elenco.length) ? 2 : 0; i<vuote; i++) html += '<div class="tile vuota"></div>';
+  g.innerHTML = html;
+  p.innerHTML = tot > 1
+    ? `<button class="tile" data-act="pag" data-d="-1">${esc(T('indietro'))}</button><div class="info">${esc(T('pagina',{a:pagina+1,b:tot}))}</div><button class="tile" data-act="pag" data-d="1">${esc(T('avanti'))}</button>`
+    : '';
+}
+function suggerimenti(){
+  const parz = (msg.split(' ').pop() || '').toLowerCase();
+  const d = L();
+  if(!parz) return imp.lingua==='pt' ? ['eu','quero','tenho','por favor'] : ['io','voglio','ho','per favore'];
+  const dizionario = [...new Set([...d.persone, ...d.parole, ...d.frequenti,
+    ...mie.filter(m=>m.tipo==='parola' && m.lingua===imp.lingua).map(m=>m.testo)])];
+  return dizionario.filter(w => w.toLowerCase().startsWith(parz) && w.toLowerCase()!==parz).slice(0,4);
+}
+function renderTastiera(){
+  const g = $('griglia');
+  const lettere = L().lettere;
+  const sug = suggerimenti();
+  while(sug.length<4) sug.push('');
+  const cols = 9, righeLettere = Math.ceil((lettere.length + 4) / cols);
+  g.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  g.style.gridTemplateRows = `repeat(${righeLettere+1},minmax(0,1fr))`;
+  let html = sug.map((s,i) => s
+    ? `<button class="tile sugg" style="grid-column:span ${i<3?2:3}" data-act="sugg" data-t="${esc(s)}">${esc(s)}</button>`
+    : `<div class="tile vuota" style="grid-column:span ${i<3?2:3}"></div>`).join('');
+  html += lettere.map(l => `<button class="tile tasto" data-act="tasto" data-t="${l}">${l}</button>`).join('');
+  html += `<button class="tile tasto speciale" style="grid-column:span 2" data-act="tasto" data-t=" ">${esc(T('spazio'))}</button>`;
+  html += `<button class="tile tasto speciale" data-act="lettera-canc">⌫</button>`;
+  html += `<button class="tile tasto speciale" data-act="tasto" data-t="?">?</button>`;
+  g.innerHTML = html;
+  $('pagine').innerHTML = '';
+}
+function renderSiti(cat){
+  const g = $('griglia');
+  const base = (SITI[imp.lingua]||SITI.it).map(([n,u]) => ({n,u}));
+  const agg = (imp.siti||[]).map((x,i) => ({n:x.n, u:x.u, idx:i}));
+  const tutti = base.concat(agg);
+  const cols = 4, rows = 3, speciali = 3, per = cols*rows - speciali;
+  const tot = Math.max(1, Math.ceil(tutti.length/per)); if(pagina >= tot) pagina = tot-1;
+  const pezzo = tutti.slice(pagina*per, pagina*per+per);
+  g.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  g.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
+  let html = `<button class="tile speciale" data-act="aggSito">${esc(T('aggSito'))}</button>`
+    + `<button class="tile speciale" data-act="eliminaModo">${esc(eliminaModo?T('eliminaOff'):T('elimSiti'))}</button>`
+    + `<button class="tile speciale" data-act="webcam">${esc(stream?T('liberaCam'):T('riaccendiCam'))}</button>`;
+  html += pezzo.map(x => {
+    const elim = eliminaModo && x.idx !== undefined;
+    let dom = x.u; try{ dom = new URL(x.u).hostname.replace(/^www\./,''); }catch(e){}
+    return `<button class="tile sito ${elim?'elimina':''}" style="--c:${cat.c}" data-act="${elim?'chiediElimSito':'sito'}" data-u="${esc(x.u)}" data-t="${esc(x.n)}" ${x.idx!==undefined?`data-idx="${x.idx}"`:''}>${esc(x.n)}<small>${esc(dom)}</small></button>`;
+  }).join('');
+  for(let i = pezzo.length + speciali; i < cols*rows; i++) html += '<div class="tile vuota"></div>';
+  g.innerHTML = html;
+  $('pagine').innerHTML = tot > 1
+    ? `<button class="tile" data-act="pag" data-d="-1">${esc(T('indietro'))}</button><div class="info">${esc(T('pagina',{a:pagina+1,b:tot}))}</div><button class="tile" data-act="pag" data-d="1">${esc(T('avanti'))}</button>` : '';
+}
+function renderTv(cat){
+  const g = $('griglia');
+  g.style.gridTemplateColumns = 'repeat(6,minmax(0,1fr))';
+  g.style.gridTemplateRows = 'repeat(5,minmax(0,1fr))';
+  g.innerHTML = TASTI_TV.map(x => !x ? '<div class="tile vuota"></div>' :
+    `<button class="tile tv ${x[1]==='KEY_POWER'?'elimina':''}" style="--c:${cat.c}" data-act="tv" data-k="${x[1]}">${esc(x[0].startsWith('@')?x[0].slice(1):T(x[0]))}</button>`).join('');
+  $('pagine').innerHTML = `<div class="stato-tv" id="stato-tv">${esc(T(tvStatoTesto))}</div><button class="tile" data-act="tvImp" style="flex:1">${esc(T('tvImp'))}</button>`;
+}
+function ridisegnaTutto(){ caricaVoci(); applicaTesti(); renderNav(); render(); }
+
+/* ================= FINESTRE ================= */
+function apriModale(html){ $('modale-corpo').innerHTML = html; $('modale').classList.add('aperto'); }
+function chiudiModale(){ $('modale').classList.remove('aperto'); }
+let catNuova = 'mie', tipoNuova = 'frase';
+function modaleNuova(testo=''){
+  apriModale(`<h2>${esc(T('nuovaTitolo'))}</h2>
+    <p>${esc(T('nuovaNota'))}</p>
+    <textarea id="nuovo-testo">${esc(testo)}</textarea>
+    <div class="riga"><span class="lab">${esc(T('dove'))}</span><button class="tile scelta" data-act="cicla-cat">${esc(T('c_'+catNuova))}</button></div>
+    <div class="riga"><span class="lab">${esc(T('tipo'))}</span><button class="tile scelta" data-act="cicla-tipo">${esc(T(tipoNuova==='frase'?'tipoFrase':'tipoParola'))}</button></div>
+    <div class="azioni"><button class="tile speciale" data-act="salva-nuova">${esc(T('salva'))}</button><button class="tile" data-act="chiudi">${esc(T('annulla'))}</button></div>`);
+  setTimeout(()=>{ const t=$('nuovo-testo'); if(t) t.focus(); },50);
+}
+const VOCI_IMP = [
+  {k:'gain', lab:'i_gain', min:0.5, max:6, step:0.2, fmt:v=>v.toFixed(1)},
+  {k:'gainV', lab:'i_gainV', min:0.5, max:6, step:0.2, fmt:v=>v.toFixed(1)},
+  {k:'smooth', lab:'i_smooth', min:0.3, max:0.95, step:0.05, fmt:v=>Math.round(v*100)+'%'},
+  {k:'closeMs', lab:'i_close', min:300, max:3000, step:100, fmt:v=>(v/1000).toFixed(1)+' s'},
+  {k:'soglia', lab:'i_soglia', min:0.2, max:0.85, step:0.05, fmt:v=>Math.round(v*100)+'%'},
+  {k:'dwellMs', lab:'i_dwell', min:600, max:4000, step:100, fmt:v=>(v/1000).toFixed(1)+' s'},
+  {k:'rate', lab:'i_rate', min:0.5, max:1.6, step:0.05, fmt:v=>Math.round(v*100)+'%'},
+];
+const SCELTE_IMP = [
+  {k:'lingua', lab:'s_lingua', opz:[['it','@Italiano'],['pt','@Português']]},
+  {k:'modo', lab:'s_modo', opz:[['occhi','o_occhi'],['sosta','o_sosta'],['entrambi','o_entrambi']]},
+  {k:'unOcchio', lab:'s_unOcchio', opz:[[false,'o_due'],[true,'o_uno']]},
+  {k:'specchio', lab:'s_specchio', opz:[[true,'o_normale'],[false,'o_invertita']]},
+  {k:'invertiY', lab:'s_invY', opz:[[false,'o_normale'],[true,'o_invertita']]},
+  {k:'ogniParola', lab:'s_ogni', opz:[[false,'no'],[true,'si']]},
+  {k:'suono', lab:'s_suono', opz:[[true,'si'],[false,'no']]},
+  {k:'mostraCam', lab:'s_cam', opz:[[true,'si'],[false,'no']]},
+];
+const etichetta = x => x.startsWith('@') ? x.slice(1) : T(x);
+function modaleImp(){
+  const v = voci[imp.voci[imp.lingua]||0];
+  const nomeVoce = v ? v.name : T('predefVoce');
+  apriModale(`<h2>${esc(T('impTitolo'))}</h2><p style="font-size:16px;color:#4b5563;margin:-6px 0 6px">${esc(T('salvAuto'))}</p><div class="doppio"><div>
+    ${VOCI_IMP.map(o=>`<div class="riga"><span class="lab">${esc(T(o.lab))}</span>
+      <button class="tile" data-act="imp-meno" data-k="${o.k}">−</button>
+      <span class="val">${o.fmt(imp[o.k])}</span>
+      <button class="tile" data-act="imp-piu" data-k="${o.k}">+</button></div>`).join('')}
+    <div class="riga"><span class="lab">${esc(T('voce'))}</span><button class="tile scelta" data-act="voce-cicla" style="grid-column:2/4;font-size:15px">${esc(nomeVoce)}</button><button class="tile" data-act="voce-prova" style="font-size:15px">${esc(T('prova'))}</button></div>
+    </div><div>
+    ${SCELTE_IMP.map(s=>{const o=s.opz.find(x=>x[0]===imp[s.k])||s.opz[0];return `<div class="riga"><span class="lab">${esc(T(s.lab))}</span>
+      <button class="tile scelta" data-act="imp-cicla" data-k="${s.k}">${esc(etichetta(o[1]))}</button></div>`}).join('')}
+    </div></div>
+    <div class="azioni">
+      <button class="tile speciale" data-act="ricalibra">${esc(T('ricalCentro'))}</button>
+      <button class="tile speciale" data-act="ricalibra-tutto">${esc(T('ricalTutto'))}</button>
+      <button class="tile" data-act="esporta">${esc(T('esporta'))}</button>
+      <button class="tile" data-act="importa">${esc(T('importa'))}</button>
+      <button class="tile" data-act="predef">${esc(T('valori'))}</button>
+      <button class="tile" data-act="info">${esc(T('info'))}</button>
+      <button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button>
+    </div>`);
+}
+
+/* ================= AZIONI ================= */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if(!el) return;
+  const a = el.dataset.act, t = el.dataset.t;
+  if(inPausa && a !== 'pausa') return;
+  switch(a){
+    case 'cat': catAtt = el.dataset.id; pagina = 0; eliminaModo = false; renderNav(); render(); break;
+    case 'pag': pagina += +el.dataset.d; render(); break;
+    case 'frase': msg = t; mostraMsg(); parla(t); break;
+    case 'parola': aggiungiParola(t); break;
+    case 'parla': parla(msg); break;
+    case 'cancella': msg = msg.trim().split(' ').slice(0,-1).join(' '); mostraMsg(); if(catAtt==='tastiera') render(); break;
+    case 'svuota': msg = ''; mostraMsg(); if(catAtt==='tastiera') render(); break;
+    case 'sos': sos(); break;
+    case 'pausa': impostaPausa(!inPausa); break;
+    case 'tasto': msg += (msg===''||msg.endsWith(' ')) && t!==' ' ? t : t.toLowerCase(); mostraMsg(); render(); break;
+    case 'lettera-canc': msg = msg.slice(0,-1); mostraMsg(); render(); break;
+    case 'sugg': { const pz = msg.split(' '); pz[pz.length-1] = t; msg = pz.join(' ') + ' '; mostraMsg(); render(); break; }
+    case 'salvaMsg':
+      if(msg.trim()){ mie.push({testo:msg.trim(), cat:'mie', tipo:'frase', lingua:imp.lingua}); salva(); render(); parla(T('dSalvata')); }
+      else parla(T('dVuoto')); break;
+    case 'nuova': catNuova = 'mie'; tipoNuova = 'frase'; modaleNuova(); break;
+    case 'eliminaModo': eliminaModo = !eliminaModo; render(); break;
+    case 'chiediElimina':
+      apriModale(`<h2>${esc(T('elimTitolo'))}</h2><p style="font-size:30px">«${esc(t)}»</p>
+        <div class="azioni"><button class="tile elimina" data-act="conferma-elimina" data-idx="${el.dataset.idx}">${esc(T('elimSi'))}</button><button class="tile speciale" data-act="chiudi">${esc(T('no'))}</button></div>`); break;
+    case 'conferma-elimina': mie.splice(+el.dataset.idx,1); salva(); chiudiModale(); render(); break;
+    case 'cicla-cat': case 'cicla-tipo': case 'salva-nuova': {
+      const testo = ($('nuovo-testo')||{}).value || '';
+      if(a==='cicla-cat'){ const sel = CATEGORIE.filter(c=>c.tipo!=='tastiera'); catNuova = sel[(sel.findIndex(c=>c.id===catNuova)+1)%sel.length].id; modaleNuova(testo); }
+      else if(a==='cicla-tipo'){ tipoNuova = tipoNuova==='frase'?'parola':'frase'; modaleNuova(testo); }
+      else if(testo.trim()){ mie.push({testo:testo.trim(), cat:catNuova, tipo:tipoNuova, lingua:imp.lingua}); salva(); chiudiModale(); render(); }
+      break; }
+    case 'chiudi': chiudiModale(); break;
+    case 'impostazioni': modaleImp(); break;
+    case 'imp-piu': case 'imp-meno': {
+      const v = VOCI_IMP.find(x=>x.k===el.dataset.k), d = a==='imp-piu'?v.step:-v.step;
+      imp[v.k] = Math.min(v.max, Math.max(v.min, Math.round((imp[v.k]+d)*1000)/1000)); salva(); modaleImp(); break; }
+    case 'imp-cicla': {
+      const s = SCELTE_IMP.find(x=>x.k===el.dataset.k), i = s.opz.findIndex(o=>o[0]===imp[s.k]);
+      imp[s.k] = s.opz[(i+1)%s.opz.length][0]; salva();
+      if(s.k==='lingua'){ msg=''; ridisegnaTutto(); }
+      else if(s.k==='mostraCam') renderNav();
+      modaleImp(); break; }
+    case 'voce-cicla': if(voci.length){ imp.voci[imp.lingua] = ((imp.voci[imp.lingua]||0)+1)%voci.length; salva(); } modaleImp(); break;
+    case 'voce-prova': parla(T('dProva')); break;
+    case 'predef': { const lg = imp.lingua; imp = JSON.parse(JSON.stringify(PREDEF)); imp.lingua = lg; salva(); modaleImp(); break; }
+    case 'ricalibra': chiudiModale(); calibra(false); break;
+    case 'ricalibra-tutto': chiudiModale(); calibra(true); break;
+    case 'esporta': {
+      const b = new Blob([JSON.stringify({mie}, null, 2)], {type:'application/json'});
+      const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = 'frasi-comsla.json'; l.click(); break; }
+    case 'importa': $('file-import').click(); break;
+    case 'info': apriModale(`<h2>${esc(T('infoTitolo'))}</h2><div class="comunita">${T('comunita').split('{url}').join(URL_PROGETTO)}</div><p>${esc(T('infoTesto'))}</p>
+      <div class="azioni"><button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button></div>`); break;
+    case 'sito': apriSito(el.dataset.u); break;
+    case 'aggSito': apriModale(`<h2>${esc(T('aggSito').replace('+ ',''))}</h2>
+      <label>${esc(T('nomeSito'))}<input class="campo" id="sito-nome"></label>
+      <label>${esc(T('indirizzo'))}<input class="campo" id="sito-url" inputmode="url" placeholder="https://"></label>
+      <div class="azioni"><button class="tile speciale" data-act="salvaSito">${esc(T('salva'))}</button><button class="tile" data-act="chiudi">${esc(T('annulla'))}</button></div>`);
+      setTimeout(()=>{ const x=$('sito-nome'); if(x) x.focus(); },50); break;
+    case 'salvaSito': {
+      const n = ($('sito-nome').value||'').trim(); let u = ($('sito-url').value||'').trim();
+      if(!n || !u) break;
+      if(!/^https?:\/\//i.test(u)) u = 'https://' + u;
+      imp.siti = imp.siti || []; imp.siti.push({n, u}); salva(); chiudiModale(); render(); break; }
+    case 'chiediElimSito':
+      apriModale(`<h2>${esc(T('elimTitolo'))}</h2><p style="font-size:30px">«${esc(t)}»</p>
+        <div class="azioni"><button class="tile elimina" data-act="confElimSito" data-idx="${el.dataset.idx}">${esc(T('elimSi'))}</button><button class="tile speciale" data-act="chiudi">${esc(T('no'))}</button></div>`); break;
+    case 'confElimSito': imp.siti.splice(+el.dataset.idx,1); salva(); chiudiModale(); render(); break;
+    case 'webcam': if(stream) fermaWebcam(); else riaccendiWebcam(); break;
+    case 'tv': tvTasto(el.dataset.k); break;
+    case 'tvImp': modaleTv(); break;
+    case 'tvCollega': {
+      const ip = ($('tv-ip').value||'').trim(); imp.tvIp = ip; salva();
+      tvChiudi(); tvConnetti().then(()=>modaleTv()).catch(()=>modaleTv()); modaleTv(); break; }
+    case 'tvProva': tvTasto('KEY_VOLUP'); break;
+  }
+});
+$('file-import').addEventListener('change', async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const d = JSON.parse(await f.text());
+    if(Array.isArray(d.mie)){
+      d.mie.forEach(m => { if(m && m.testo) mie.push({testo:String(m.testo), cat:String(m.cat||'mie'), tipo:m.tipo==='parola'?'parola':'frase', lingua:m.lingua==='pt'?'pt':'it'}); });
+      salva(); render(); chiudiModale();
+    }
+  }catch(err){ $('avvio-errore').textContent = T('fileNo'); }
+  e.target.value = '';
+});
+document.addEventListener('keydown', e => { if(e.key==='Escape') chiudiModale(); });
+function impostaPausa(v){ inPausa = v; document.body.classList.toggle('in-pausa', v); bip(v?440:880,0.15); }
+$('lingua-it').addEventListener('click', () => { imp.lingua='it'; salva(); ridisegnaTutto(); });
+$('lingua-pt').addEventListener('click', () => { imp.lingua='pt'; salva(); ridisegnaTutto(); });
+
+/* ================= TESTA E OCCHI ================= */
+let stream = null, landmarker = null, centro = null, calibrando = null, cal = null;
+let cx = innerWidth/2, cy = innerHeight/2, hoverEl = null, hoverDa = 0, chiusiDa = 0, scattato = false, ultimoClic = 0;
+const cur = $('cur'), ring = cur.querySelector('.ring'), CIRC = 226.2;
+function stato(k){ const s = $('stato'); if(s) s.textContent = T(k); }
+
+async function avvia(){
+  $('avvio-errore').textContent = '';
+  $('btn-avvia').textContent = T('caricamento');
+  let fase = 'libreria';
+  try{
+    let incorniciato = false; try{ incorniciato = window.top !== window; }catch(e){ incorniciato = true; }
+    if(incorniciato) throw new Error('ANTEPRIMA');
+    bip(660,0.05,0.05);
+    const V = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+    const {FaceLandmarker, FilesetResolver} = await import(V + '/vision_bundle.mjs');
+    fase = 'motore';
+    const files = await FilesetResolver.forVisionTasks(V + '/wasm');
+    fase = 'modello';
+    const MODELLI = ['https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+      'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task'];
+    let buf = null, ultimoErr = null;
+    for(const u of MODELLI){ try{ const r = await fetch(u); if(r.ok){ buf = new Uint8Array(await r.arrayBuffer()); break; } ultimoErr = new Error('HTTP '+r.status); }catch(e){ ultimoErr = e; } }
+    if(!buf) throw ultimoErr || new Error('modello');
+    const opz = d => ({baseOptions:{modelAssetBuffer:buf, delegate:d}, runningMode:'VIDEO', numFaces:1,
+      outputFaceBlendshapes:true, outputFacialTransformationMatrixes:true});
+    try{ landmarker = await FaceLandmarker.createFromOptions(files, opz('GPU')); }
+    catch(e){ landmarker = await FaceLandmarker.createFromOptions(files, opz('CPU')); }
+    fase = 'webcam';
+    stream = await navigator.mediaDevices.getUserMedia({video:{width:640, height:480, facingMode:'user'}, audio:false});
+    renderNav();
+    $('avvio').classList.remove('aperto');
+    cur.style.display = 'block';
+    await new Promise(r => setTimeout(r, 800));
+    calibra(!calSalvata || calSalvata.ver !== 3);
+    requestAnimationFrame(ciclo);
+  }catch(err){
+    console.error(err);
+    $('btn-avvia').textContent = T('riprova');
+    const m = String(err && err.message || err);
+    const t = m === 'ANTEPRIMA' ? T('erAnteprima') : fase === 'webcam' ? T('erWebcam') : T('erRete', {f:fase});
+    $('avvio-errore').textContent = t + ' [' + m + ']';
+  }
+}
+$('btn-avvia').addEventListener('click', avvia);
+$('btn-mouse').addEventListener('click', () => { bip(660,0.05,0.05); $('avvio').classList.remove('aperto'); });
+
+const PASSI = [
+  {k:'c',  x:.5, y:.5,  t:'cal_c'},
+  {k:'su', x:.5, y:.12, t:'cal_su'},
+  {k:'giu',x:.5, y:.88, t:'cal_giu'},
+  {k:'sx', x:.1, y:.5,  t:'cal_sx'},
+  {k:'dx', x:.9, y:.5,  t:'cal_dx'},
+];
+function calibra(completa){
+  if(!landmarker) return;
+  const passi = completa ? PASSI : PASSI.slice(0,1);
+  const box = $('calib'), tb = $('calib-testo'), barra = $('calib-barra').firstElementChild, bers = $('bersaglio');
+  box.style.display = 'flex';
+  const medie = {};
+  let i = 0;
+  const avviaPasso = () => {
+    const ps = passi[i];
+    tb.textContent = T(ps.t);
+    bers.style.left = (ps.x*innerWidth)+'px'; bers.style.top = (ps.y*innerHeight)+'px';
+    const ora = performance.now();
+    calibrando = {campioni:[], da: ora + 1300, a: ora + 3000};
+    bip(ps.k==='c'?660:770, 0.08, 0.1);
+  };
+  const tick = () => {
+    if(!calibrando) return;
+    const ora = performance.now();
+    barra.style.width = Math.min(100, Math.max(0, (ora - calibrando.da + 1300) / 3000 * 100)) + '%';
+    if(ora < calibrando.a){ requestAnimationFrame(tick); return; }
+    const c = calibrando.campioni;
+    if(c.length < 5){
+      tb.textContent = T('calNoViso');
+      calibrando.campioni = []; calibrando.da = ora + 800; calibrando.a = ora + 2800;
+      requestAnimationFrame(tick); return;
+    }
+    c.sort((a,b)=>a.x-b.x); const mx = c[c.length>>1].x;
+    c.sort((a,b)=>a.y-b.y); const my = c[c.length>>1].y;
+    medie[passi[i].k] = {x:mx, y:my};
+    i++;
+    if(i < passi.length){ avviaPasso(); requestAnimationFrame(tick); return; }
+    centro = medie.c;
+    if(completa){
+      const d = (p, asse) => angDiff(p[asse], centro[asse]);
+      calSalvata = {su:d(medie.su,'y'), giu:d(medie.giu,'y'), sx:d(medie.sx,'x'), dx:d(medie.dx,'x'), ver:3};
+      salva();
+    }
+    cal = ampiezze(calSalvata);
+    cx = innerWidth/2; cy = innerHeight/2;
+    box.style.display = 'none'; calibrando = null; bip(990,0.15);
+  };
+  avviaPasso(); requestAnimationFrame(tick);
+}
+function angDiff(a, b){ let d = a - b; while(d > 180) d -= 360; while(d < -180) d += 360; return d; }
+function ampiezze(k){
+  // ampiezze con segno, in gradi; se la taratura manca o non è chiara uso valori di riserva
+  const ok = (a,b) => Math.abs(a) >= 1.5 && Math.abs(b) >= 1.5 && Math.sign(a) !== Math.sign(b);
+  const r = {su:-8, giu:8, sx:10, dx:-10};
+  if(k && ok(k.su,k.giu)){ r.su = k.su; r.giu = k.giu; }
+  if(k && ok(k.sx,k.dx)){ r.sx = k.sx; r.dx = k.dx; }
+  return r;
+}
+function posaTesta(r){
+  const m = r.facialTransformationMatrixes && r.facialTransformationMatrixes[0];
+  if(m && m.data && m.data.length >= 16){
+    const d = m.data; // matrice 4x4 per colonne
+    const yaw = Math.atan2(-d[2], Math.hypot(d[0], d[1])) * 180/Math.PI;
+    const pitch = Math.atan2(d[6], d[10]) * 180/Math.PI;
+    return {x:yaw, y:pitch};
+  }
+  const lm = r.faceLandmarks[0];
+  const naso = lm[1], sx = lm[234], dx = lm[454], fronte = lm[10], mento = lm[152];
+  const larg = Math.hypot(dx.x-sx.x, dx.y-sx.y) || 1e-6, alt = Math.hypot(mento.x-fronte.x, mento.y-fronte.y) || 1e-6;
+  return {x: (naso.x - (sx.x+dx.x)/2) / larg * 90, y: -(naso.y - (fronte.y+mento.y)/2) / alt * 150};
+}
+function mappa(delta, versoA, versoB, metaA, metaB){
+  if(Math.sign(delta) === Math.sign(versoA)) return metaA * delta / versoA;
+  return metaB * delta / versoB;
+}
+
+let ultimoTempo = -1;
+function ciclo(){
+  requestAnimationFrame(ciclo);
+  const v = $('cam');
+  if(!landmarker || !v || v.readyState < 2 || v.currentTime === ultimoTempo) return;
+  ultimoTempo = v.currentTime;
+  let r;
+  try{ r = landmarker.detectForVideo(v, performance.now()); }catch(e){ return; }
+  const lm = r.faceLandmarks && r.faceLandmarks[0];
+  if(!lm){ stato('visoNo'); chiusiDa = 0; aggiornaAnello(0); return; }
+  const p = posaTesta(r);
+  if(calibrando){ if(performance.now() >= calibrando.da) calibrando.campioni.push(p); return; }
+  if(!centro) return;
+
+  // puntatore: il movimento fatto in taratura porta al bordo dello schermo, diviso per la sensibilità
+  if(!cal) cal = ampiezze(calSalvata);
+  const W = innerWidth, H = innerHeight;
+  const dYaw = angDiff(p.x, centro.x), dPitch = angDiff(p.y, centro.y);
+  let fx = mappa(dYaw, cal.dx, cal.sx, 0.5, -0.5) * imp.gain;
+  let fy = mappa(dPitch, cal.giu, cal.su, 0.5, -0.5) * imp.gainV;
+  if(!imp.specchio) fx = -fx;
+  if(imp.invertiY) fy = -fy;
+  const tx = Math.min(W-4, Math.max(4, W/2 + fx*W));
+  const ty = Math.min(H-4, Math.max(4, H/2 + fy*H));
+  const a = 1 - imp.smooth;
+  cx += (tx - cx) * a; cy += (ty - cy) * a;
+  cur.style.transform = `translate(${cx}px,${cy}px)`;
+
+  // occhi
+  const bs = r.faceBlendshapes && r.faceBlendshapes[0] ? r.faceBlendshapes[0].categories : [];
+  const val = n => (bs.find(c=>c.categoryName===n)||{score:0}).score;
+  const l = val('eyeBlinkLeft'), d = val('eyeBlinkRight');
+  const chiusi = imp.unOcchio ? Math.max(l,d) > imp.soglia : Math.min(l,d) > imp.soglia;
+  stato(chiusi ? 'occhiChiusi' : 'visoOk');
+  const ora = performance.now();
+
+  const sotto = document.elementFromPoint(cx, cy);
+  const el = sotto ? sotto.closest('[data-act]') : null;
+  if(el !== hoverEl){
+    if(hoverEl) hoverEl.classList.remove('hover');
+    hoverEl = el; hoverDa = ora;
+    if(el && !inPausa) el.classList.add('hover');
+  }
+
+  if(chiusi){
+    if(!chiusiDa) chiusiDa = ora;
+    const dur = ora - chiusiDa;
+    if(inPausa){
+      aggiornaAnello(Math.min(1, dur/3000));
+      if(dur >= 3000 && !scattato){ scattato = true; impostaPausa(false); }
+      return;
+    }
+    if(imp.modo !== 'sosta'){
+      aggiornaAnello(Math.min(1, dur/imp.closeMs));
+      if(dur >= imp.closeMs && !scattato){ scattato = true; clicca(); }
+    }
+    return;
+  }
+  chiusiDa = 0; scattato = false;
+  if(inPausa){ aggiornaAnello(0); return; }
+
+  if(imp.modo !== 'occhi' && hoverEl && ora - ultimoClic > 900){
+    const f = (ora - hoverDa) / imp.dwellMs;
+    aggiornaAnello(Math.min(1, f));
+    if(f >= 1){ hoverDa = ora + 600; clicca(); }
+  } else aggiornaAnello(0);
+}
+function aggiornaAnello(f){ ring.style.strokeDashoffset = CIRC * (1 - f); }
+function clicca(){
+  const ora = performance.now();
+  if(ora - ultimoClic < 700) return;
+  ultimoClic = ora;
+  aggiornaAnello(0);
+  if(!hoverEl) return;
+  if(imp.suono) bip(880,0.07);
+  const el = hoverEl;
+  el.classList.remove('hover'); hoverEl = null;
+  el.click();
+}
+addEventListener('resize', () => { cx = Math.min(cx, innerWidth); cy = Math.min(cy, innerHeight); });
+
+/* ================= INTERNET ================= */
+function apriSito(u){
+  let w = null;
+  try{ w = window.open(u, '_blank'); }catch(e){}
+  if(w){ try{ w.opener = null; }catch(e){} return; }
+  setTimeout(() => {
+    if(document.hasFocus()){
+      apriModale(`<h2>${esc(T('sitoBloccato'))}</h2><p>${esc(T('sitoBloccatoNota'))}</p>
+        <div class="azioni"><a class="tile speciale" style="text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener" data-act="chiudi">${esc(T('apri'))} ${esc(u)}</a><button class="tile" data-act="chiudi">${esc(T('chiudi'))}</button></div>`);
+    }
+  }, 700);
+}
+function fermaWebcam(){
+  if(stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
+  cur.style.display = 'none'; renderNav(); render();
+}
+async function riaccendiWebcam(){
+  if(!landmarker){ $('avvio').classList.add('aperto'); return; }
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({video:{width:640, height:480, facingMode:'user'}, audio:false});
+    cur.style.display = 'block'; renderNav(); render();
+  }catch(e){ console.warn(e); }
+}
+
+/* ================= TV SAMSUNG ================= */
+let tvWs = null, tvStatoTesto = 'tvStatoNo';
+function tvStato(k){ tvStatoTesto = k; const x = $('stato-tv'); if(x) x.textContent = T(k); }
+function tvChiudi(){ if(tvWs){ try{ tvWs.close(); }catch(e){} tvWs = null; } }
+function tvConnetti(){
+  return new Promise((ok, ko) => {
+    const ip = (imp.tvIp||'').trim();
+    if(!ip){ tvStato('tvStatoErr'); ko(new Error('ip')); return; }
+    const nome = btoa('ComSLA');
+    const indirizzi = [
+      `wss://${ip}:8002/api/v2/channels/samsung.remote.control?name=${nome}` + (imp.tvToken ? `&token=${imp.tvToken}` : ''),
+      `ws://${ip}:8001/api/v2/channels/samsung.remote.control?name=${nome}`
+    ];
+    tvStato('tvStatoAtt');
+    let i = 0;
+    const prova = () => {
+      if(i >= indirizzi.length){ tvStato('tvStatoErr'); ko(new Error('tv')); return; }
+      let ws, finito = false;
+      try{ ws = new WebSocket(indirizzi[i++]); }catch(e){ prova(); return; }
+      const timer = setTimeout(() => { if(!finito){ finito = true; try{ws.close();}catch(e){} prova(); } }, 30000);
+      ws.onmessage = ev => {
+        let d = {}; try{ d = JSON.parse(ev.data); }catch(e){}
+        if(d.event === 'ms.channel.connect' && !finito){
+          finito = true; clearTimeout(timer);
+          if(d.data && d.data.token){ imp.tvToken = String(d.data.token); salva(); }
+          tvWs = ws; tvStato('tvStatoOk'); ok(ws);
+        } else if(d.event === 'ms.channel.unauthorized' && !finito){
+          finito = true; clearTimeout(timer); tvStato('tvNegato'); ko(new Error('negato'));
+        }
+      };
+      ws.onerror = () => { if(!finito){ finito = true; clearTimeout(timer); prova(); } };
+      ws.onclose = () => { if(tvWs === ws){ tvWs = null; tvStato('tvStatoNo'); } if(!finito){ finito = true; clearTimeout(timer); prova(); } };
+    };
+    prova();
+  });
+}
+async function tvTasto(k){
+  try{
+    if(!tvWs || tvWs.readyState !== 1) await tvConnetti();
+    tvWs.send(JSON.stringify({method:'ms.remote.control', params:{Cmd:'Click', DataOfCmd:k, Option:'false', TypeOfRemote:'SendRemoteKey'}}));
+  }catch(e){ console.warn('TV', e); }
+}
+function modaleTv(){
+  const ip = imp.tvIp || '';
+  const cert = ip ? `https://${ip}:8002/api/v2/` : '';
+  apriModale(`<h2>${esc(T('tvTitolo'))}</h2><p style="font-size:17px">${esc(T('tvNota'))}</p>
+    <label style="font-size:18px">${esc(T('tvIp'))}<input class="campo" id="tv-ip" value="${esc(ip)}" placeholder="192.168.1.50" inputmode="decimal"></label>
+    <p style="font-size:17px">${esc(T('tvPasso1'))} ${cert ? `<a href="${esc(cert)}" target="_blank" rel="noopener">${esc(cert)}</a>` : '—'}</p>
+    <p style="font-size:17px">${esc(T('tvPasso2'))}</p>
+    <p style="font-size:20px;font-weight:700">${esc(T(tvStatoTesto))}</p>
+    <div class="azioni"><button class="tile speciale" data-act="tvCollega">${esc(T('tvCollega'))}</button>
+      <button class="tile" data-act="tvProva">${esc(T('tvProva'))}</button>
+      <button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button></div>`);
+}
+
+/* ================= APP INSTALLABILE E SALVATAGGIO ================= */
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('service worker', e));
+}
+// chiede al browser di non cancellare mai i dati salvati (impostazioni, taratura, frasi)
+if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(()=>{}); }
+let invitoInstalla = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); invitoInstalla = e; $('btn-installa').style.display = ''; });
+addEventListener('appinstalled', () => { $('btn-installa').style.display = 'none'; invitoInstalla = null; });
+$('btn-installa').addEventListener('click', async () => {
+  if(!invitoInstalla) return;
+  invitoInstalla.prompt();
+  try{ await invitoInstalla.userChoice; }catch(e){}
+  invitoInstalla = null; $('btn-installa').style.display = 'none';
+});
+// salvataggio anche alla chiusura della finestra
+addEventListener('pagehide', salva);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') salva(); });
+
+/* ================= AVVIO ================= */
+ridisegnaTutto();
+}
+</script>
+</body>
+</html>
