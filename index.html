@@ -97,7 +97,7 @@ textarea{width:100%;font:inherit;font-size:26px;padding:12px;border-radius:12px;
 #calib-barra{width:320px;height:14px;border-radius:7px;background:rgba(255,255,255,.2);overflow:hidden}
 #calib-barra div{height:100%;width:0;background:var(--ok)}
 #banner-pausa{position:fixed;left:50%;bottom:116px;transform:translateX(-50%);background:rgba(55,65,81,.92);color:#fff;padding:10px 22px;border-radius:14px;font-size:18px;display:none;z-index:400;text-align:center;pointer-events:none;max-width:90vw}
-body.in-pausa #banner-pausa{display:block}
+body.in-pausa footer .fbtn.pausa{background:#f59e0b;color:#111827;font-size:clamp(15px,1.4vw,20px);line-height:1.15}
 #sos-flash{position:fixed;inset:0;border:18px solid var(--sos);pointer-events:none;display:none;z-index:999}
 .comunita{background:#fdf2f8;border:2px solid #d6336c;border-radius:14px;padding:12px 16px;font-size:17px;margin:12px 0}
 .comunita a{color:#9d174d;font-weight:700}
@@ -224,7 +224,7 @@ body.in-pausa #banner-pausa{display:block}
 const TESTI = {
  it:{
   placeholder:'Il messaggio appare qui', parla:'Parla', canc:'⌫ Parola', svuota:'Svuota', aiuto:'AIUTO', pausa:'Pausa', imp:'Impostazioni',
-  pausaBanner:'Clic con lo sguardo in pausa: il puntatore si muove ma non clicca. Due battiti di ciglia veloci (o occhi chiusi 3 secondi) per riprendere',
+  inPausa:'In pausa · 2 battiti per riprendere', pausaBanner:'Clic con lo sguardo in pausa: il puntatore si muove ma non clicca. Due battiti di ciglia veloci (o occhi chiusi 3 secondi) per riprendere',
   avvioTitolo:'ComSLA – comunica con la testa e gli occhi',
   avvioLista:['Posiziona la webcam davanti al viso, con una buona luce frontale.',
     'Premi <b>Avvia con la webcam</b> e consenti l\'accesso alla fotocamera.',
@@ -240,7 +240,7 @@ const TESTI = {
   elimTitolo:'Eliminare questa frase?', elimSi:'Sì, elimina',
   nuovaTitolo:'Nuova frase o parola', nuovaNota:'Scrivi il testo con la tastiera del computer (per chi assiste).',
   dove:'Dove metterla', tipo:'Tipo', tipoFrase:'Frase (si pronuncia subito)', tipoParola:'Parola (si aggiunge al messaggio)', salva:'Salva', annulla:'Annulla',
-  impTitolo:'Impostazioni', i_gain:'Sensibilità orizzontale', i_gainV:'Sensibilità verticale', i_smooth:'Anti-tremolio del puntatore', i_ferma:'Zona ferma (contro i piccoli movimenti)', s_doppio:'Pausa con due battiti di ciglia', o_soloSosta:'Con «fermando il puntatore»', o_sempre:'Sempre',
+  impTitolo:'Impostazioni', i_gain:'Sensibilità orizzontale', i_gainV:'Sensibilità verticale', i_smooth:'Anti-tremolio del puntatore', i_ferma:'Zona ferma (contro i piccoli movimenti)', s_doppio:'Pausa con due battiti di ciglia', s_pausaParla:'Pausa automatica dopo «Parla»', o_soloSosta:'Con «fermando il puntatore»', o_sempre:'Sempre',
   i_close:'Tempo con gli occhi chiusi per cliccare', i_soglia:'Quanto chiusi devono essere gli occhi', i_dwell:'Tempo di sosta (modalità sosta)', i_rate:'Velocità della voce',
   s_lingua:'Lingua', s_modo:'Come si clicca', o_occhi:'Chiudendo gli occhi', o_sosta:'Fermando il puntatore', o_entrambi:'Tutti e due',
   s_unOcchio:'Occhi da chiudere', o_due:'Tutti e due', o_uno:'Ne basta uno', s_specchio:'Direzione orizzontale', s_invY:'Direzione verticale',
@@ -276,7 +276,7 @@ const TESTI = {
  },
  pt:{
   placeholder:'A mensagem aparece aqui', parla:'Falar', canc:'⌫ Palavra', svuota:'Limpar', aiuto:'SOCORRO', pausa:'Pausa', imp:'Definições',
-  pausaBanner:'Cliques com o olhar em pausa: o ponteiro mexe-se mas não clica. Pisca duas vezes depressa (ou fecha os olhos 3 segundos) para continuar',
+  inPausa:'Em pausa · 2 piscares para continuar', pausaBanner:'Cliques com o olhar em pausa: o ponteiro mexe-se mas não clica. Pisca duas vezes depressa (ou fecha os olhos 3 segundos) para continuar',
   avvioTitolo:'ComSLA – comunica com a cabeça e os olhos',
   avvioLista:['Coloca a webcam à frente do rosto, com boa luz de frente.',
     'Carrega em <b>Iniciar com a webcam</b> e permite o acesso à câmara.',
@@ -292,7 +292,7 @@ const TESTI = {
   elimTitolo:'Apagar esta frase?', elimSi:'Sim, apagar',
   nuovaTitolo:'Nova frase ou palavra', nuovaNota:'Escreve o texto com o teclado do computador (para quem ajuda).',
   dove:'Onde a colocar', tipo:'Tipo', tipoFrase:'Frase (diz-se logo)', tipoParola:'Palavra (junta-se à mensagem)', salva:'Guardar', annulla:'Cancelar',
-  impTitolo:'Definições', i_gain:'Sensibilidade horizontal', i_gainV:'Sensibilidade vertical', i_smooth:'Anti-tremor do ponteiro', i_ferma:'Zona parada (contra pequenos movimentos)', s_doppio:'Pausa com dois piscares de olhos', o_soloSosta:'Com «parando o ponteiro»', o_sempre:'Sempre',
+  impTitolo:'Definições', i_gain:'Sensibilidade horizontal', i_gainV:'Sensibilidade vertical', i_smooth:'Anti-tremor do ponteiro', i_ferma:'Zona parada (contra pequenos movimentos)', s_doppio:'Pausa com dois piscares de olhos', s_pausaParla:'Pausa automática depois de «Falar»', o_soloSosta:'Com «parando o ponteiro»', o_sempre:'Sempre',
   i_close:'Tempo com os olhos fechados para clicar', i_soglia:'Quanto fechados têm de estar os olhos', i_dwell:'Tempo de paragem (modo paragem)', i_rate:'Velocidade da voz',
   s_lingua:'Língua', s_modo:'Como se clica', o_occhi:'Fechando os olhos', o_sosta:'Parando o ponteiro', o_entrambi:'Os dois',
   s_unOcchio:'Olhos a fechar', o_due:'Os dois', o_uno:'Basta um', s_specchio:'Direção horizontal', s_invY:'Direção vertical',
@@ -347,12 +347,12 @@ const VOCI = {
  it:{
   tabella:['Bagno','Bere','Frutta','Yogurt','Naso','Viso','Orecchie','Mento','Piedi freddi','Sudore','Alzare','Sedere',
     'Sdraiare','Fame','Pastina','Tosse','Enzo','Marta','Mattia','Sciroppo','Telefono','Banca','Televisione','TV','Battere petto'],
-  rapide:['Sì','No','Non lo so','Grazie','Per favore','Aspetta un momento','Puoi ripetere?','Va bene','Basta così',
+  rapide:['Sì','No','Non lo so','Grazie','Per favore','Devo andare in bagno','Chi è arrivato?','Se n\'è andato?','Aspetta un momento','Puoi ripetere?','Va bene','Basta così',
     'Ti voglio bene','Vieni qui','Lasciami riposare','Ho capito','Non ho capito','Dopo','Adesso'],
   bisogni:['Ho sete','Ho fame','Devo andare in bagno','Ho bisogno di aspirare','Cambiami posizione','Sistemami il cuscino',
     'Ho caldo','Ho freddo','Mettimi la coperta','Toglimi la coperta','Asciugami la bocca','Mi prude',
     'Voglio alzarmi','Voglio sdraiarmi','Voglio dormire','Alza lo schienale','Abbassa lo schienale','Puliscimi gli occhiali',
-    'Accendi la luce','Spegni la luce','Apri la finestra','Chiudi la finestra','Accendi la TV','Spegni la TV',
+    'Accendi il clima','Spegni il clima','Accendi il fuoco','Metti la legna nel fuoco','Accendi la luce','Spegni la luce','Apri la finestra','Chiudi la finestra','Accendi la TV','Spegni la TV',
     'Cambia canale','Alza il volume','Abbassa il volume','Passami il telefono'],
   salute:['Ho dolore','Mi fa male qui','Mi manca il respiro','Controlla la maschera','Controlla il ventilatore','Ho la nausea',
     'Mi gira la testa','Sono stanca','Voglio la medicina','Chiama il dottore','Chiama l\'infermiera','Sto bene',
@@ -360,7 +360,7 @@ const VOCI = {
   sentimenti:['Sono felice','Sono triste','Ho paura','Sono arrabbiata','Sono preoccupata','Mi annoio',
     'Sono contenta di vederti','Mi manchi','Grazie di tutto','Scusa','Non ti preoccupare','Sono tranquilla',
     'Abbracciami','Raccontami qualcosa','Voglio stare da sola','Resta con me'],
-  persone:['io','tu','Vincenzo','Enzo','Marta','Mattia','figlio','figlia','marito','nipote','sorella','fratello','dottore',
+  persone:['io','tu','Antonio','Enza','Marta','Mattia','Gianna','Pino','compare','dottore','cliente','donna delle pulizie','figlio','figlia','marito','nipote','sorella','fratello',
     'infermiera','badante','fisioterapista','amica','vicina','prete','tutti','nessuno','lui','lei'],
   parole:['sì','no','voglio','non','ho','sono','mi','ti','per favore','grazie','acqua','mangiare','bere','dormire','bagno',
     'letto','sedia','televisione','telefono','occhiali','luce','finestra','coperta','cuscino','medicina','male','freddo',
@@ -375,12 +375,12 @@ const VOCI = {
  pt:{
   tabella:['Casa de banho','Beber','Fruta','Iogurte','Nariz','Cara','Orelhas','Queixo','Pés frios','Suor','Levantar','Sentar',
     'Deitar','Fome','Massinha','Tosse','Enzo','Marta','Mattia','Xarope','Telefone','Banco','Televisão','TV','Bater no peito'],
-  rapide:['Sim','Não','Não sei','Obrigada','Por favor','Espera um momento','Podes repetir?','Está bem','Chega',
+  rapide:['Sim','Não','Não sei','Obrigada','Por favor','Tenho de ir à casa de banho','Quem chegou?','Já foi embora?','Espera um momento','Podes repetir?','Está bem','Chega',
     'Gosto muito de ti','Anda cá','Deixa-me descansar','Percebi','Não percebi','Depois','Agora'],
   bisogni:['Tenho sede','Tenho fome','Preciso de ir à casa de banho','Preciso de aspirar','Muda-me de posição','Ajeita-me a almofada',
     'Tenho calor','Tenho frio','Põe-me o cobertor','Tira-me o cobertor','Limpa-me a boca','Tenho comichão',
     'Quero levantar-me','Quero deitar-me','Quero dormir','Levanta a cabeceira','Baixa a cabeceira','Limpa-me os óculos',
-    'Acende a luz','Apaga a luz','Abre a janela','Fecha a janela','Liga a televisão','Desliga a televisão',
+    'Liga o ar condicionado','Desliga o ar condicionado','Acende a lareira','Põe lenha na lareira','Acende a luz','Apaga a luz','Abre a janela','Fecha a janela','Liga a televisão','Desliga a televisão',
     'Muda de canal','Aumenta o volume','Baixa o volume','Dá-me o telefone'],
   salute:['Tenho dores','Dói-me aqui','Falta-me o ar','Verifica a máscara','Verifica o ventilador','Tenho náuseas',
     'Estou tonta','Estou cansada','Quero o medicamento','Chama o médico','Chama a enfermeira','Estou bem',
@@ -388,7 +388,7 @@ const VOCI = {
   sentimenti:['Estou feliz','Estou triste','Tenho medo','Estou zangada','Estou preocupada','Estou aborrecida',
     'Fico contente por te ver','Tenho saudades tuas','Obrigada por tudo','Desculpa','Não te preocupes','Estou tranquila',
     'Abraça-me','Conta-me alguma coisa','Quero estar sozinha','Fica comigo'],
-  persone:['eu','tu','Vincenzo','Enzo','Marta','Mattia','filho','filha','marido','neto','neta','irmã','irmão','médico',
+  persone:['eu','tu','Antonio','Enza','Marta','Mattia','Gianna','Pino','compadre','médico','cliente','senhora da limpeza','filho','filha','marido','neto','neta','irmã','irmão',
     'enfermeira','cuidadora','fisioterapeuta','amiga','vizinha','padre','todos','ninguém','ele','ela'],
   parole:['sim','não','quero','tenho','estou','sou','me','te','por favor','obrigada','água','comer','beber','dormir',
     'casa de banho','cama','cadeira','televisão','telefone','óculos','luz','janela','cobertor','almofada','medicamento','dor',
@@ -419,7 +419,7 @@ const TASTI_TV = [ // griglia 6x5 del telecomando: [etichetta, tasto Samsung]; n
 
 /* ================= STATO ================= */
 const PREDEF = {lingua:'it', gain:1.8, gainV:2.0, smooth:0.7, closeMs:700, soglia:0.5, modo:'occhi', dwellMs:1500, rate:0.95,
-  voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:false, nascoste:['internet'], unOcchio:false, suono:true, ver:4};
+  voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', pausaDopoParla:true, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:false, nascoste:['internet'], unOcchio:false, suono:true, ver:4};
 let imp = JSON.parse(JSON.stringify(PREDEF));
 let mie = [];          // {testo, cat, tipo, lingua}
 let calSalvata = null; // ampiezze dei movimenti della testa
@@ -601,22 +601,27 @@ const COMP = {
   esplicito:{lui:1, lei:1, loro:1, x:1},
   rifl:{io:'mi', tu:'ti', lui:'si', lei:'si', noi:'ci', voi:'vi', loro:'si', x:'si'},
   me:'mi', meT:'me', te:'ti', teT:'te', non:'non', perFavore:'per favore',
-  persone:[{n:'Vincenzo', d:'a Vincenzo', g:'m'},{n:'Enzo', d:'a Enzo', g:'m'},{n:'Marta', d:'a Marta', g:'f'},{n:'Mattia', d:'a Mattia', g:'m'},
-    {n:'il dottore', d:'al dottore', g:'m'},{n:'l\'infermiera', d:'all\'infermiera', g:'f'},{n:'la badante', d:'alla badante', g:'f'},{n:'il fisioterapista', d:'al fisioterapista', g:'m'}],
+  persone:[{n:'Antonio', d:'ad Antonio', g:'m'},{n:'Enza', d:'a Enza', g:'f'},{n:'Marta', d:'a Marta', g:'f'},{n:'Mattia', d:'a Mattia', g:'m'},
+    {n:'il dottore', d:'al dottore', g:'m'},{n:'il cliente', d:'al cliente', g:'m'},{n:'la donna delle pulizie', d:'alla donna delle pulizie', g:'f'},
+    {n:'Gianna', d:'a Gianna', g:'f'},{n:'Pino', d:'a Pino', g:'m'},{n:'il compare', d:'al compare', g:'m'}],
   etichette:{chi:'Chi', verbi:'Azione', compl:'Che cosa · come · dove', altro:'Aggiungi', m:'maschile', f:'femminile', altri:'altri ▶'},
   altro:['adesso','dopo','subito','per favore','grazie','ancora','oggi','domani','qui','molto'],
   ord:{
    io:['volere','avere','stare','essere','bisogno','male','mancare','potere','andare','piacere','riuscire','dovere'],
    tu:['imper','volere','avere','stare','essere','potere','bisogno','male','venire','piacere','riuscire','dovere','andare','mancare'],
-   terza:['volere','avere','stare','essere','venire','andare','potere','dovere','bisogno','male','piacere','riuscire','mancare'],
+   terza:['arrivato','andato','volere','avere','stare','essere','venire','andare','potere','dovere','bisogno','male','piacere','riuscire','mancare'],
    noi:['andare','volere','potere','dovere','avere','stare','essere','venire','bisogno','piacere'],
    voi:['imper','volere','avere','stare','essere','potere','venire','andare','bisogno','piacere','dovere'],
-   loro:['venire','volere','avere','stare','essere','andare','potere','dovere','bisogno','piacere']
+   loro:['arrivato','andato','venire','volere','avere','stare','essere','andare','potere','dovere','bisogno','piacere']
   },
   verbi:{
    volere:{lab:'volere', f:['voglio','vuoi','vuole','vogliamo','volete','vogliono'], c:[
      'bere','mangiare','dormire','riposare','alzar{R}','sdraiar{R}','girar{R}','lavar{R}','andare in bagno','guardare la TV','uscire','ascoltare la musica',
      'telefonare','parlar{TE}','abbracciar{TE}','stare da {G:solo/sola/soli/sole}','l\'acqua','il caffè','il tè','la coperta','il cuscino','gli occhiali','il telefono','la medicina','un fazzoletto','la maschera']},
+   arrivato:{lab:'arrivare', part:'arrivato/arrivata/arrivati/arrivate', f:['sono','sei','è','siamo','siete','sono'], c:[
+     'adesso','a casa','qui','in ritardo','presto','stamattina','oggi','ieri sera']},
+   andato:{lab:'andarsene', part:'andato/andata/andati/andate', f:['me ne sono','te ne sei','se n\'è','ce ne siamo','ve ne siete','se ne sono'], c:[
+     'adesso','via','a casa','presto','senza salutare','da poco','ieri sera']},
    avere:{lab:'avere', f:['ho','hai','ha','abbiamo','avete','hanno'], c:[
      'sete','fame','freddo','caldo','sonno','dolore','paura','la nausea','prurito','la bocca secca','il catarro','l\'affanno','la tosse','mal di testa','i piedi freddi','bisogno di {TEt}','ragione']},
    stare:{lab:'stare', f:['sto','stai','sta','stiamo','state','stanno'], c:[
@@ -638,7 +643,7 @@ const COMP = {
      fpl:['mi mancano','ti mancano','gli mancano','ci mancano','vi mancano','gli mancano'], fleipl:'le mancano', bpl:'mancano', c:[
      'l\'aria','il respiro','*le forze','casa','uscire','parlare','qualcosa']},
    potere:{lab:'potere', q:['io','tu','voi','lui','lei','x','loro','noi'], f:['posso','puoi','può','possiamo','potete','possono'], c:[
-     'aiutar{TE}','aiutar{ME}','aprire la finestra','chiudere la finestra','accendere la luce','spegnere la luce','chiamare il dottore',
+     'aiutar{TE}','aiutar{ME}','aprire la finestra','chiudere la finestra','accendere la luce','spegnere la luce','accendere il clima','spegnere il clima','accendere il fuoco','mettere la legna nel fuoco','chiamare il dottore',
      'sistemar{ME} il cuscino','dar{ME} da bere','grattar{ME}','coprir{ME}','scoprir{ME}','pulir{ME} la bocca','spostar{ME}','restare con {MEt}',
      'venire qui','aspettare','ripetere','parlare più piano','parlare più forte','alzare il volume','abbassare il volume','cambiare canale',
      'uscire','bere','mangiare','avere dell\'acqua','dormire','riposare','guardare la TV']},
@@ -655,7 +660,7 @@ const COMP = {
      'andare in bagno','prendere la medicina','riposare','dir{TE} una cosa','tossire','aspirare','girar{R}','mangiare','bere','chiamare il dottore','uscire','dormire','andare via']},
    imper:{lab:'per favore', imp:1, f:['','per favore','','','per favore',''], c:[
      'aiutami|aiutatemi','girami|giratemi','alzami|alzatemi','dammi da bere|datemi da bere','apri la finestra|aprite la finestra','chiudi la finestra|chiudete la finestra',
-     'accendi la luce|accendete la luce','spegni la luce|spegnete la luce','chiama il dottore|chiamate il dottore','vieni qui|venite qui','aspetta|aspettate','ripeti|ripetete',
+     'accendi la luce|accendete la luce','spegni la luce|spegnete la luce','accendi il clima|accendete il clima','spegni il clima|spegnete il clima','accendi il fuoco|accendete il fuoco','metti la legna nel fuoco|mettete la legna nel fuoco','chiama il dottore|chiamate il dottore','vieni qui|venite qui','aspetta|aspettate','ripeti|ripetete',
      'sistemami il cuscino|sistematemi il cuscino','coprimi|copritemi','scoprimi|scopritemi','puliscimi la bocca|pulitemi la bocca','grattami|grattatemi','abbracciami|abbracciatemi',
      'parla più piano|parlate più piano','alza il volume|alzate il volume','abbassa il volume|abbassate il volume','cambia canale|cambiate canale','lasciami riposare|lasciatemi riposare','resta con me|restate con me']}
   }
@@ -665,22 +670,27 @@ const COMP = {
   esplicito:{lui:1, lei:1, loro:1, x:1},
   rifl:{io:'me', tu:'te', lui:'se', lei:'se', noi:'nos', voi:'se', loro:'se', x:'se'},
   me:'me', meT:'mim', te:'te', teT:'ti', non:'não', perFavore:'por favor',
-  persone:[{n:'o Vincenzo', d:'ao Vincenzo', g:'m'},{n:'o Enzo', d:'ao Enzo', g:'m'},{n:'a Marta', d:'à Marta', g:'f'},{n:'o Mattia', d:'ao Mattia', g:'m'},
-    {n:'o médico', d:'ao médico', g:'m'},{n:'a enfermeira', d:'à enfermeira', g:'f'},{n:'a cuidadora', d:'à cuidadora', g:'f'},{n:'o fisioterapeuta', d:'ao fisioterapeuta', g:'m'}],
+  persone:[{n:'o Antonio', d:'ao Antonio', g:'m'},{n:'a Enza', d:'à Enza', g:'f'},{n:'a Marta', d:'à Marta', g:'f'},{n:'o Mattia', d:'ao Mattia', g:'m'},
+    {n:'o médico', d:'ao médico', g:'m'},{n:'o cliente', d:'ao cliente', g:'m'},{n:'a senhora da limpeza', d:'à senhora da limpeza', g:'f'},
+    {n:'a Gianna', d:'à Gianna', g:'f'},{n:'o Pino', d:'ao Pino', g:'m'},{n:'o compadre', d:'ao compadre', g:'m'}],
   etichette:{chi:'Quem', verbi:'Ação', compl:'O quê · como · onde', altro:'Juntar', m:'masculino', f:'feminino', altri:'outros ▶'},
   altro:['agora','depois','já','por favor','obrigada','outra vez','hoje','amanhã','aqui','muito'],
   ord:{
    io:['querer','ter','estar','precisar','doer','faltar','poder','ir','gostar','conseguir','terde'],
    tu:['imper','querer','ter','estar','poder','precisar','doer','vir','gostar','conseguir','terde','ir','faltar'],
-   terza:['querer','ter','estar','vir','ir','poder','terde','precisar','doer','gostar','conseguir','faltar'],
+   terza:['chegou','foi','querer','ter','estar','vir','ir','poder','terde','precisar','doer','gostar','conseguir','faltar'],
    noi:['ir','querer','poder','terde','ter','estar','vir','precisar','gostar'],
    voi:['imper','querer','ter','estar','poder','vir','ir','precisar','gostar','terde'],
-   loro:['vir','querer','ter','estar','ir','poder','terde','precisar','gostar']
+   loro:['chegou','foi','vir','querer','ter','estar','ir','poder','terde','precisar','gostar']
   },
   verbi:{
    querer:{lab:'querer', f:['quero','queres','quer','queremos','querem','querem'], c:[
      'beber','comer','dormir','descansar','levantar-{R}','deitar-{R}','virar-{R}','lavar-{R}','ir à casa de banho','ver televisão','sair','ouvir música',
      'telefonar','falar-{TE}','abraçar-{TE}','estar {G:sozinho/sozinha/sozinhos/sozinhas}','água','café','chá','o cobertor','a almofada','os óculos','o telefone','o medicamento','um lenço','a máscara']},
+   chegou:{lab:'chegar', f:['cheguei','chegaste','chegou','chegámos','chegaram','chegaram'], c:[
+     'agora','a casa','cá','atrasado','cedo','hoje de manhã','hoje','ontem à noite']},
+   foi:{lab:'ir embora', f:['fui embora','foste embora','foi embora','fomos embora','foram embora','foram embora'], c:[
+     'agora','para casa','cedo','sem se despedir','há pouco','ontem à noite']},
    ter:{lab:'ter', f:['tenho','tens','tem','temos','têm','têm'], c:[
      'sede','fome','frio','calor','sono','dores','medo','náuseas','comichão','a boca seca','expetoração','falta de ar','tosse','dor de cabeça','os pés frios','razão']},
    estar:{lab:'estar', f:['estou','estás','está','estamos','estão','estão'], c:[
@@ -702,7 +712,7 @@ const COMP = {
      fneg:['não me falta','não te falta','não lhe falta','não nos falta','não vos falta','não lhes falta'], fnegpl:['não me faltam','não te faltam','não lhe faltam','não nos faltam','não vos faltam','não lhes faltam'], c:[
      'o ar','a respiração','*as forças','casa','sair','falar','alguma coisa']},
    poder:{lab:'poder', q:['io','tu','voi','lui','lei','x','loro','noi'], f:['posso','podes','pode','podemos','podem','podem'], c:[
-     'ajudar-{TE}','ajudar-{ME}','abrir a janela','fechar a janela','acender a luz','apagar a luz','chamar o médico',
+     'ajudar-{TE}','ajudar-{ME}','abrir a janela','fechar a janela','acender a luz','apagar a luz','ligar o ar condicionado','desligar o ar condicionado','acender a lareira','pôr lenha na lareira','chamar o médico',
      'ajeitar-{ME} a almofada','dar-{ME} água','coçar-{ME}','tapar-{ME}','destapar-{ME}','limpar-{ME} a boca','mudar-{ME} de posição','ficar comigo{MEh}',
      'vir cá','esperar','repetir','falar mais baixo','falar mais alto','aumentar o volume','baixar o volume','mudar de canal',
      'sair','beber','comer','beber água','dormir','descansar','ver televisão']},
@@ -718,7 +728,7 @@ const COMP = {
      'ir à casa de banho','tomar o medicamento','descansar','dizer-{TE} uma coisa','tossir','aspirar','virar-{R}','comer','beber','chamar o médico','sair','dormir','ir embora']},
    imper:{lab:'por favor', imp:1, f:['','por favor','','','por favor',''], c:[
      'ajuda-me|ajudem-me','vira-me|virem-me','levanta-me|levantem-me','dá-me água|deem-me água','abre a janela|abram a janela','fecha a janela|fechem a janela',
-     'acende a luz|acendam a luz','apaga a luz|apaguem a luz','chama o médico|chamem o médico','anda cá|venham cá','espera|esperem','repete|repitam',
+     'acende a luz|acendam a luz','apaga a luz|apaguem a luz','liga o ar condicionado|liguem o ar condicionado','desliga o ar condicionado|desliguem o ar condicionado','acende a lareira|acendam a lareira','põe lenha na lareira|ponham lenha na lareira','chama o médico|chamem o médico','anda cá|venham cá','espera|esperem','repete|repitam',
      'ajeita-me a almofada|ajeitem-me a almofada','tapa-me|tapem-me','destapa-me|destapem-me','limpa-me a boca|limpem-me a boca','coça-me|cocem-me','abraça-me|abracem-me',
      'fala mais baixo|falem mais baixo','aumenta o volume|aumentem o volume','baixa o volume|baixem o volume','muda de canal|mudem de canal','deixa-me descansar|deixem-me descansar','fica comigo|fiquem comigo']}
   }
@@ -757,6 +767,8 @@ function verboTesto(V, pk, plC){
   }
   if(comp.neg && V.fneg) return (plC ? V.fnegpl : V.fneg)[i];
   let f = (pk === 'lei' && V.flei) ? (plC ? V.fleipl : V.flei) : (plC && V.fpl ? V.fpl : V.f)[i];
+  // passato con participio che concorda: è arrivato / è arrivata / se n'è andata
+  if(V.part){ const pp = V.part.split('/'); f += ' ' + pp[(plurale(pk)?2:0) + (genere(pk)==='f'?1:0)]; }
   return comp.neg ? d.non + ' ' + f : f;
 }
 function verbiPer(pk){ const d = CD(); return d.ord[gruppo(pk)].filter(id => d.verbi[id]); }
@@ -906,6 +918,7 @@ const SCELTE_IMP = [
   {k:'modo', lab:'s_modo', opz:[['occhi','o_occhi'],['sosta','o_sosta'],['entrambi','o_entrambi']]},
   {k:'unOcchio', lab:'s_unOcchio', opz:[[false,'o_due'],[true,'o_uno']]},
   {k:'doppio', lab:'s_doppio', opz:[['sosta','o_soloSosta'],['sempre','o_sempre'],['mai','no']]},
+  {k:'pausaDopoParla', lab:'s_pausaParla', opz:[[true,'si'],[false,'no']]},
   {k:'specchio', lab:'s_specchio', opz:[[true,'o_normale'],[false,'o_invertita']]},
   {k:'invertiY', lab:'s_invY', opz:[[false,'o_normale'],[true,'o_invertita']]},
   {k:'ogniParola', lab:'s_ogni', opz:[[false,'no'],[true,'si']]},
@@ -959,7 +972,11 @@ document.addEventListener('click', e => {
     case 'pag': pagina += +el.dataset.d; render(); break;
     case 'frase': msg = t; mostraMsg(); parla(t); break;
     case 'parola': aggiungiParola(t); break;
-    case 'parla': parla(msg); break;
+    case 'parla':
+      parla(msg);
+      // dopo aver parlato, i clic con lo sguardo vanno in pausa (il puntatore resta attivo)
+      if(imp.pausaDopoParla !== false && stream && !inPausa) setTimeout(() => impostaPausa(true), 300);
+      break;
     case 'cancella': msg = msg.trim().split(' ').slice(0,-1).join(' '); mostraMsg(); if(catAtt==='tastiera') render(); break;
     case 'svuota': msg = ''; comp = nuovoComp(); mostraMsg(); if(catAtt==='tastiera'||catAtt==='componi') render(); break;
     case 'c-sogg': {
@@ -1059,7 +1076,8 @@ $('file-import').addEventListener('change', async e => {
   e.target.value = '';
 });
 document.addEventListener('keydown', e => { if(e.key==='Escape') chiudiModale(); });
-function impostaPausa(v){ inPausa = v; document.body.classList.toggle('in-pausa', v); bip(v?440:880,0.15); }
+function impostaPausa(v){ inPausa = v; document.body.classList.toggle('in-pausa', v); bip(v?440:880,0.15);
+  document.querySelectorAll('footer [data-act=pausa]').forEach(b => b.textContent = T(v ? 'inPausa' : 'pausa')); }
 $('lingua-it').addEventListener('click', () => { imp.lingua='it'; salva(); ridisegnaTutto(); });
 $('lingua-pt').addEventListener('click', () => { imp.lingua='pt'; salva(); ridisegnaTutto(); });
 
