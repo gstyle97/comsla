@@ -166,6 +166,18 @@ body.in-pausa footer .fbtn.pausa{background:#f59e0b;color:#111827;font-size:clam
 
 #pagine:empty{display:none}
 @media (max-width:900px), (orientation:portrait){ #cam-box{bottom:108px;width:96px;height:72px;opacity:.7} }
+.scorri{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:8px;min-height:0}
+.scorri > .celle{min-height:0}
+.freccia{border-top-width:3px;background:#fff;border-color:#94a3b8;font-size:30px;color:#1e293b;flex-direction:column;gap:10px;padding:4px}
+.freccia .punti{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.freccia .punti i{width:7px;height:7px;border-radius:50%;background:#cbd5e1}
+.freccia .punti i.on{background:#1e293b}
+.entra-dx{animation:entraDx .22s ease-out}.entra-sx{animation:entraSx .22s ease-out}
+@keyframes entraDx{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes entraSx{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.entra-dx,.entra-sx{animation:none}}
+.comp.colonne .scorri{grid-template-columns:44px minmax(0,1fr) 44px}
+@media (max-width:900px), (orientation:portrait){ .scorri{grid-template-columns:52px minmax(0,1fr) 52px} .freccia{font-size:24px} }
 </style>
 </head>
 <body>
@@ -810,8 +822,20 @@ function cambiaSoggetto(k){
   render(); aggiornaComposta();
 }
 function aggiornaComposta(){ msg = fraseComposta(); mostraMsg(); }
+// pannello che scorre: freccia a sinistra, caselle, freccia a destra (solo se c'è più di una pagina)
+function pannello(act, html, pagine, pag, dir){
+  if(pagine <= 1) return `<div class="celle">${html}</div>`;
+  const anim = dir > 0 ? 'entra-dx' : dir < 0 ? 'entra-sx' : '';
+  const punti = Array.from({length: pagine}, (_, i) => `<i class="${i===pag?'on':''}"></i>`).join('');
+  return `<div class="scorri">
+    <button class="tile freccia" data-act="${act}" data-d="-1" aria-label="${esc(T('indietro'))}">◀<span class="punti">${punti}</span></button>
+    <div class="celle ${anim}">${html}</div>
+    <button class="tile freccia" data-act="${act}" data-d="1" aria-label="${esc(T('avanti'))}">▶<span class="punti">${punti}</span></button>
+  </div>`;
+}
 function renderComponi(cat){
   const g = $('griglia'), d = CD(), pk = comp.pk;
+  const dirV = comp.dirV, dirC = comp.dirC;
   const colonne = imp.compLayout === 'colonne';
   g.style.gridTemplateColumns = '1fr'; g.style.gridTemplateRows = '1fr';
   const cella = (act, testo, attr='', scelto=false, cls='', sotto='') =>
@@ -827,30 +851,30 @@ function renderComponi(cat){
        + cella('c-dom', '?', '', V ? eDomanda(V, pk) : comp.domInv, 'c-mod');
   // verbi
   const ids = verbiPer(pk);
-  const perV = ids.length > 12 ? 11 : 12;
+  const perV = 12;
   const pagV = Math.max(1, Math.ceil(ids.length / perV)); if(comp.pagV >= pagV) comp.pagV = 0;
   let verbi = ids.slice(comp.pagV*perV, comp.pagV*perV + perV).map(id => {
     const v = d.verbi[id];
     const forma = v.imp ? d.perFavore : verboTesto(v, pk, false);
     return cella('c-verbo', forma, `data-id="${id}"`, id===comp.v, 'c-verbo', v.imp ? '' : v.lab);
   }).join('');
-  if(pagV > 1) verbi += cella('c-pagv', T('compAltri') + ` ${comp.pagV+1}/${pagV}`, '', false, 'speciale');
+  const pagineV = pagV;
   // completamenti
-  let compl;
+  let compl, pagineC = 1;
   if(V){
     const el = complPer(V, pk);
-    const perC = el.length > 12 ? 11 : 12;
+    const perC = 12;
     const pagC = Math.max(1, Math.ceil(el.length / perC)); if(comp.pagC >= pagC) comp.pagC = 0;
     compl = el.slice(comp.pagC*perC, comp.pagC*perC + perC).map(x => cella('c-compl', x.t, `data-i="${x.i}"`, x.i===comp.c, 'c-cosa')).join('');
-    if(pagC > 1) compl += cella('c-pagc', T('compAltri') + ` ${comp.pagC+1}/${pagC}`, '', false, 'speciale');
+    pagineC = pagC;
   } else compl = `<div class="c-vuoto">${esc(T('compScegliVerbo'))}</div>`;
   const altro = d.altro.map((a,i) => cella('c-altro', a, `data-i="${i}"`, comp.extra.includes(i), 'c-agg')).join('')
     + cella('c-ricomincia', T('compRicomincia'), '', false, 'speciale')
     + cella('c-layout', colonne ? T('o_righe') : T('o_colonne'), '', false, 'speciale');
   g.innerHTML = `<div class="comp ${colonne?'colonne':'righe'}">
     <section class="gr gchi"><h4>${esc(d.etichette.chi)}</h4><div class="celle">${chi}</div></section>
-    <section class="gr gverbi"><h4>${esc(d.etichette.verbi)}</h4><div class="celle">${verbi}</div></section>
-    <section class="gr gcompl"><h4>${esc(d.etichette.compl)}</h4><div class="celle">${compl}</div></section>
+    <section class="gr gverbi"><h4>${esc(d.etichette.verbi)}</h4>${pannello('c-pagv', verbi, pagineV, comp.pagV, comp.dirV)}</section>
+    <section class="gr gcompl"><h4>${esc(d.etichette.compl)}</h4>${pannello('c-pagc', compl, pagineC, comp.pagC, comp.dirC)}</section>
     <section class="gr galtro"><h4>${esc(d.etichette.altro)}</h4><div class="celle">${altro}</div></section>
   </div>`;
   $('pagine').innerHTML = '';
@@ -988,8 +1012,11 @@ document.addEventListener('click', e => {
     case 'c-dom': comp.domInv = !comp.domInv; render(); aggiornaComposta(); break;
     case 'c-verbo': { const id = el.dataset.id; if(comp.v !== id){ comp.v = id; comp.c = null; comp.pagC = 0; comp.domInv = false; } render(); aggiornaComposta(); break; }
     case 'c-compl': comp.c = +el.dataset.i; render(); aggiornaComposta(); break;
-    case 'c-pagv': comp.pagV++; render(); break;
-    case 'c-pagc': comp.pagC++; render(); break;
+    case 'c-pagv': case 'c-pagc': {
+      const quale = a === 'c-pagv' ? 'V' : 'C', dd = +el.dataset.d || 1;
+      const n = +(el.closest('.scorri')?.querySelectorAll('.punti')[0]?.children.length || 1);
+      comp['pag'+quale] = (comp['pag'+quale] + dd + n) % n;
+      comp['dir'+quale] = dd; render(); comp.dirV = 0; comp.dirC = 0; break; }
     case 'c-altro': { const i = +el.dataset.i, k = comp.extra.indexOf(i); if(k >= 0) comp.extra.splice(k,1); else comp.extra.push(i); render(); aggiornaComposta(); break; }
     case 'c-ricomincia': comp = nuovoComp(); msg = ''; mostraMsg(); render(); break;
     case 'c-layout': imp.compLayout = imp.compLayout === 'colonne' ? 'righe' : 'colonne'; salva(); render(); break;
