@@ -18,18 +18,24 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:18px/1.3 "Segoe UI",Roboto,Arial,sans-serif;overflow:hidden;
-  display:grid;grid-template-rows:auto 1fr;user-select:none}
+  display:grid;grid-template-rows:auto 1fr auto;user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
 
 /* Barra del messaggio */
-header{display:flex;gap:12px;padding:12px;background:#1b2430;align-items:stretch}
-#msg{flex:1;background:#fff;border-radius:16px;padding:10px 20px;font-size:clamp(26px,3vw,44px);font-weight:600;
-  display:flex;align-items:center;min-height:96px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+header{display:flex;gap:10px;padding:8px 12px;background:#1b2430;align-items:stretch}
+#msg{flex:1;background:#fff;border-radius:16px;padding:6px 20px;font-size:clamp(26px,3vw,42px);font-weight:600;
+  display:flex;align-items:center;min-height:72px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #msg.vuoto{color:#8a94a3;font-weight:400}
 .hbtn{border:0;border-radius:16px;padding:0 22px;font-size:clamp(18px,1.7vw,26px);font-weight:700;min-width:120px;background:#e8edf3}
 .hbtn.parla{background:var(--ok);color:#fff;min-width:170px}
 .hbtn.sos{background:var(--sos);color:#fff;min-width:150px}
 .hbtn.pausa{background:#6b7280;color:#fff}
+.hbtn.imp{min-width:0;padding:0 14px;font-size:14px;font-weight:600;background:#334155;color:#cbd5e1}
+footer{display:flex;gap:10px;padding:8px 12px;background:#1b2430}
+.fbtn{flex:1;min-height:96px;border:0;border-radius:18px;font-size:clamp(18px,1.8vw,26px);font-weight:800;background:#e8edf3}
+.fbtn.pausa{background:#6b7280;color:#fff}
+.fbtn.sos{flex:2;background:var(--sos);color:#fff;font-size:clamp(24px,2.6vw,38px)}
+.fbtn.parla{flex:2.6;background:var(--ok);color:#fff;font-size:clamp(26px,2.9vw,42px)}
 
 /* Corpo */
 main{display:grid;grid-template-columns:230px 1fr;gap:12px;padding:12px;min-height:0}
@@ -90,7 +96,7 @@ textarea{width:100%;font:inherit;font-size:26px;padding:12px;border-radius:12px;
 #calib-testo{max-width:900px;padding:0 20px}
 #calib-barra{width:320px;height:14px;border-radius:7px;background:rgba(255,255,255,.2);overflow:hidden}
 #calib-barra div{height:100%;width:0;background:var(--ok)}
-#banner-pausa{position:fixed;left:50%;top:130px;transform:translateX(-50%);background:#6b7280;color:#fff;padding:14px 28px;
+#banner-pausa{position:fixed;left:50%;top:96px;transform:translateX(-50%);background:#6b7280;color:#fff;padding:14px 28px;
   border-radius:14px;font-size:24px;display:none;z-index:400;text-align:center}
 body.in-pausa #banner-pausa{display:block}
 #sos-flash{position:fixed;inset:0;border:18px solid var(--sos);pointer-events:none;display:none;z-index:999}
@@ -103,16 +109,16 @@ body.in-pausa #banner-pausa{display:block}
 .tile.sito small{font-size:15px;font-weight:500;color:#6b7280}
 #cam-box{pointer-events:none}
 @media (max-width:1180px){
-  .hbtn{min-width:0;padding:0 14px;font-size:18px}
-  .hbtn.parla{min-width:120px}.hbtn.sos{min-width:110px}
+  .hbtn{min-width:0;padding:0 14px;font-size:14px}
   main{grid-template-columns:190px 1fr}
   .cat{font-size:17px;padding:0 10px}
 }
 @media (max-width:900px), (orientation:portrait){
-  header{flex-wrap:wrap;gap:8px;padding:8px}
-  #msg{flex:1 1 100%;min-height:70px;font-size:28px}
-  .hbtn{flex:1 1 0;min-height:60px;padding:6px 4px;font-size:16px}
-  .hbtn.parla,.hbtn.sos{min-width:0}
+  header{gap:8px;padding:8px}
+  #msg{min-height:64px;font-size:26px}
+  footer{padding:8px;gap:8px}
+  .fbtn{min-height:84px;font-size:16px;border-radius:14px}
+  .fbtn.sos{font-size:24px}.fbtn.parla{font-size:28px}
   main{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:8px;gap:8px}
   nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   .cat{min-height:50px;font-size:16px;padding:0 8px;border-left-width:8px}
@@ -159,18 +165,15 @@ body.in-pausa #banner-pausa{display:block}
   .galtro .ctile{font-size:clamp(13px,2.6vw,18px)}
 }
 
+#pagine:empty{display:none}
+@media (max-width:900px), (orientation:portrait){ #cam-box{bottom:108px;width:96px;height:72px;opacity:.7} }
 </style>
 </head>
 <body>
 
 <header>
   <div id="msg" class="vuoto"></div>
-  <button class="hbtn parla" data-act="parla" data-txt="parla"></button>
-  <button class="hbtn" data-act="cancella" data-txt="canc"></button>
-  <button class="hbtn" data-act="svuota" data-txt="svuota"></button>
-  <button class="hbtn sos" data-act="sos" data-txt="aiuto"></button>
-  <button class="hbtn pausa" data-act="pausa" data-txt="pausa"></button>
-  <button class="hbtn" data-act="impostazioni" data-txt="imp"></button>
+  <button class="hbtn imp" data-act="impostazioni" data-txt="imp"></button>
 </header>
 
 <main>
@@ -180,6 +183,14 @@ body.in-pausa #banner-pausa{display:block}
     <div id="pagine"></div>
   </section>
 </main>
+
+<footer>
+  <button class="fbtn" data-act="cancella" data-txt="canc"></button>
+  <button class="fbtn" data-act="svuota" data-txt="svuota"></button>
+  <button class="fbtn pausa" data-act="pausa" data-txt="pausa"></button>
+  <button class="fbtn sos" data-act="sos" data-txt="aiuto"></button>
+  <button class="fbtn parla" data-act="parla" data-txt="parla"></button>
+</footer>
 
 <div id="cur"><svg viewBox="0 0 84 84"><circle class="dot" cx="42" cy="42" r="22"/><circle class="ring" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2"/></svg></div>
 <div id="banner-pausa" data-txt="pausaBanner"></div>
@@ -214,7 +225,7 @@ body.in-pausa #banner-pausa{display:block}
 const TESTI = {
  it:{
   placeholder:'Il messaggio appare qui', parla:'Parla', canc:'⌫ Parola', svuota:'Svuota', aiuto:'AIUTO', pausa:'Pausa', imp:'Impostazioni',
-  pausaBanner:'In pausa – tieni gli occhi chiusi 3 secondi per riprendere',
+  pausaBanner:'In pausa – fai due battiti di ciglia veloci (o tieni gli occhi chiusi 3 secondi) per riprendere',
   avvioTitolo:'ComSLA – comunica con la testa e gli occhi',
   avvioLista:['Posiziona la webcam davanti al viso, con una buona luce frontale.',
     'Premi <b>Avvia con la webcam</b> e consenti l\'accesso alla fotocamera.',
@@ -230,7 +241,7 @@ const TESTI = {
   elimTitolo:'Eliminare questa frase?', elimSi:'Sì, elimina',
   nuovaTitolo:'Nuova frase o parola', nuovaNota:'Scrivi il testo con la tastiera del computer (per chi assiste).',
   dove:'Dove metterla', tipo:'Tipo', tipoFrase:'Frase (si pronuncia subito)', tipoParola:'Parola (si aggiunge al messaggio)', salva:'Salva', annulla:'Annulla',
-  impTitolo:'Impostazioni', i_gain:'Sensibilità orizzontale', i_gainV:'Sensibilità verticale', i_smooth:'Fluidità del puntatore',
+  impTitolo:'Impostazioni', i_gain:'Sensibilità orizzontale', i_gainV:'Sensibilità verticale', i_smooth:'Anti-tremolio del puntatore', i_ferma:'Zona ferma (contro i piccoli movimenti)', s_doppio:'Pausa con due battiti di ciglia', o_soloSosta:'Con «fermando il puntatore»', o_sempre:'Sempre',
   i_close:'Tempo con gli occhi chiusi per cliccare', i_soglia:'Quanto chiusi devono essere gli occhi', i_dwell:'Tempo di sosta (modalità sosta)', i_rate:'Velocità della voce',
   s_lingua:'Lingua', s_modo:'Come si clicca', o_occhi:'Chiudendo gli occhi', o_sosta:'Fermando il puntatore', o_entrambi:'Tutti e due',
   s_unOcchio:'Occhi da chiudere', o_due:'Tutti e due', o_uno:'Ne basta uno', s_specchio:'Direzione orizzontale', s_invY:'Direzione verticale',
@@ -266,7 +277,7 @@ const TESTI = {
  },
  pt:{
   placeholder:'A mensagem aparece aqui', parla:'Falar', canc:'⌫ Palavra', svuota:'Limpar', aiuto:'SOCORRO', pausa:'Pausa', imp:'Definições',
-  pausaBanner:'Em pausa – mantém os olhos fechados 3 segundos para continuar',
+  pausaBanner:'Em pausa – pisca os olhos duas vezes depressa (ou mantém-nos fechados 3 segundos) para continuar',
   avvioTitolo:'ComSLA – comunica com a cabeça e os olhos',
   avvioLista:['Coloca a webcam à frente do rosto, com boa luz de frente.',
     'Carrega em <b>Iniciar com a webcam</b> e permite o acesso à câmara.',
@@ -282,7 +293,7 @@ const TESTI = {
   elimTitolo:'Apagar esta frase?', elimSi:'Sim, apagar',
   nuovaTitolo:'Nova frase ou palavra', nuovaNota:'Escreve o texto com o teclado do computador (para quem ajuda).',
   dove:'Onde a colocar', tipo:'Tipo', tipoFrase:'Frase (diz-se logo)', tipoParola:'Palavra (junta-se à mensagem)', salva:'Guardar', annulla:'Cancelar',
-  impTitolo:'Definições', i_gain:'Sensibilidade horizontal', i_gainV:'Sensibilidade vertical', i_smooth:'Suavidade do ponteiro',
+  impTitolo:'Definições', i_gain:'Sensibilidade horizontal', i_gainV:'Sensibilidade vertical', i_smooth:'Anti-tremor do ponteiro', i_ferma:'Zona parada (contra pequenos movimentos)', s_doppio:'Pausa com dois piscares de olhos', o_soloSosta:'Com «parando o ponteiro»', o_sempre:'Sempre',
   i_close:'Tempo com os olhos fechados para clicar', i_soglia:'Quanto fechados têm de estar os olhos', i_dwell:'Tempo de paragem (modo paragem)', i_rate:'Velocidade da voz',
   s_lingua:'Língua', s_modo:'Como se clica', o_occhi:'Fechando os olhos', o_sosta:'Parando o ponteiro', o_entrambi:'Os dois',
   s_unOcchio:'Olhos a fechar', o_due:'Os dois', o_uno:'Basta um', s_specchio:'Direção horizontal', s_invY:'Direção vertical',
@@ -409,7 +420,7 @@ const TASTI_TV = [ // griglia 6x5 del telecomando: [etichetta, tasto Samsung]; n
 
 /* ================= STATO ================= */
 const PREDEF = {lingua:'it', gain:1.8, gainV:2.0, smooth:0.7, closeMs:700, soglia:0.5, modo:'occhi', dwellMs:1500, rate:0.95,
-  voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:true, unOcchio:false, suono:true, ver:3};
+  voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:true, unOcchio:false, suono:true, ver:3};
 let imp = JSON.parse(JSON.stringify(PREDEF));
 let mie = [];          // {testo, cat, tipo, lingua}
 let calSalvata = null; // ampiezze dei movimenti della testa
@@ -882,6 +893,7 @@ const VOCI_IMP = [
   {k:'gain', lab:'i_gain', min:0.5, max:6, step:0.2, fmt:v=>v.toFixed(1)},
   {k:'gainV', lab:'i_gainV', min:0.5, max:6, step:0.2, fmt:v=>v.toFixed(1)},
   {k:'smooth', lab:'i_smooth', min:0.3, max:0.95, step:0.05, fmt:v=>Math.round(v*100)+'%'},
+  {k:'ferma', lab:'i_ferma', min:0, max:40, step:2, fmt:v=>v+' px'},
   {k:'closeMs', lab:'i_close', min:300, max:3000, step:100, fmt:v=>(v/1000).toFixed(1)+' s'},
   {k:'soglia', lab:'i_soglia', min:0.2, max:0.85, step:0.05, fmt:v=>Math.round(v*100)+'%'},
   {k:'dwellMs', lab:'i_dwell', min:600, max:4000, step:100, fmt:v=>(v/1000).toFixed(1)+' s'},
@@ -892,11 +904,13 @@ const SCELTE_IMP = [
   {k:'genere', lab:'s_genere', opz:[['f','o_donna'],['m','o_uomo']]},
   {k:'modo', lab:'s_modo', opz:[['occhi','o_occhi'],['sosta','o_sosta'],['entrambi','o_entrambi']]},
   {k:'unOcchio', lab:'s_unOcchio', opz:[[false,'o_due'],[true,'o_uno']]},
+  {k:'doppio', lab:'s_doppio', opz:[['sosta','o_soloSosta'],['sempre','o_sempre'],['mai','no']]},
   {k:'specchio', lab:'s_specchio', opz:[[true,'o_normale'],[false,'o_invertita']]},
   {k:'invertiY', lab:'s_invY', opz:[[false,'o_normale'],[true,'o_invertita']]},
   {k:'ogniParola', lab:'s_ogni', opz:[[false,'no'],[true,'si']]},
   {k:'suono', lab:'s_suono', opz:[[true,'si'],[false,'no']]},
   {k:'mostraCam', lab:'s_cam', opz:[[true,'si'],[false,'no']]},
+
 ];
 const etichetta = x => x.startsWith('@') ? x.slice(1) : T(x);
 function modaleImp(){
@@ -1211,6 +1225,7 @@ function calibra(completa){
       salva();
     }
     cal = ampiezze(calSalvata);
+    filtroX.reset(); filtroY.reset();
     cx = innerWidth/2; cy = innerHeight/2;
     box.style.display = 'none'; calibrando = null; bip(990,0.15);
   };
@@ -1243,6 +1258,20 @@ function mappa(delta, versoA, versoB, metaA, metaB){
   return metaB * delta / versoB;
 }
 
+class UnEuro{
+  constructor(){ this.t = null; this.x = 0; this.dx = 0; }
+  reset(){ this.t = null; }
+  f(x, t, minC, beta){
+    if(this.t === null){ this.t = t; this.x = x; this.dx = 0; return x; }
+    const dt = Math.max(0.001, (t - this.t) / 1000); this.t = t;
+    const alfa = c => { const tau = 1 / (2 * Math.PI * c); return 1 / (1 + tau / dt); };
+    this.dx += alfa(1) * ((x - this.x) / dt - this.dx);
+    this.x += alfa(minC + beta * Math.abs(this.dx)) * (x - this.x);
+    return this.x;
+  }
+}
+const filtroX = new UnEuro(), filtroY = new UnEuro();
+let ultimoBattito = 0;
 let ultimoTempo = -1;
 function ciclo(){
   requestAnimationFrame(ciclo);
@@ -1260,15 +1289,20 @@ function ciclo(){
   // puntatore: il movimento fatto in taratura porta al bordo dello schermo, diviso per la sensibilità
   if(!cal) cal = ampiezze(calSalvata);
   const W = innerWidth, H = innerHeight;
-  const dYaw = angDiff(p.x, centro.x), dPitch = angDiff(p.y, centro.y);
+  // filtro adattivo (One Euro): molto calmo quando la testa è quasi ferma, pronto quando si muove davvero
+  const tNow = performance.now();
+  const minC = 0.05 + 2.5 * Math.pow(1 - imp.smooth, 2);
+  const dYaw = filtroX.f(angDiff(p.x, centro.x), tNow, minC, 0.06);
+  const dPitch = filtroY.f(angDiff(p.y, centro.y), tNow, minC, 0.06);
   let fx = mappa(dYaw, cal.dx, cal.sx, 0.5, -0.5) * imp.gain;
   let fy = mappa(dPitch, cal.giu, cal.su, 0.5, -0.5) * imp.gainV;
   if(!imp.specchio) fx = -fx;
   if(imp.invertiY) fy = -fy;
   const tx = Math.min(W-4, Math.max(4, W/2 + fx*W));
   const ty = Math.min(H-4, Math.max(4, H/2 + fy*H));
-  const a = 1 - imp.smooth;
-  cx += (tx - cx) * a; cy += (ty - cy) * a;
+  // zona ferma: il puntatore si sposta solo quando il bersaglio esce da un piccolo cerchio
+  const R = imp.ferma || 0, ddx = tx - cx, ddy = ty - cy, dist = Math.hypot(ddx, ddy);
+  if(dist > R){ cx += ddx * (1 - R/dist); cy += ddy * (1 - R/dist); }
   cur.style.transform = `translate(${cx}px,${cy}px)`;
 
   // occhi
@@ -1300,6 +1334,15 @@ function ciclo(){
       if(dur >= imp.closeMs && !scattato){ scattato = true; clicca(); }
     }
     return;
+  }
+  if(chiusiDa){
+    // occhi appena riaperti: una chiusura breve è un battito di ciglia
+    const durata = ora - chiusiDa;
+    const attivo = imp.doppio === 'sempre' || (imp.doppio !== 'mai' && imp.modo !== 'occhi');
+    if(attivo && durata >= 40 && durata <= 450){
+      if(ora - ultimoBattito <= 900){ ultimoBattito = 0; hoverDa = ora + 800; impostaPausa(!inPausa); }
+      else ultimoBattito = ora;
+    } else if(durata > 450) ultimoBattito = 0;
   }
   chiusiDa = 0; scattato = false;
   if(inPausa){ aggiornaAnello(0); return; }
