@@ -186,6 +186,10 @@ body.in-pausa footer .fbtn.pausa{background:#f59e0b;color:#111827;font-size:clam
 .ctile.c-qw.scelto,.ctile.c-conn.scelto{background:#111827;color:#fff;border-color:#111827}
 .comp .gchi .ctile{font-size:clamp(14px,1.35vw,21px)}
 .comp .gchi [data-act=c-ricomincia],.comp .gchi [data-act=c-layout]{font-size:clamp(12px,1.05vw,16px);line-height:1.1}
+.spento{opacity:.3;filter:grayscale(1);cursor:default;border-style:dashed}
+body.parlando main{opacity:.5;transition:opacity .2s}
+body.parlando footer .fbtn:not(.sos):not(.pausa){opacity:.6}
+body.parlando #cur{opacity:.4}
 </style>
 </head>
 <body>
@@ -244,7 +248,7 @@ body.in-pausa footer .fbtn.pausa{background:#f59e0b;color:#111827;font-size:clam
 const TESTI = {
  it:{
   placeholder:'Il messaggio appare qui', parla:'Parla', canc:'⌫ Parola', svuota:'Svuota', aiuto:'AIUTO', pausa:'Pausa', imp:'Impostazioni',
-  inPausa:'In pausa · 2 battiti per riprendere', pausaBanner:'Clic con lo sguardo in pausa: il puntatore si muove ma non clicca. Due battiti di ciglia veloci (o occhi chiusi 3 secondi) per riprendere',
+  inPausa:'In pausa · 2 battiti per riprendere', staParlando:'Sto parlando…', pausaBanner:'Clic con lo sguardo in pausa: il puntatore si muove ma non clicca. Due battiti di ciglia veloci (o occhi chiusi 3 secondi) per riprendere',
   avvioTitolo:'ComSLA – comunica con la testa e gli occhi',
   avvioLista:['Posiziona la webcam davanti al viso, con una buona luce frontale.',
     'Premi <b>Avvia con la webcam</b> e consenti l\'accesso alla fotocamera.',
@@ -299,7 +303,7 @@ const TESTI = {
  },
  pt:{
   placeholder:'A mensagem aparece aqui', parla:'Falar', canc:'⌫ Palavra', svuota:'Limpar', aiuto:'SOCORRO', pausa:'Pausa', imp:'Definições',
-  inPausa:'Em pausa · 2 piscares para continuar', pausaBanner:'Cliques com o olhar em pausa: o ponteiro mexe-se mas não clica. Pisca duas vezes depressa (ou fecha os olhos 3 segundos) para continuar',
+  inPausa:'Em pausa · 2 piscares para continuar', staParlando:'A falar…', pausaBanner:'Cliques com o olhar em pausa: o ponteiro mexe-se mas não clica. Pisca duas vezes depressa (ou fecha os olhos 3 segundos) para continuar',
   avvioTitolo:'ComSLA – comunica com a cabeça e os olhos',
   avvioLista:['Coloca a webcam à frente do rosto, com boa luz de frente.',
     'Carrega em <b>Iniciar com a webcam</b> e permite o acesso à câmara.',
@@ -495,14 +499,30 @@ function caricaVoci(){
   if(pref === 'pt') voci.sort((a,b) => (b.lang==='pt-PT') - (a.lang==='pt-PT'));
 }
 if(window.speechSynthesis){ caricaVoci(); speechSynthesis.onvoiceschanged = caricaVoci; }
+// Mentre la voce parla, le altre scelte sono bloccate (resta libero solo AIUTO):
+// la scelta successiva si potrà fare e sentire solo quando la frase è finita.
+let parlando = false, idParla = 0, timerParla = null, pausaDopo = false;
 function parla(t){
   if(!t || !window.speechSynthesis) return;
   speechSynthesis.cancel();
+  const mio = ++idParla;
   const u = new SpeechSynthesisUtterance(t);
   u.lang = VOCE_LANG[imp.lingua]; u.rate = imp.rate;
   const v = voci[imp.voci[imp.lingua]||0];
   if(v){ u.voice = v; u.lang = v.lang; }
+  u.onend = u.onerror = () => { if(mio === idParla) fineParla(); };
+  parlando = true; document.body.classList.add('parlando');
+  document.querySelectorAll('footer [data-act=parla]').forEach(b => b.textContent = T('staParlando'));
+  clearTimeout(timerParla);
+  timerParla = setTimeout(() => { if(mio === idParla) fineParla(); }, 2500 + String(t).length * 120 / (imp.rate || 1));
   speechSynthesis.speak(u);
+}
+function fineParla(){
+  if(!parlando) return;
+  parlando = false; clearTimeout(timerParla);
+  document.body.classList.remove('parlando');
+  document.querySelectorAll('footer [data-act=parla]').forEach(b => b.textContent = T('parla'));
+  if(pausaDopo){ pausaDopo = false; if(!inPausa) impostaPausa(true); }
 }
 let actx = null;
 function bip(f=880, d=0.08, vol=0.15){
@@ -532,8 +552,18 @@ function aggiungiParola(w){
 }
 
 /* ================= DISEGNO DELLE SCHERMATE ================= */
+// Le frasi pronte sono scritte al femminile: se chi usa ComSLA è un uomo, si adattano
+const GEN_MAP = {
+  it:{stanca:'stanco', arrabbiata:'arrabbiato', preoccupata:'preoccupato', contenta:'contento', tranquilla:'tranquillo', annoiata:'annoiato', sola:'solo', sudata:'sudato', bagnata:'bagnato', seduta:'seduto', sdraiata:'sdraiato', sveglia:'sveglio', pronta:'pronto', comoda:'comodo', scomoda:'scomodo', agitata:'agitato'},
+  pt:{cansada:'cansado', zangada:'zangado', preocupada:'preocupado', aborrecida:'aborrecido', tranquila:'tranquilo', sozinha:'sozinho', tonta:'tonto', obrigada:'obrigado', Obrigada:'Obrigado', sentada:'sentado', deitada:'deitado', pronta:'pronto', suada:'suado', molhada:'molhado', agitada:'agitado'}
+};
+function adattaGenere(t){
+  if((imp.genere || 'f') !== 'm') return t;
+  const m = GEN_MAP[imp.lingua] || {};
+  return String(t).replace(/[\p{L}']+/gu, w => m[w] || w);
+}
 function vociCategoria(cat){
-  const base = (L()[cat.id] || []).map(t => ({testo:t, tipo:cat.tipo}));
+  const base = (L()[cat.id] || []).map(t => ({testo:adattaGenere(t), tipo:cat.tipo}));
   const agg = mie.map((m,i)=>({...m, idx:i})).filter(m => m.cat === cat.id && m.lingua === imp.lingua);
   return cat.id === 'mie' ? agg : base.concat(agg);
 }
@@ -559,6 +589,11 @@ function render(){
     speciali.push({sp:'eliminaModo', testo: eliminaModo ? T('eliminaOff') : T('eliminaOn')});
   }
   const parola = cat.tipo === 'parola';
+  if(parola){
+    // la prima riga è sempre dei suggerimenti: così le altre parole non si spostano mai
+    const pv = prevedi(msg).slice(0, 5);
+    for(let i = 0; i < 5; i++) speciali.push(pv[i] ? {sp:'sugg-parola', testo:pv[i], t:pv[i]} : {sp:'', vuoto:1});
+  }
   const cols = cat.cols || (parola ? 5 : 4), rows = cat.rows || (parola ? 4 : 3);
   const per = cols*rows - speciali.length;
   const tot = Math.max(1, Math.ceil(elenco.length / per));
@@ -567,7 +602,7 @@ function render(){
   g.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
   g.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
   const elim = eliminaModo && cat.id === 'mie';
-  let html = speciali.map(s => `<button class="tile speciale" data-act="${s.sp}">${esc(s.testo)}</button>`).join('');
+  let html = speciali.map(s => s.vuoto ? '<div class="tile sugg spento"></div>' : `<button class="tile ${s.sp === 'sugg-parola' ? 'sugg' : 'speciale'}" data-act="${s.sp}" ${s.t ? `data-t="${esc(s.t)}"` : ''}>${esc(s.testo)}</button>`).join('');
   html += pezzo.map(v => {
     const cls = ['tile', v.tipo==='parola'?'parola':'', elim?'elimina':''].join(' ');
     const act = elim ? 'chiediElimina' : (v.tipo==='parola'?'parola':'frase');
@@ -582,13 +617,54 @@ function render(){
     ? `<button class="tile" data-act="pag" data-d="-1">${esc(T('indietro'))}</button><div class="info">${esc(T('pagina',{a:pagina+1,b:tot}))}</div><button class="tile" data-act="pag" data-d="1">${esc(T('avanti'))}</button>`
     : '';
 }
+function prevedi(testo){
+  const d = CD();
+  const t = ' ' + String(testo || '').toLowerCase().replace(/[?.!,]/g, ' ').replace(/\s+/g, ' ').trim();
+  const pkDi = ['io','tu','lui','noi','voi','loro'];
+  const formeDi = (k) => ordina(verbiPer(k), id => kV(k, id), 'v|' + imp.lingua + '|' + gruppo(k))
+      .map(id => { const V = d.verbi[id]; if(V.imp || V.part) return null; return (k === 'lei' && V.flei) ? V.flei : V.f[IDX[k]]; }).filter(Boolean);
+  if(t.trim() === '') return formeDi('io').slice(0, 6).concat(formeDi('tu').slice(1, 4));
+  // 1) la frase finisce con un verbo coniugato → completamenti adatti a quella persona
+  let best = null;
+  for(const id in d.verbi){
+    const V = d.verbi[id]; if(V.imp || V.part) continue;
+    const forme = [];
+    V.f.forEach((f,p) => { if(f) forme.push([f, p, null]); });
+    (V.fpl || []).forEach((f,p) => forme.push([f, p, null]));
+    if(V.flei) forme.push([V.flei, 2, 'lei']);
+    for(const [f,p,lei] of forme){ const ff = ' ' + f.toLowerCase(); if(t.endsWith(ff) && (!best || ff.length > best.n)) best = {id, p, n: ff.length, lei}; }
+  }
+  if(best){
+    const V = d.verbi[best.id], k = best.lei ? 'lei' : (V.impv ? (best.p === 4 ? 'voi' : best.p === 3 ? 'noi' : 'tu') : pkDi[best.p]);
+    return ordina(complPer(V, k), x => kC(V.id, x.raw), 'c|' + imp.lingua + '|' + V.id + '|' + k).map(x => x.t);
+  }
+  // 2) finisce con un soggetto → verbi coniugati per quel soggetto
+  const ultima = t.split(' ').pop();
+  for(const k of ['io','tu','lui','lei','noi','voi','loro']) if(d.sogg[k].toLowerCase() === ultima) return formeDi(k);
+  // finisce con il nome di una persona (Marta, il dottore…) → verbi alla terza persona: Marta è arrivata, Marta viene
+  if(persone().some(p => t.endsWith(' ' + p.n.toLowerCase()) || t.endsWith(' ' + p.n.toLowerCase().replace(/^(il|la|lo|l'|o|a) ?/, ''))))
+    return ordina(verbiPer('x'), id => kV('x', id), 'v|' + imp.lingua + '|terza').map(id => { const V = d.verbi[id]; return V.part ? V.f[2] + ' ' + V.part.split('/')[0] : V.f[2]; }).filter(Boolean);
+  // 3) finisce con una parola interrogativa → verbi rivolti a «tu»
+  const qi = d.domande.findIndex(q => t.endsWith(' ' + q.t));
+  if(qi >= 0) return ordina(verbiPer('tu'), id => kV('tu', id), 'v|' + imp.lingua + '|tu')
+      .filter(id => verboAmmesso(d.verbi[id], qi)).map(id => d.verbi[id].f[1]).filter(Boolean);
+  // 4) altrimenti: collegare o aggiungere
+  return d.agg.map(adattaGenere).filter(w => !t.includes(' ' + w + ' ') && !t.endsWith(' ' + w));
+}
 function suggerimenti(){
-  const parz = (msg.split(' ').pop() || '').toLowerCase();
+  const pezzi = msg.split(' '), parz = (pezzi.pop() || '').toLowerCase(), prima = pezzi.join(' ');
   const d = L();
-  if(!parz) return imp.lingua==='pt' ? ['eu','quero','tenho','por favor'] : ['io','voglio','ho','per favore'];
+  if(!parz) return prevedi(msg).slice(0, 4);
+  const previste = prevedi(prima).filter(w => w.toLowerCase().startsWith(parz) && w.toLowerCase() !== parz);
+  // se l'ultima parola è già completa (un verbo coniugato, un soggetto, una parola nota) si propone la parola dopo
+  const cd = CD(), forme = new Set();
+  for(const id in cd.verbi){ const V = cd.verbi[id]; V.f.forEach(f => f && forme.add(f.toLowerCase())); (V.fpl||[]).forEach(f => forme.add(f.toLowerCase())); }
+  Object.values(cd.sogg).forEach(x => forme.add(x.toLowerCase())); cd.domande.forEach(q => forme.add(q.t));
+  const fine = msg.toLowerCase().trim();
+  if([...forme].some(f => fine === f || fine.endsWith(' ' + f))){ const pv = prevedi(msg); if(pv.length) return pv.slice(0, 4); }
   const dizionario = [...new Set([...d.persone, ...d.parole, ...d.frequenti,
     ...mie.filter(m=>m.tipo==='parola' && m.lingua===imp.lingua).map(m=>m.testo)])];
-  return dizionario.filter(w => w.toLowerCase().startsWith(parz) && w.toLowerCase()!==parz).slice(0,4);
+  return [...new Set(previste.concat(dizionario.filter(w => w.toLowerCase().startsWith(parz) && w.toLowerCase()!==parz).map(adattaGenere)))].slice(0,4);
 }
 function renderTastiera(){
   const g = $('griglia');
@@ -651,7 +727,7 @@ const COMP = {
      'bere','mangiare','dormire','riposare','andare in bagno','girar{R}','alzar{R}','sdraiar{R}','guardare la TV','l\'acqua','uscire','stare da {G:solo/sola/soli/sole}',
      'lavar{R}','ascoltare la musica','telefonare','parlar{TE}','abbracciar{TE}','il caffè','il tè','la coperta','il cuscino','gli occhiali','il telefono','la medicina',
      'un fazzoletto','la maschera','la frutta','lo yogurt','la pastina','il fuoco acceso','il clima acceso','la finestra aperta','vedere Antonio','vedere Enza','vedere Marta','vedere Mattia',
-     'andare a letto','stare {G:seduto/seduta/seduti/sedute}','stare in poltrona','prendere aria','andare fuori','vedere le foto','fare','dire','sapere']},
+     'andare a letto','stare {G:seduto/seduta/seduti/sedute}','stare in poltrona','prendere aria','andare fuori','vedere le foto','fare','dire','sapere','andare','guardare','leggere']},
    tornare:{lab:'tornare', f:['torno','torni','torna','torniamo','tornate','tornano'], c:[
      'a casa','presto','domani','stasera','dopo','qui','oggi','tardi','a letto','dal dottore']},
    arrivato:{lab:'arrivare', part:'arrivato/arrivata/arrivati/arrivate', f:['sono','sei','è','siamo','siete','sono'], c:[
@@ -665,7 +741,7 @@ const COMP = {
      'bene','male','meglio','peggio','così così','{G:comodo/comoda/comodi/comode}','{G:scomodo/scomoda/scomodi/scomode}','{G:seduto/seduta/seduti/sedute}',
      '{G:sdraiato/sdraiata/sdraiati/sdraiate}','{G:sveglio/sveglia/svegli/sveglie}','in pensiero','qui',
      '{G:attento/attenta/attenti/attente}','arrivando','tranquilli','a casa','al caldo','vicino alla finestra']},
-   essere:{lab:'essere', f:['sono','sei','è','siamo','siete','sono'], c:[
+   essere:{lab:'essere', f:['sono','sei','è','siamo','siete','sono'], cDove:['il telefono','*gli occhiali','il telecomando','la coperta','il cuscino','la medicina','la maschera','il fazzoletto','*le chiavi','il caricabatterie','la borsa','il bicchiere','*le calze','la sedia','il dottore','la donna delle pulizie'], c:[
      '{G:stanco/stanca/stanchi/stanche}','{G:contento/contenta/contenti/contente}','triste','{G:preoccupato/preoccupata/preoccupati/preoccupate}',
      '{G:arrabbiato/arrabbiata/arrabbiati/arrabbiate}','{G:tranquillo/tranquilla/tranquilli/tranquille}','{G:annoiato/annoiata/annoiati/annoiate}',
      '{G:agitato/agitata/agitati/agitate}','{G:sudato/sudata/sudati/sudate}','{G:bagnato/bagnata/bagnati/bagnate}','{G:pronto/pronta/pronti/pronte}',
@@ -685,7 +761,7 @@ const COMP = {
      'aprire la finestra','chiudere la finestra','aiutar{TE}','uscire','bere','mangiare','avere dell\'acqua','dormire','riposare','guardare la TV',
      'grattar{ME}','coprir{ME}','scoprir{ME}','pulir{ME} la bocca','spostar{ME}','restare con {MEt}','venire qui','aspettare','ripetere','parlare più piano','parlare più forte',
      'alzare il volume','abbassare il volume','cambiare canale','accendere la luce','spegnere la luce','mettere la legna nel fuoco','spegnere il fuoco','abbassare le tapparelle','alzare le tapparelle',
-     'chiudere la porta','aprire la porta','portar{ME} l\'acqua','portar{ME} il telefono','metter{ME} le calze','toglier{ME} la coperta']},
+     'chiudere la porta','aprire la porta','portar{ME} l\'acqua','portar{ME} il telefono','metter{ME} le calze','toglier{ME} la coperta','fare','andare','dire']},
    andare:{lab:'andare', f:['vado','vai','va','andiamo','andate','vanno'], c:[
      'in bagno','a letto','a casa','fuori','in giardino','dal dottore','in ospedale','in cucina','in salotto','a messa','a fare un giro','a dormire','a mangiare','via']},
    venire:{lab:'venire', q:['tu','voi','lui','lei','x','loro'], f:['vengo','vieni','viene','veniamo','venite','vengono'], c:[
@@ -697,7 +773,7 @@ const COMP = {
      'respirare','deglutire','dormire','parlare','vedere bene','sentire bene','muover{R}','tossire','mangiare','bere','leggere','capire','sentir{ME}','capir{ME}']},
    dovere:{lab:'dovere', f:['devo','devi','deve','dobbiamo','dovete','devono'], c:[
      'andare in bagno','prendere la medicina','riposare','dir{TE} una cosa','tossire','aspirare','girar{R}','mangiare','bere','chiamare il dottore','uscire','dormire',
-     'andare via','fare la doccia','cambiar{R}','fare la fisioterapia','lavar{R}','andare dal dottore','fare','aspettare','dire']},
+     'andare via','fare la doccia','cambiar{R}','fare la fisioterapia','lavar{R}','andare dal dottore','fare','aspettare','dire','andare','prendere']},
    accendere:{lab:'accendere', impv:1, inf:'accendere', f:['','accendi','','accendiamo','accendete',''], c:['la TV','la luce','il fuoco','il clima','il riscaldamento','la stufa','il ventilatore','la radio','la lampada','il computer','la lavatrice','il forno','l\'acqua calda','il telefono','la musica']},
    spegnere:{lab:'spegnere', impv:1, inf:'spegnere', f:['','spegni','','spegniamo','spegnete',''], c:['la TV','la luce','il fuoco','il clima','il riscaldamento','la stufa','il ventilatore','la radio','la lampada','il computer','la lavatrice','il forno','l\'acqua calda','il telefono','la musica']},
    aprire:{lab:'aprire', impv:1, inf:'aprire', f:['','apri','','apriamo','aprite',''], c:['la finestra','la porta','*le tapparelle','*le tende','il cancello','il portone','la porta di casa','il frigorifero','la bottiglia','l\'acqua','il rubinetto','la posta','il cassetto','l\'armadio']},
@@ -754,7 +830,7 @@ const COMP = {
      'beber','comer','dormir','descansar','ir à casa de banho','virar-{R}','levantar-{R}','deitar-{R}','ver televisão','água','sair','estar {G:sozinho/sozinha/sozinhos/sozinhas}',
      'lavar-{R}','ouvir música','telefonar','falar-{TE}','abraçar-{TE}','café','chá','o cobertor','a almofada','os óculos','o telefone','o medicamento',
      'um lenço','a máscara','fruta','um iogurte','massinha','a lareira acesa','o ar condicionado ligado','a janela aberta','ver o Antonio','ver a Enza','ver a Marta','ver o Mattia',
-     'ir para a cama','estar {G:sentado/sentada/sentados/sentadas}','estar no sofá','apanhar ar','ir lá fora','ver as fotografias','fazer','dizer','saber']},
+     'ir para a cama','estar {G:sentado/sentada/sentados/sentadas}','estar no sofá','apanhar ar','ir lá fora','ver as fotografias','fazer','dizer','saber','ir','ver','ler']},
    voltar:{lab:'voltar', f:['volto','voltas','volta','voltamos','voltam','voltam'], c:[
      'para casa','cedo','amanhã','logo à noite','depois','cá','hoje','tarde','para a cama','ao médico']},
    chegou:{lab:'chegar', f:['cheguei','chegaste','chegou','chegámos','chegaram','chegaram'], c:[
@@ -764,7 +840,7 @@ const COMP = {
    ter:{lab:'ter', f:['tenho','tens','tem','temos','têm','têm'], c:[
      'sede','fome','frio','calor','sono','dores','os pés frios','a boca seca','expetoração','falta de ar','comichão','medo',
      'náuseas','tosse','dor de cabeça','as mãos frias','febre','o nariz entupido','os olhos secos','cãibras','razão','vontade de sair']},
-   estar:{lab:'estar', f:['estou','estás','está','estamos','estão','estão'], c:[
+   estar:{lab:'estar', f:['estou','estás','está','estamos','estão','estão'], cDove:['o telefone','*os óculos','o comando','o cobertor','a almofada','o medicamento','a máscara','o lenço','*as chaves','o carregador','a mala','o copo','*as meias','a cadeira','o médico','a senhora da limpeza'], c:[
      'bem','mal','melhor','pior','mais ou menos','{G:cansado/cansada/cansados/cansadas}','{G:contente/contente/contentes/contentes}','triste',
      '{G:preocupado/preocupada/preocupados/preocupadas}','{G:zangado/zangada/zangados/zangadas}','{G:tranquilo/tranquila/tranquilos/tranquilas}',
      '{G:aborrecido/aborrecida/aborrecidos/aborrecidas}','{G:agitado/agitada/agitados/agitadas}','{G:confortável/confortável/confortáveis/confortáveis}',
@@ -787,7 +863,7 @@ const COMP = {
      'abrir a janela','fechar a janela','ajudar-{TE}','sair','beber','comer','beber água','dormir','descansar','ver televisão',
      'coçar-{ME}','tapar-{ME}','destapar-{ME}','limpar-{ME} a boca','mudar-{ME} de posição','ficar comigo{MEh}','vir cá','esperar','repetir','falar mais baixo','falar mais alto',
      'aumentar o volume','baixar o volume','mudar de canal','acender a luz','apagar a luz','pôr lenha na lareira','apagar a lareira','baixar os estores','subir os estores',
-     'fechar a porta','abrir a porta','trazer-{ME} água','trazer-{ME} o telefone','pôr-{ME} as meias','tirar-{ME} o cobertor']},
+     'fechar a porta','abrir a porta','trazer-{ME} água','trazer-{ME} o telefone','pôr-{ME} as meias','tirar-{ME} o cobertor','fazer','ir','dizer']},
    ir:{lab:'ir', f:['vou','vais','vai','vamos','vão','vão'], c:[
      'à casa de banho','para a cama','para casa','lá fora','ao jardim','ao médico','ao hospital','à cozinha','à sala','à missa','dar uma volta','dormir','comer','embora']},
    vir:{lab:'vir', q:['tu','voi','lui','lei','x','loro'], f:['venho','vens','vem','vimos','vêm','vêm'], c:[
@@ -798,7 +874,7 @@ const COMP = {
      'respirar','engolir','dormir','falar','ver bem','ouvir bem','mexer-{R}','tossir','comer','beber','ler','perceber','ouvir-{ME}','perceber-{ME}']},
    terde:{lab:'ter de', f:['tenho de','tens de','tem de','temos de','têm de','têm de'], c:[
      'ir à casa de banho','tomar o medicamento','descansar','dizer-{TE} uma coisa','tossir','aspirar','virar-{R}','comer','beber','chamar o médico','sair','dormir',
-     'ir embora','tomar banho','mudar-{R}','fazer fisioterapia','lavar-{R}','ir ao médico','fazer','esperar','dizer']},
+     'ir embora','tomar banho','mudar-{R}','fazer fisioterapia','lavar-{R}','ir ao médico','fazer','esperar','dizer','ir','tomar']},
    acender:{lab:'acender', impv:1, neg1:'não acendas', f:['','acende','','acendemos','acendam',''], c:['a televisão','a luz','a lareira','o ar condicionado','o aquecimento','o aquecedor','a ventoinha','o rádio','o candeeiro','o computador','a máquina de lavar','o forno','a água quente','o telefone','a música']},
    apagar:{lab:'apagar', impv:1, neg1:'não apagues', f:['','apaga','','apagamos','apaguem',''], c:['a televisão','a luz','a lareira','o ar condicionado','o aquecimento','o aquecedor','a ventoinha','o rádio','o candeeiro','o computador','a máquina de lavar','o forno','a água quente','o telefone','a música']},
    abrir:{lab:'abrir', impv:1, neg1:'não abras', f:['','abre','','abrimos','abram',''], c:['a janela','a porta','*os estores','*as cortinas','o portão','a porta de casa','o frigorífico','a garrafa','a torneira','o correio','a gaveta','o armário']},
@@ -861,7 +937,7 @@ function imparaFrase(){
   if(!comp.v) return;
   const d = CD(), V = d.verbi[comp.v];
   registra(kV(comp.pk, comp.v));
-  if(comp.c !== null) registra(kC(comp.v, lista(V)[comp.c]));
+  if(comp.c !== null && listaQ(V)[comp.c] != null) registra(kC(comp.v, listaQ(V)[comp.c]));
   if(comp.pk === 'x' && persone()[comp.x]) registra(kP(persone()[comp.x].n));
   salvaUso();  // il nuovo ordine si vedrà alla prossima frase (Ricomincia, Svuota, nuovo soggetto)
 }
@@ -917,16 +993,104 @@ function complPer(V, pk){
 function domandaAuto(V, pk){ return !!V && !V.imp && !V.impv && (pk === 'tu' || pk === 'voi' || !!(V.q && V.q.includes(pk))); }
 function eDomanda(V, pk){ return V ? (domandaAuto(V, pk) !== comp.domInv) : comp.domInv; }
 // una proposizione: con parola interrogativa l'ordine è «dove + verbo + completamento + soggetto» (Dov'è Marta?)
+// ===== Coerenza tra le righe: cosa ha senso dopo una parola interrogativa =====
+// Le scelte senza senso NON spariscono: diventano grigie e restano al loro posto (posizioni stabili = scelta più veloce).
+const REGOLE = {
+ it:{
+  tempo:['adesso','oggi','domani','stasera','dopo','presto','tardi','stamattina','ieri sera','da poco','in ritardo','subito','ancora','sempre','già'],
+  luogo:/^(a |ad |al |allo |alla |all'|ai |agli |alle |in |nel |nella |dal |dalla |da |fuori|qui|lì|via$|vicino|sotto|sopra|dietro|davanti)/,
+  luogoAgg:['qui'],
+  trans:['bere','mangiare','fare','dire','sapere','guardare','ascoltare','leggere','vedere','prendere','aspettare','capire'],
+  doveInf:['andare','mangiare','dormire','riposare','uscire','fare'],
+  quanto:['aspettare','dormire','riposare','mangiare','bere'],
+  inf:/^(a )?[a-zàèéìòù']+(are|ere|ire|rre)(mi|ti|si|ci|vi|ne|lo|la|gli)?(\s|$)/,
+  v:{ stare:'stare', andare:'andare', potere:'potere', dovere:'dovere', volere:'volere', tornare:'tornare', venire:'venire', riuscire:'riuscire',
+      essere:'essere', male:'male', andato:'andato', arrivato:'arrivato', avere:'avere', piacere:'piacere' }
+ },
+ pt:{
+  tempo:['agora','hoje','amanhã','logo à noite','depois','cedo','tarde','hoje de manhã','ontem à noite','há pouco','atrasado','já','outra vez','sempre','mais tarde'],
+  luogo:/^(à |ao |aos |às |a casa|para |em |no |na |lá fora|cá$|aqui|ali)/,
+  luogoAgg:['aqui'],
+  trans:['beber','comer','fazer','dizer','saber','ver','ouvir','ler','tomar','esperar','perceber'],
+  doveInf:['ir','comer','dormir','descansar','sair','fazer'],
+  quanto:['esperar','dormir','descansar','comer','beber'],
+  inf:/^[a-zàáâãçéêíóôõú]+(ar|er|ir|or|ôr)(-|\s|$)/,
+  v:{ stare:'estar', andare:'ir', potere:'poder', dovere:'terde', volere:'querer', tornare:'voltar', venire:'vir', riuscire:'conseguir',
+      essere:'estar', male:'doer', andato:'foi', arrivato:'chegou', avere:'ter', piacere:'gostar' }
+ }
+};
+// per ogni parola interrogativa (stesso ordine in tutte le lingue): quali azioni hanno senso
+const DOMANDE_VERBI = [
+ ['stare','andare','potere','dovere','volere','tornare','venire','riuscire'],                                   // come
+ ['essere','stare','andare','venire','tornare','male','andato','arrivato','volere','dovere','potere'],          // dove
+ ['venire','tornare','andare','arrivato','andato','dovere','potere','volere'],                                  // quando
+ ['venire','tornare','andare','arrivato','andato','dovere','potere','volere'],                                  // a che ora
+ ['volere','dovere','potere','avere','piacere'],                                                               // cosa
+ null, null,                                                                                                   // chi, perché: tutte
+ ['dovere','potere','volere']                                                                                  // quanto
+];
+function tipoCompl(raw){
+  const R = REGOLE[imp.lingua] || REGOLE.it;
+  const s = raw.replace(/^\*/, '').replace(/\{[^}]*\}/g, m => m.startsWith('{G:') ? m.slice(3).split('/')[0] : 'mi').toLowerCase();
+  if(R.tempo.includes(s)) return 'tempo';
+  if(/\{(R|ME|TE)\}/.test(raw) || R.inf.test(s)) return 'inf';
+  if(R.luogo.test(s)) return 'luogo';
+  return 'cosa';
+}
+function verboAmmesso(V, qi){
+  if(qi === null || qi === undefined) return true;
+  if(V.imp || V.impv) return false;
+  const consentiti = DOMANDE_VERBI[qi];
+  if(!consentiti) return true;
+  const R = REGOLE[imp.lingua] || REGOLE.it;
+  return consentiti.some(k => R.v[k] === V.id);
+}
+function complAmmesso(V, raw, qi){
+  if(qi === null || qi === undefined) return true;
+  const R = REGOLE[imp.lingua] || REGOLE.it, id = V.id, is = k => R.v[k] === id;
+  const tipo = tipoCompl(raw), parola = raw.replace(/^\*/, '');
+  switch(qi){
+    case 0: // come
+      if(is('stare') || is('essere')) return false;
+      if(is('potere') || is('dovere') || is('volere') || is('riuscire')) return tipo === 'inf';
+      return true;
+    case 1: // dove
+      if(is('male') || is('stare')) return false;
+      if(is('potere') || is('dovere') || is('volere')) return R.doveInf.includes(parola);
+      return tipo !== 'luogo';
+    case 2: case 3: // quando, a che ora
+      if(is('potere') || is('dovere') || is('volere')) return tipo === 'inf' && tipo !== 'tempo';
+      return tipo !== 'tempo';
+    case 4: // cosa
+      if(is('avere') || is('piacere')) return false;
+      return R.trans.includes(parola);
+    case 7: // quanto
+      return R.quanto.includes(parola);
+    default: return true;
+  }
+}
+// «Dov'è il telecomando?» / «Dove sono gli occhiali?»: con dove + essere si chiede di una cosa
+function listaQ(V){
+  const Q = comp.qw !== null ? CD().domande[comp.qw] : null;
+  return (Q && comp.qw === 1 && V.cDove) ? V.cDove : lista(V);
+}
+
 function proposizione(){
   const d = CD(), pk = comp.pk, i = IDX[pk];
   const Q = comp.qw !== null ? d.domande[comp.qw] : null;
   if(!comp.v) return Q ? {t: Q.t, q: true} : null;
   const V = d.verbi[comp.v];
-  const cs = comp.c !== null ? lista(V)[comp.c] : null;
-  const cTesto = cs !== null ? complTesto(cs, pk) : null;
-  const plC = cs !== null && cs.startsWith('*');
+  const cs = comp.c !== null ? listaQ(V)[comp.c] : null;
+  const cTesto = cs != null ? complTesto(cs, pk) : null;
+  const plC = cs != null && cs.startsWith('*');
   const parti = [];
   let domanda;
+  // Dov'è il telecomando? / Dove sono gli occhiali? (il verbo concorda con la cosa cercata)
+  if(Q && comp.qw === 1 && V.cDove && cs != null){
+    let t = [Q.t, (comp.neg ? d.non + ' ' : '') + V.f[plC ? 5 : 2], cTesto].concat(comp.extra).join(' ');
+    if(imp.lingua === 'it') t = t.replace(/^dove è(?= |$)/, 'dov\'è');
+    return {t, q: !comp.domInv};
+  }
   if(V.imp){
     if(cTesto) parti.push(cTesto + (comp.extra.includes(d.perFavore) ? '' : ','), d.perFavore);
     else parti.push(d.perFavore);
@@ -977,7 +1141,7 @@ function cambiaSoggetto(k){
   comp.pk = k;
   const d = CD();
   if(comp.v && !verbiPer(k).includes(comp.v)){ comp.v = null; comp.c = null; }
-  if(comp.v && comp.c !== null && complTesto(lista(d.verbi[comp.v])[comp.c], k) === null) comp.c = null;
+  if(comp.v && comp.c !== null && complTesto(listaQ(d.verbi[comp.v])[comp.c] || '', k) === null) comp.c = null;
   comp.pagV = 0; comp.domInv = false;
   render(); aggiornaComposta();
 }
@@ -1016,27 +1180,45 @@ function renderComponi(cat){
        + cella('c-neg', d.non.toUpperCase(), '', comp.neg, 'c-mod')
        + cella('c-dom', '?', '', V ? (Q ? !comp.domInv : eDomanda(V, pk)) : (Q ? true : comp.domInv), 'c-mod');
   // verbi
-  const ids = ordina(verbiPer(pk), id => kV(pk, id), 'v|' + imp.lingua + '|' + gruppo(pk)).filter(id => !Q || (!d.verbi[id].imp && !d.verbi[id].impv));
+  const ids = ordina(verbiPer(pk), id => kV(pk, id), 'v|' + imp.lingua + '|' + gruppo(pk));
   const perV = 12;
   const pagV = Math.max(1, Math.ceil(ids.length / perV)); if(comp.pagV >= pagV) comp.pagV = 0;
   let verbi = ids.slice(comp.pagV*perV, comp.pagV*perV + perV).map(id => {
     const v = d.verbi[id];
     const forma = v.imp ? d.perFavore : verboTesto(v, pk, false);
+    if(!verboAmmesso(v, comp.qw)) return `<div class="tile ctile c-verbo spento">${esc(forma)}${v.imp ? '' : `<small>${esc(v.lab)}</small>`}</div>`;
     return cella('c-verbo', forma, `data-id="${id}"`, id===comp.v, 'c-verbo', v.imp ? '' : v.lab);
   }).join('');
   const pagineV = pagV;
   // completamenti
   let compl, pagineC = 1;
   if(V){
-    const el = ordina(complPer(V, pk), x => kC(V.id, x.raw), 'c|' + imp.lingua + '|' + V.id + '|' + pk);
+    const doveCosa = Q && comp.qw === 1 && V.cDove;
+    const base = doveCosa ? V.cDove.map((s,i) => ({i, raw:s, t:complTesto(s, pk), pl:s.startsWith('*')})) : complPer(V, pk);
+    const el = ordina(base, x => kC(V.id, x.raw), 'c|' + imp.lingua + '|' + V.id + '|' + pk + (doveCosa ? '|d' : ''));
     const perC = 12;
     const pagC = Math.max(1, Math.ceil(el.length / perC)); if(comp.pagC >= pagC) comp.pagC = 0;
-    compl = el.slice(comp.pagC*perC, comp.pagC*perC + perC).map(x => cella('c-compl', x.t, `data-i="${x.i}"`, x.i===comp.c, 'c-cosa')).join('');
+    compl = el.slice(comp.pagC*perC, comp.pagC*perC + perC).map(x => (doveCosa || complAmmesso(V, x.raw, comp.qw)) ? cella('c-compl', x.t, `data-i="${x.i}"`, x.i===comp.c, 'c-cosa') : `<div class="tile ctile c-cosa spento">${esc(x.t)}</div>`).join('');
     pagineC = pagC;
   } else compl = `<div class="c-vuoto">${esc(T('compScegliVerbo'))}</div>`;
   const perA = 12, pagineA = Math.ceil(d.agg.length / perA); if(comp.pagA >= pagineA) comp.pagA = 0;
-  const altro = d.agg.slice(comp.pagA*perA, comp.pagA*perA + perA).map(w =>
-    cella('c-altro', w, `data-t="${esc(w)}"`, comp.extra.includes(w), d.conn.includes(w) ? 'c-conn' : 'c-agg')).join('');
+  const R = REGOLE[imp.lingua] || REGOLE.it;
+  const fraseOra = ' ' + (msg || '').toLowerCase() + ' ';
+  const appenaCollegato = !comp.v && comp.prev && d.conn.some(c => comp.prev.endsWith(' ' + c) || comp.prev === c);
+  const altro = d.agg.slice(comp.pagA*perA, comp.pagA*perA + perA).map(w0 => {
+    const w = adattaGenere(w0), conn = d.conn.includes(w0);
+    let ok = true;
+    if(conn){
+      if(appenaCollegato) ok = false;                                         // niente «e ma»
+      else if(!comp.v && !comp.prev && !['se','quando','perché','porque'].includes(w0)) ok = false;   // non si inizia con «e», «ma»...
+    } else {
+      if((comp.qw === 2 || comp.qw === 3) && R.tempo.includes(w0)) ok = false;   // «Quando vieni domani?» non ha senso
+      if(comp.qw === 1 && R.luogoAgg.includes(w0)) ok = false;
+      if(!comp.extra.includes(w) && fraseOra.includes(' ' + w.toLowerCase() + ' ')) ok = false;  // parola già nella frase
+    }
+    if(!ok) return `<div class="tile ctile spento ${conn ? 'c-conn' : 'c-agg'}">${esc(w)}</div>`;
+    return cella('c-altro', w, `data-t="${esc(w)}"`, comp.extra.includes(w), conn ? 'c-conn' : 'c-agg');
+  }).join('');
   g.innerHTML = `<div class="comp ${colonne?'colonne':'righe'}">
     <section class="gr gchi"><h4>${esc(d.etichette.chi)}</h4><div class="celle">${chi}</div></section>
     <section class="gr gverbi"><h4>${esc(d.etichette.verbi)}</h4>${pannello('c-pagv', verbi, pagineV, comp.pagV, comp.dirV)}</section>
@@ -1151,6 +1333,8 @@ function modaleImp(){
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if(!el) return;
   const a = el.dataset.act, t = el.dataset.t;
+  // mentre parla: bloccato tutto tranne AIUTO, Pausa, Impostazioni e le finestre
+  if(parlando && !['sos','pausa','impostazioni'].includes(a) && !el.closest('#modale') && !el.closest('#avvio')) return;
   switch(a){
     case 'sezioni': modaleSezioni(); break;
     case 'parole-comp': modaleParoleComp(); break;
@@ -1179,12 +1363,12 @@ document.addEventListener('click', e => {
     case 'cat': if(el.dataset.id === 'componi' && catAtt !== 'componi') ordCache = {}; catAtt = el.dataset.id; pagina = 0; eliminaModo = false; renderNav(); render(); break;
     case 'pag': pagina += +el.dataset.d; render(); break;
     case 'frase': msg = t; mostraMsg(); parla(t); break;
-    case 'parola': aggiungiParola(t); break;
+    case 'parola': case 'sugg-parola': aggiungiParola(t); if(a === 'sugg-parola' || imp.ogniParola) render(); else render(); break;
     case 'parla':
       parla(msg);
       if(catAtt === 'componi' && msg && msg === fraseComposta()) imparaFrase();
       // dopo aver parlato, i clic con lo sguardo vanno in pausa (il puntatore resta attivo)
-      if(imp.pausaDopoParla !== false && stream && !inPausa) setTimeout(() => impostaPausa(true), 300);
+      if(imp.pausaDopoParla !== false && stream && !inPausa){ if(parlando) pausaDopo = true; else impostaPausa(true); }
       break;
     case 'cancella': msg = msg.trim().split(' ').slice(0,-1).join(' '); mostraMsg(); if(catAtt==='tastiera') render(); break;
     case 'svuota': msg = ''; comp = nuovaFrase(); mostraMsg(); if(catAtt==='tastiera'||catAtt==='componi') render(); break;
@@ -1205,14 +1389,19 @@ document.addEventListener('click', e => {
       comp['dir'+quale] = dd; render(); comp.dirV = 0; comp.dirC = 0; comp.dirA = 0; break; }
     case 'c-altro': {
       const w = el.dataset.t, d = CD();
-      if(d.conn.includes(w)) collega(w);
+      if(d.conn.includes(w) || d.conn.includes(Object.keys(GEN_MAP[imp.lingua]||{}).find(k => GEN_MAP[imp.lingua][k] === w) || '')) collega(w);
       else { const k = comp.extra.indexOf(w); if(k >= 0) comp.extra.splice(k,1); else comp.extra.push(w); }
       render(); aggiornaComposta(); break; }
     case 'c-qw': {
       const i = +el.dataset.i, d = CD();
       comp.qw = comp.qw === i ? null : i; comp.domInv = false;
       if(comp.qw !== null && d.domande[i].chi && comp.pk !== 'lui') cambiaSoggetto('lui');
-      if(comp.qw !== null && comp.v && (d.verbi[comp.v].imp || d.verbi[comp.v].impv)){ comp.v = null; comp.c = null; }
+      comp.pagC = 0;
+      if(comp.v && !verboAmmesso(d.verbi[comp.v], comp.qw)){ comp.v = null; comp.c = null; }
+      else if(comp.v && comp.c !== null){
+        const V = d.verbi[comp.v], raw = listaQ(V)[comp.c];
+        if(raw == null || (!(comp.qw === 1 && V.cDove) && !complAmmesso(V, raw, comp.qw))) comp.c = null;
+      }
       render(); aggiornaComposta(); break; }
     case 'c-ricomincia': comp = nuovaFrase(); msg = ''; mostraMsg(); render(); break;
     case 'c-layout': imp.compLayout = imp.compLayout === 'colonne' ? 'righe' : 'colonne'; salva(); render(); break;
@@ -1643,6 +1832,7 @@ function ciclo(){
   chiusiDa = 0; scattato = false;
   if(inPausa){ aggiornaAnello(0); return; }
 
+  if(parlando && !(hoverEl && hoverEl.dataset.act === 'sos')){ hoverDa = ora; aggiornaAnello(0); return; }
   if(imp.modo !== 'occhi' && hoverEl && ora - ultimoClic > 900){
     const f = (ora - hoverDa) / imp.dwellMs;
     aggiornaAnello(Math.min(1, f));
@@ -1656,6 +1846,7 @@ function clicca(){
   ultimoClic = ora;
   aggiornaAnello(0);
   if(!hoverEl) return;
+  if(parlando && hoverEl.dataset.act !== 'sos') return;
   if(imp.suono) bip(880,0.07);
   const el = hoverEl;
   el.classList.remove('hover'); hoverEl = null;
