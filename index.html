@@ -178,6 +178,9 @@ body.in-pausa footer .fbtn.pausa{background:#f59e0b;color:#111827;font-size:clam
 @media (prefers-reduced-motion:reduce){.entra-dx,.entra-sx{animation:none}}
 .comp.colonne .scorri{grid-template-columns:44px minmax(0,1fr) 44px}
 @media (max-width:900px), (orientation:portrait){ .scorri{grid-template-columns:52px minmax(0,1fr) 52px} .freccia{font-size:24px} }
+.pc-elenco{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;max-height:170px;overflow:auto}
+.pc-elenco .tile{height:46px;font-size:17px;padding:0 12px;border-top-width:3px;flex:0 0 auto}
+.pc-vuoto{color:#6b7280;font-size:16px}
 </style>
 </head>
 <body>
@@ -267,7 +270,10 @@ const TESTI = {
   erAnteprima:'Il programma è aperto dentro un\'anteprima (per esempio nella chat di Claude), che blocca webcam e internet. Scarica il file sul computer e aprilo con doppio clic in Google Chrome.',
   erWebcam:'La webcam non si avvia: controlla che sia collegata, che nessun altro programma la stia usando e di aver premuto «Consenti».',
   erRete:'Non riesco a scaricare il riconoscimento del viso (passo: {f}). Controlla la connessione a internet; se c\'è un antivirus o un blocco pubblicità, prova a disattivarlo.',
-  fileNo:'File non valido', sezioni:'Sezioni a sinistra', sezioniNota:'Scegli quali sezioni mostrare nella colonna di sinistra. Meno sezioni = pulsanti più grandi.', visibile:'Visibile', nascosta:'Nascosta', erTitolo:'Problema con la webcam', webcamSel:'Webcam da usare', scegliCam:'Scegli la webcam', camTel:'probabilmente il telefono', scegliCamNota:'Tocca la webcam del computer. Quelle del telefono collegato (Collegamento al telefono, DroidCam, Iriun…) di solito hanno il nome del telefono. La scelta resta salvata.',
+  fileNo:'File non valido', paroleComp:'Parole di Componi', s_smart:'Ordine intelligente in Componi', compRichiesta:'richieste',
+  paroleCompNota:'Aggiungi parole alle azioni di Componi e nuove persone. Componi impara anche da solo: le cose dette più spesso con «Parla» salgono in prima pagina.',
+  pcParola:'Nuova parola', pcAzione:'Per l\'azione', pcEsempio:'es. la tisana, il ginocchio, la nipote', pcPlur:'È plurale (es. le ginocchia)', pcAggiungi:'Aggiungi',
+  pcPersona:'Nuova persona', pcGenere:'Uomo o donna', pcNomeEs:'es. Rosa, la cugina, il prete', pcNessuna:'Nessuna aggiunta', pcAzzera:'Azzera quello che ha imparato', sezioni:'Sezioni a sinistra', sezioniNota:'Scegli quali sezioni mostrare nella colonna di sinistra. Meno sezioni = pulsanti più grandi.', visibile:'Visibile', nascosta:'Nascosta', erTitolo:'Problema con la webcam', webcamSel:'Webcam da usare', scegliCam:'Scegli la webcam', camTel:'probabilmente il telefono', scegliCamNota:'Tocca la webcam del computer. Quelle del telefono collegato (Collegamento al telefono, DroidCam, Iriun…) di solito hanno il nome del telefono. La scelta resta salvata.',
   erCamPermesso:'Il permesso per la webcam è negato. In Chrome clicca sull\'icona a sinistra dell\'indirizzo › Fotocamera › Consenti, poi ricarica la pagina. Su Windows controlla anche Impostazioni › Privacy e sicurezza › Fotocamera: devono essere attivi «Accesso alla fotocamera» e «Consenti alle app desktop di accedere alla fotocamera».',
   erCamNessuna:'Non trovo nessuna webcam. Controlla che sia collegata, che sul portatile non sia spenta con un tasto o coperta da uno sportellino, e che Windows la veda (app Fotocamera). Se ce ne sono più di una, scegli quella giusta in Impostazioni › Webcam da usare.',
   erCamOccupata:'La webcam è usata da un altro programma (Teams, Zoom, Skype, WhatsApp, Gameface, app Fotocamera…). Chiudi gli altri programmi e premi Riprova. Se non basta, riavvia il computer.',
@@ -319,7 +325,10 @@ const TESTI = {
   erAnteprima:'O programa está aberto dentro de uma pré-visualização (por exemplo no chat do Claude), que bloqueia a webcam e a internet. Descarrega o ficheiro para o computador e abre-o com duplo clique no Google Chrome.',
   erWebcam:'A webcam não arranca: verifica que está ligada, que nenhum outro programa a está a usar e que carregaste em «Permitir».',
   erRete:'Não consigo descarregar o reconhecimento do rosto (passo: {f}). Verifica a ligação à internet; se houver antivírus ou bloqueador de anúncios, experimenta desativá-lo.',
-  fileNo:'Ficheiro inválido', sezioni:'Secções à esquerda', sezioniNota:'Escolhe que secções mostrar na coluna da esquerda. Menos secções = botões maiores.', visibile:'Visível', nascosta:'Oculta', erTitolo:'Problema com a webcam', webcamSel:'Webcam a usar', scegliCam:'Escolher a webcam', camTel:'provavelmente o telemóvel', scegliCamNota:'Toca na webcam do computador. As do telemóvel ligado (Ligação ao Telemóvel, DroidCam, Iriun…) costumam ter o nome do telemóvel. A escolha fica guardada.',
+  fileNo:'Ficheiro inválido', paroleComp:'Palavras do Compor', s_smart:'Ordem inteligente no Compor', compRichiesta:'pedidos',
+  paroleCompNota:'Junta palavras às ações do Compor e novas pessoas. O Compor também aprende sozinho: o que se diz mais vezes com «Falar» sobe para a primeira página.',
+  pcParola:'Nova palavra', pcAzione:'Para a ação', pcEsempio:'ex. o chá, o joelho, a neta', pcPlur:'É plural (ex. os joelhos)', pcAggiungi:'Juntar',
+  pcPersona:'Nova pessoa', pcGenere:'Homem ou mulher', pcNomeEs:'ex. Rosa, a prima, o padre', pcNessuna:'Nada adicionado', pcAzzera:'Apagar o que aprendeu', sezioni:'Secções à esquerda', sezioniNota:'Escolhe que secções mostrar na coluna da esquerda. Menos secções = botões maiores.', visibile:'Visível', nascosta:'Oculta', erTitolo:'Problema com a webcam', webcamSel:'Webcam a usar', scegliCam:'Escolher a webcam', camTel:'provavelmente o telemóvel', scegliCamNota:'Toca na webcam do computador. As do telemóvel ligado (Ligação ao Telemóvel, DroidCam, Iriun…) costumam ter o nome do telemóvel. A escolha fica guardada.',
   erCamPermesso:'A permissão para a webcam foi negada. No Chrome clica no ícone à esquerda do endereço › Câmara › Permitir e recarrega a página. No Windows verifica também Definições › Privacidade e segurança › Câmara: «Acesso à câmara» e «Permitir que as aplicações de ambiente de trabalho acedam à câmara» têm de estar ativos.',
   erCamNessuna:'Não encontro nenhuma webcam. Verifica que está ligada, que no portátil não está desligada por uma tecla ou tapada, e que o Windows a vê (aplicação Câmara). Se houver mais do que uma, escolhe a certa em Definições › Webcam a usar.',
   erCamOccupata:'A webcam está a ser usada por outro programa (Teams, Zoom, Skype, WhatsApp, Gameface, aplicação Câmara…). Fecha os outros programas e carrega em Tentar de novo. Se não chegar, reinicia o computador.',
@@ -431,7 +440,7 @@ const TASTI_TV = [ // griglia 6x5 del telecomando: [etichetta, tasto Samsung]; n
 
 /* ================= STATO ================= */
 const PREDEF = {lingua:'it', gain:1.8, gainV:2.0, smooth:0.7, closeMs:700, soglia:0.5, modo:'occhi', dwellMs:1500, rate:0.95,
-  voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', pausaDopoParla:true, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:false, nascoste:['internet'], unOcchio:false, suono:true, ver:4};
+  voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', pausaDopoParla:true, smart:true, compExtra:{}, persExtra:{}, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:false, nascoste:['internet'], unOcchio:false, suono:true, ver:4};
 let imp = JSON.parse(JSON.stringify(PREDEF));
 let mie = [];          // {testo, cat, tipo, lingua}
 let calSalvata = null; // ampiezze dei movimenti della testa
@@ -802,6 +811,44 @@ const COMP = {
  }
 };
 // {MEh} e {TEh}: nessun testo, servono solo a nascondere la voce quando il soggetto è io (o tu/voi)
+for(const lg in COMP) for(const k in COMP[lg].verbi) COMP[lg].verbi[k].id = k;
+// parole e persone aggiunte da Impostazioni › Parole di Componi
+function lista(V){ return V.c.concat((((imp.compExtra||{})[imp.lingua]||{})[V.id]) || []); }
+function persone(){ return CD().persone.concat(((imp.persExtra||{})[imp.lingua]) || []); }
+
+// ---- ordine intelligente: impara dalle frasi pronunciate con «Parla» ----
+// Le caselle usate almeno due volte (di recente) salgono in prima pagina; il punteggio si dimezza ogni 30 giorni.
+// L'ordine si ricalcola solo all'inizio di una frase nuova, mai mentre la si compone.
+let uso = {}; try{ uso = JSON.parse(localStorage.getItem('comsla_uso') || '{}') || {}; }catch(e){ uso = {}; }
+let ordCache = {};
+function salvaUso(){ try{ localStorage.setItem('comsla_uso', JSON.stringify(uso)); }catch(e){} }
+function punteggio(k){ const u = uso[k]; return u ? u.s * Math.pow(0.5, (Date.now() - u.t) / (30*864e5)) : 0; }
+function registra(k){ uso[k] = {s: punteggio(k) + 1, t: Date.now()}; }
+function ordina(arr, chiave, ck){
+  if(imp.smart === false) return arr;
+  let ordine = ordCache[ck];
+  if(!ordine || ordine.length !== arr.length){
+    const o = arr.map((x,i) => ({k: chiave(x), i, p: punteggio(chiave(x))}));
+    const usati = o.filter(x => x.p >= 1.5).sort((a,b) => b.p - a.p || a.i - b.i);
+    ordine = usati.concat(o.filter(x => x.p < 1.5)).map(x => x.k);
+    ordCache[ck] = ordine;
+  }
+  const pos = new Map(ordine.map((k,i) => [k,i]));
+  return arr.slice().sort((a,b) => (pos.has(chiave(a)) ? pos.get(chiave(a)) : 999) - (pos.has(chiave(b)) ? pos.get(chiave(b)) : 999));
+}
+const kV = (pk, id) => 'v|' + imp.lingua + '|' + gruppo(pk) + '|' + id;
+const kC = (vid, raw) => 'c|' + imp.lingua + '|' + vid + '|' + raw;
+const kP = n => 'p|' + imp.lingua + '|' + n;
+function personeOrdinate(){ return ordina(persone().map((_,i) => i), i => kP(persone()[i].n), 'p|' + imp.lingua); }
+function imparaFrase(){
+  if(!comp.v) return;
+  const d = CD(), V = d.verbi[comp.v];
+  registra(kV(comp.pk, comp.v));
+  if(comp.c !== null) registra(kC(comp.v, lista(V)[comp.c]));
+  if(comp.pk === 'x' && persone()[comp.x]) registra(kP(persone()[comp.x].n));
+  salvaUso();  // il nuovo ordine si vedrà alla prossima frase (Ricomincia, Svuota, nuovo soggetto)
+}
+function nuovaFrase(){ const c = nuovoComp(); ordCache = {}; c.x = personeOrdinate()[0] || 0; return c; }
 const nuovoComp = () => ({pk:'io', x:0, v:null, c:null, neg:false, domInv:false, extra:[], pagV:0, pagC:0, gen:{}});
 let comp = nuovoComp();
 const CD = () => COMP[imp.lingua] || COMP.it;
@@ -810,7 +857,7 @@ function genere(pk){
   if(pk === 'io') return imp.genere || 'f';
   if(pk === 'lui') return 'm';
   if(pk === 'lei') return 'f';
-  if(pk === 'x') return CD().persone[comp.x].g;
+  if(pk === 'x') return (persone()[comp.x] || {g:'m'}).g;
   return comp.gen[pk] || 'm';
 }
 function plurale(pk){ return pk === 'noi' || pk === 'voi' || pk === 'loro'; }
@@ -836,7 +883,7 @@ function verboTesto(V, pk, plC){
     return d.non + ' ' + f;
   }
   if(V.cl && pk === 'x'){
-    const p = d.persone[comp.x];
+    const p = persone()[comp.x];
     return (comp.neg ? p.d + ' ' + d.non : p.d) + ' ' + (plC ? V.bpl : V.b);
   }
   if(comp.neg && V.fneg) return (plC ? V.fnegpl : V.fneg)[i];
@@ -847,7 +894,7 @@ function verboTesto(V, pk, plC){
 }
 function verbiPer(pk){ const d = CD(); return d.ord[gruppo(pk)].filter(id => d.verbi[id] && (!d.verbi[id].impv || d.verbi[id].f[IDX[pk]])); }
 function complPer(V, pk){
-  return V.c.map((s,i) => ({i, t:complTesto(s, pk), pl:s.startsWith('*')})).filter(x => x.t !== null && x.t !== '');
+  return lista(V).map((s,i) => ({i, raw:s, t:complTesto(s, pk), pl:s.startsWith('*')})).filter(x => x.t !== null && x.t !== '');
 }
 // domanda in automatico: a tu/voi si chiede («Hai sete?»), «Posso…?» e «Viene…?» sono richieste; il tasto ? inverte
 function domandaAuto(V, pk){ return !!V && !V.imp && !V.impv && (pk === 'tu' || pk === 'voi' || !!(V.q && V.q.includes(pk))); }
@@ -856,7 +903,7 @@ function fraseComposta(){
   const d = CD(), pk = comp.pk;
   if(!comp.v) return '';
   const V = d.verbi[comp.v];
-  const cs = comp.c !== null ? V.c[comp.c] : null;
+  const cs = comp.c !== null ? lista(V)[comp.c] : null;
   const cTesto = cs !== null ? complTesto(cs, pk) : null;
   const plC = cs !== null && cs.startsWith('*');
   const parti = [];
@@ -865,7 +912,7 @@ function fraseComposta(){
     else parti.push(d.perFavore);
   } else {
     // con mi piace / mi fa male il soggetto è già nel pronome (o in «a Marta»)
-    if(!V.cl && d.esplicito[pk]) parti.push(pk === 'x' ? d.persone[comp.x].n : d.sogg[pk].toLowerCase());
+    if(!V.cl && d.esplicito[pk]) parti.push(pk === 'x' ? persone()[comp.x].n : d.sogg[pk].toLowerCase());
     parti.push(verboTesto(V, pk, plC));
     if(cTesto) parti.push(cTesto);
   }
@@ -876,10 +923,11 @@ function fraseComposta(){
   return f;
 }
 function cambiaSoggetto(k){
+  if(comp.pk !== k) ordCache = {};
   comp.pk = k;
   const d = CD();
   if(comp.v && !verbiPer(k).includes(comp.v)){ comp.v = null; comp.c = null; }
-  if(comp.v && comp.c !== null && complTesto(d.verbi[comp.v].c[comp.c], k) === null) comp.c = null;
+  if(comp.v && comp.c !== null && complTesto(lista(d.verbi[comp.v])[comp.c], k) === null) comp.c = null;
   comp.pagV = 0; comp.domInv = false;
   render(); aggiornaComposta();
 }
@@ -906,13 +954,13 @@ function renderComponi(cat){
   const ambigui = {tu:1, noi:1, voi:1, loro:1};
   let chi = ['io','tu','lui','lei','noi','voi','loro'].map(k =>
     cella('c-sogg', d.sogg[k], `data-k="${k}"`, pk===k, 'c-chi', ambigui[k] && pk===k ? d.etichette[genere(k)] : '')).join('');
-  const px = d.persone[comp.x];
+  const px = persone()[comp.x] || persone()[0];
   chi += cella('c-x', px.n.replace(/^(il|la|l'|o|a) /i,'').replace(/^l'/,''), '', pk==='x', 'c-chi', d.etichette.altri);
   const V = comp.v ? d.verbi[comp.v] : null;
   chi += cella('c-neg', d.non.toUpperCase(), '', comp.neg, 'c-mod')
        + cella('c-dom', '?', '', V ? eDomanda(V, pk) : comp.domInv, 'c-mod');
   // verbi
-  const ids = verbiPer(pk);
+  const ids = ordina(verbiPer(pk), id => kV(pk, id), 'v|' + imp.lingua + '|' + gruppo(pk));
   const perV = 12;
   const pagV = Math.max(1, Math.ceil(ids.length / perV)); if(comp.pagV >= pagV) comp.pagV = 0;
   let verbi = ids.slice(comp.pagV*perV, comp.pagV*perV + perV).map(id => {
@@ -924,7 +972,7 @@ function renderComponi(cat){
   // completamenti
   let compl, pagineC = 1;
   if(V){
-    const el = complPer(V, pk);
+    const el = ordina(complPer(V, pk), x => kC(V.id, x.raw), 'c|' + imp.lingua + '|' + V.id + '|' + pk);
     const perC = 12;
     const pagC = Math.max(1, Math.ceil(el.length / perC)); if(comp.pagC >= pagC) comp.pagC = 0;
     compl = el.slice(comp.pagC*perC, comp.pagC*perC + perC).map(x => cella('c-compl', x.t, `data-i="${x.i}"`, x.i===comp.c, 'c-cosa')).join('');
@@ -1005,6 +1053,7 @@ const SCELTE_IMP = [
   {k:'unOcchio', lab:'s_unOcchio', opz:[[false,'o_due'],[true,'o_uno']]},
   {k:'doppio', lab:'s_doppio', opz:[['sosta','o_soloSosta'],['sempre','o_sempre'],['mai','no']]},
   {k:'pausaDopoParla', lab:'s_pausaParla', opz:[[true,'si'],[false,'no']]},
+  {k:'smart', lab:'s_smart', opz:[[true,'si'],[false,'no']]},
   {k:'specchio', lab:'s_specchio', opz:[[true,'o_normale'],[false,'o_invertita']]},
   {k:'invertiY', lab:'s_invY', opz:[[false,'o_normale'],[true,'o_invertita']]},
   {k:'ogniParola', lab:'s_ogni', opz:[[false,'no'],[true,'si']]},
@@ -1035,6 +1084,7 @@ function modaleImp(){
       <button class="tile" data-act="esporta">${esc(T('esporta'))}</button>
       <button class="tile" data-act="importa">${esc(T('importa'))}</button>
       <button class="tile" data-act="predef">${esc(T('valori'))}</button>
+      <button class="tile" data-act="parole-comp">${esc(T('paroleComp'))}</button>
       <button class="tile" data-act="sezioni">${esc(T('sezioni'))}</button>
       <button class="tile" data-act="info">${esc(T('info'))}</button>
       <button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button>
@@ -1047,6 +1097,22 @@ document.addEventListener('click', e => {
   const a = el.dataset.act, t = el.dataset.t;
   switch(a){
     case 'sezioni': modaleSezioni(); break;
+    case 'parole-comp': modaleParoleComp(); break;
+    case 'pc-verbo': { const t = verbiTutti(); pcVerbo = t[(t.indexOf(pcVerbo) + 1) % t.length]; const v = ($('pc-testo')||{}).value; modaleParoleComp(); if(v) $('pc-testo').value = v; break; }
+    case 'pc-plur': { pcPlur = !pcPlur; const v = ($('pc-testo')||{}).value; modaleParoleComp(); if(v) $('pc-testo').value = v; break; }
+    case 'pc-gen': { pcGen = pcGen === 'f' ? 'm' : 'f'; const v = ($('pc-nome')||{}).value; modaleParoleComp(); if(v) $('pc-nome').value = v; break; }
+    case 'pc-agg': {
+      const t = pulisci(($('pc-testo')||{}).value); if(!t) break;
+      imp.compExtra = imp.compExtra || {}; const L = imp.compExtra[imp.lingua] = imp.compExtra[imp.lingua] || {};
+      (L[pcVerbo] = L[pcVerbo] || []).push((pcPlur ? '*' : '') + t);
+      salva(); ordCache = {}; modaleParoleComp(); if(catAtt === 'componi') render(); break; }
+    case 'pc-del': { const L = imp.compExtra[imp.lingua][pcVerbo]; L.splice(+el.dataset.i, 1); comp.c = null; salva(); ordCache = {}; modaleParoleComp(); if(catAtt === 'componi') render(); break; }
+    case 'pc-aggp': {
+      const p = nuovaPersona(($('pc-nome')||{}).value, pcGen); if(!p) break;
+      imp.persExtra = imp.persExtra || {}; (imp.persExtra[imp.lingua] = imp.persExtra[imp.lingua] || []).push(p);
+      salva(); ordCache = {}; modaleParoleComp(); if(catAtt === 'componi') render(); break; }
+    case 'pc-delp': { imp.persExtra[imp.lingua].splice(+el.dataset.i, 1); comp.x = 0; if(comp.pk === 'x') comp.pk = 'io'; salva(); ordCache = {}; modaleParoleComp(); if(catAtt === 'componi') render(); break; }
+    case 'pc-azzera': uso = {}; salvaUso(); ordCache = {}; modaleParoleComp(); if(catAtt === 'componi') render(); break;
     case 'sez-cambia': {
       const id = el.dataset.id; imp.nascoste = imp.nascoste || [];
       const k = imp.nascoste.indexOf(id);
@@ -1054,22 +1120,23 @@ document.addEventListener('click', e => {
       else if(CATEGORIE.length - imp.nascoste.length > 1) imp.nascoste.push(id);
       if(imp.nascoste.includes(catAtt)) catAtt = CATEGORIE.find(c => !imp.nascoste.includes(c.id)).id;
       salva(); renderNav(); render(); modaleSezioni(); break; }
-    case 'cat': catAtt = el.dataset.id; pagina = 0; eliminaModo = false; renderNav(); render(); break;
+    case 'cat': if(el.dataset.id === 'componi' && catAtt !== 'componi') ordCache = {}; catAtt = el.dataset.id; pagina = 0; eliminaModo = false; renderNav(); render(); break;
     case 'pag': pagina += +el.dataset.d; render(); break;
     case 'frase': msg = t; mostraMsg(); parla(t); break;
     case 'parola': aggiungiParola(t); break;
     case 'parla':
       parla(msg);
+      if(catAtt === 'componi' && msg && msg === fraseComposta()) imparaFrase();
       // dopo aver parlato, i clic con lo sguardo vanno in pausa (il puntatore resta attivo)
       if(imp.pausaDopoParla !== false && stream && !inPausa) setTimeout(() => impostaPausa(true), 300);
       break;
     case 'cancella': msg = msg.trim().split(' ').slice(0,-1).join(' '); mostraMsg(); if(catAtt==='tastiera') render(); break;
-    case 'svuota': msg = ''; comp = nuovoComp(); mostraMsg(); if(catAtt==='tastiera'||catAtt==='componi') render(); break;
+    case 'svuota': msg = ''; comp = nuovaFrase(); mostraMsg(); if(catAtt==='tastiera'||catAtt==='componi') render(); break;
     case 'c-sogg': {
       const k = el.dataset.k;
       if(comp.pk === k && ['tu','noi','voi','loro'].includes(k)) comp.gen[k] = (comp.gen[k] === 'f') ? 'm' : 'f';
       cambiaSoggetto(k); break; }
-    case 'c-x': if(comp.pk === 'x') comp.x = (comp.x + 1) % CD().persone.length; cambiaSoggetto('x'); break;
+    case 'c-x': if(comp.pk === 'x'){ const o = personeOrdinate(); comp.x = o[(o.indexOf(comp.x) + 1) % o.length]; } cambiaSoggetto('x'); break;
     case 'c-neg': comp.neg = !comp.neg; render(); aggiornaComposta(); break;
     case 'c-dom': comp.domInv = !comp.domInv; render(); aggiornaComposta(); break;
     case 'c-verbo': { const id = el.dataset.id; if(comp.v !== id){ comp.v = id; comp.c = null; comp.pagC = 0; comp.domInv = false; } render(); aggiornaComposta(); break; }
@@ -1080,7 +1147,7 @@ document.addEventListener('click', e => {
       comp['pag'+quale] = (comp['pag'+quale] + dd + n) % n;
       comp['dir'+quale] = dd; render(); comp.dirV = 0; comp.dirC = 0; break; }
     case 'c-altro': { const i = +el.dataset.i, k = comp.extra.indexOf(i); if(k >= 0) comp.extra.splice(k,1); else comp.extra.push(i); render(); aggiornaComposta(); break; }
-    case 'c-ricomincia': comp = nuovoComp(); msg = ''; mostraMsg(); render(); break;
+    case 'c-ricomincia': comp = nuovaFrase(); msg = ''; mostraMsg(); render(); break;
     case 'c-layout': imp.compLayout = imp.compLayout === 'colonne' ? 'righe' : 'colonne'; salva(); render(); break;
     case 'sos': sos(); break;
     case 'pausa': impostaPausa(!inPausa); break;
@@ -1250,6 +1317,45 @@ function modaleSezioni(){
     <div class="doppio">${CATEGORIE.map(c => `<div class="riga"><span class="lab">${esc(T('c_'+c.id))}</span>
       <button class="tile scelta ${n.includes(c.id)?'':'speciale'}" data-act="sez-cambia" data-id="${c.id}">${esc(T(n.includes(c.id)?'nascosta':'visibile'))}</button></div>`).join('')}</div>
     <div class="azioni"><button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button></div>`);
+}
+let pcVerbo = null, pcPlur = false, pcGen = 'f';
+function verbiTutti(){ const d = CD(), visti = []; for(const g in d.ord) d.ord[g].forEach(id => { if(d.verbi[id] && !visti.includes(id)) visti.push(id); }); return visti; }
+function nomeVerbo(id){ const V = CD().verbi[id]; const es = V.impv ? V.f[1] : V.imp ? T('compRichiesta') : V.f[0]; return es && es !== V.lab ? `${es} (${V.lab})` : V.lab; }
+function pulisci(t){ return String(t || '').replace(/[{}|*]/g, '').replace(/\s+/g, ' ').trim(); }
+function modaleParoleComp(){
+  const d = CD(), tutti = verbiTutti();
+  if(!pcVerbo || !d.verbi[pcVerbo]) pcVerbo = tutti[0];
+  const ce = (((imp.compExtra||{})[imp.lingua]||{})[pcVerbo]) || [];
+  const pe = ((imp.persExtra||{})[imp.lingua]) || [];
+  apriModale(`<h2>${esc(T('paroleComp'))}</h2><p style="font-size:16px;margin-top:-4px">${esc(T('paroleCompNota'))}</p>
+    <div class="doppio"><div>
+      <h3 style="margin:6px 0">${esc(T('pcParola'))}</h3>
+      <div class="riga"><span class="lab">${esc(T('pcAzione'))}</span><button class="tile scelta" data-act="pc-verbo" style="font-size:17px">${esc(nomeVerbo(pcVerbo))}</button></div>
+      <input class="campo" id="pc-testo" placeholder="${esc(T('pcEsempio'))}">
+      <div class="riga"><span class="lab">${esc(T('pcPlur'))}</span><button class="tile scelta" data-act="pc-plur" style="font-size:17px">${esc(T(pcPlur?'si':'no'))}</button></div>
+      <div class="azioni" style="margin-top:6px"><button class="tile speciale" data-act="pc-agg" style="height:60px">${esc(T('pcAggiungi'))}</button></div>
+      <div class="pc-elenco">${ce.map((t,i) => `<button class="tile" data-act="pc-del" data-i="${i}">${esc(t.replace(/^\*/,''))} ✕</button>`).join('') || `<span class="pc-vuoto">${esc(T('pcNessuna'))}</span>`}</div>
+    </div><div>
+      <h3 style="margin:6px 0">${esc(T('pcPersona'))}</h3>
+      <input class="campo" id="pc-nome" placeholder="${esc(T('pcNomeEs'))}">
+      <div class="riga"><span class="lab">${esc(T('pcGenere'))}</span><button class="tile scelta" data-act="pc-gen" style="font-size:17px">${esc(T(pcGen==='f'?'o_donna':'o_uomo'))}</button></div>
+      <div class="azioni" style="margin-top:6px"><button class="tile speciale" data-act="pc-aggp" style="height:60px">${esc(T('pcAggiungi'))}</button></div>
+      <div class="pc-elenco">${pe.map((p,i) => `<button class="tile" data-act="pc-delp" data-i="${i}">${esc(p.n)} ✕</button>`).join('') || `<span class="pc-vuoto">${esc(T('pcNessuna'))}</span>`}</div>
+    </div></div>
+    <div class="azioni"><button class="tile" data-act="pc-azzera">${esc(T('pcAzzera'))}</button><button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button></div>`);
+}
+function nuovaPersona(nome, g){
+  let n = pulisci(nome); if(!n) return null;
+  if(imp.lingua === 'pt'){
+    const m = n.match(/^(o|a|os|as)\s+(.*)$/i);
+    if(!m) n = (g === 'f' ? 'a ' : 'o ') + n;
+    const [, art, resto] = n.match(/^(o|a|os|as)\s+(.*)$/i);
+    const dat = {o:'ao', a:'à', os:'aos', as:'às'}[art.toLowerCase()];
+    return {n, d: dat + ' ' + resto, g};
+  }
+  const m = n.match(/^(il|lo|la|i|gli|le)\s+(.*)$/i) || n.match(/^(l')(.*)$/i);
+  if(m){ const dat = {il:'al ', lo:'allo ', la:'alla ', i:'ai ', gli:'agli ', le:'alle ', "l'":"all'"}[m[1].toLowerCase()]; return {n, d: dat + m[2], g}; }
+  return {n, d: (/^a/i.test(n) ? 'ad ' : 'a ') + n, g};
 }
 let wakeLock = null;
 async function tieniSchermoAcceso(){
