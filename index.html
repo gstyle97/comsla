@@ -101,6 +101,25 @@ body.in-pausa #banner-pausa{display:block}
 .tile.tv{font-size:clamp(20px,2.2vw,30px)}
 .tile.sito{flex-direction:column;gap:4px}
 .tile.sito small{font-size:15px;font-weight:500;color:#6b7280}
+#cam-box{pointer-events:none}
+@media (max-width:1180px){
+  .hbtn{min-width:0;padding:0 14px;font-size:18px}
+  .hbtn.parla{min-width:120px}.hbtn.sos{min-width:110px}
+  main{grid-template-columns:190px 1fr}
+  .cat{font-size:17px;padding:0 10px}
+}
+@media (max-width:900px), (orientation:portrait){
+  header{flex-wrap:wrap;gap:8px;padding:8px}
+  #msg{flex:1 1 100%;min-height:70px;font-size:28px}
+  .hbtn{flex:1 1 0;min-height:60px;padding:6px 4px;font-size:16px}
+  .hbtn.parla,.hbtn.sos{min-width:0}
+  main{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:8px;gap:8px}
+  nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .cat{min-height:50px;font-size:16px;padding:0 8px;border-left-width:8px}
+  #cam-box{position:fixed;right:8px;bottom:8px;width:120px;height:90px;z-index:50;opacity:.85}
+  .tile{font-size:clamp(17px,3.4vw,28px);border-radius:14px}
+  #pagine{height:70px}
+}
 </style>
 </head>
 <body>
@@ -164,7 +183,7 @@ const TESTI = {
     'Sensibilità, tempi e lingua si regolano in <b>Impostazioni</b>.'],
   avvioNota:'Serve la connessione a internet all\'avvio (per il riconoscimento del viso). Va aperto in Google Chrome o Microsoft Edge, non dentro l\'anteprima della chat. Le frasi aggiunte restano salvate in questo browser su questo computer.',
   avviaCam:'Avvia con la webcam', soloMouse:'Usa solo il mouse', caricamento:'Caricamento…', riprova:'Riprova',
-  camSpenta:'Webcam spenta', visoNo:'Viso non visibile', occhiChiusi:'Occhi chiusi', visoOk:'Viso rilevato',
+  camSpenta:'Webcam spenta', camAccesa:'Webcam accesa', visoNo:'Viso non visibile', occhiChiusi:'Occhi chiusi', visoOk:'Viso rilevato',
   indietro:'◀ Indietro', avanti:'Avanti ▶', pagina:'Pagina {a} di {b}',
   salvaMsg:'Salva il messaggio come frase', nuova:'+ Scrivi nuova frase', eliminaOn:'Elimina frasi', eliminaOff:'Fine eliminazione',
   nessuna:'Nessuna frase ancora. Chi assiste può usare «Scrivi nuova frase».', spazio:'Spazio',
@@ -186,7 +205,11 @@ const TESTI = {
   erAnteprima:'Il programma è aperto dentro un\'anteprima (per esempio nella chat di Claude), che blocca webcam e internet. Scarica il file sul computer e aprilo con doppio clic in Google Chrome.',
   erWebcam:'La webcam non si avvia: controlla che sia collegata, che nessun altro programma la stia usando e di aver premuto «Consenti».',
   erRete:'Non riesco a scaricare il riconoscimento del viso (passo: {f}). Controlla la connessione a internet; se c\'è un antivirus o un blocco pubblicità, prova a disattivarlo.',
-  fileNo:'File non valido', installa:'Installa come app', salvAuto:'Le impostazioni e le frasi si salvano da sole su questo computer.',
+  fileNo:'File non valido', erTitolo:'Problema con la webcam', webcamSel:'Webcam da usare',
+  erCamPermesso:'Il permesso per la webcam è negato. In Chrome clicca sull\'icona a sinistra dell\'indirizzo › Fotocamera › Consenti, poi ricarica la pagina. Su Windows controlla anche Impostazioni › Privacy e sicurezza › Fotocamera: devono essere attivi «Accesso alla fotocamera» e «Consenti alle app desktop di accedere alla fotocamera».',
+  erCamNessuna:'Non trovo nessuna webcam. Controlla che sia collegata, che sul portatile non sia spenta con un tasto o coperta da uno sportellino, e che Windows la veda (app Fotocamera). Se ce ne sono più di una, scegli quella giusta in Impostazioni › Webcam da usare.',
+  erCamOccupata:'La webcam è usata da un altro programma (Teams, Zoom, Skype, WhatsApp, Gameface, app Fotocamera…). Chiudi gli altri programmi e premi Riprova. Se non basta, riavvia il computer.',
+  erCamBrowser:'Qui il browser non dà accesso alla webcam. Apri https://gstyle97.github.io/comsla con Google Chrome o Microsoft Edge (non da un file sul computer e non dall\'anteprima della chat).', installa:'Installa come app', salvAuto:'Le impostazioni e le frasi si salvano da sole su questo computer.',
   c_tabella:'Tabella', c_rapide:'Rapide', c_bisogni:'Bisogni', c_salute:'Salute', c_sentimenti:'Sentimenti', c_persone:'Persone', c_parole:'Parole', c_tastiera:'Tastiera', c_internet:'Internet', c_tv:'TV', c_mie:'Le mie frasi',
   comunita:'<b>ComSLA è un progetto gratuito e senza scopo di lucro</b>, nato per una mamma con la SLA. Chiediamo l\'aiuto della comunità per <b>farlo conoscere</b> a chi ne ha bisogno e per <b>migliorarlo</b>: segnalazioni, idee, traduzioni e codice sono benvenuti su <a href="{url}" target="_blank" rel="noopener">{url}</a>.',
   info:'Informazioni', infoTitolo:'Informazioni su ComSLA',
@@ -212,7 +235,7 @@ const TESTI = {
     'Sensibilidade, tempos e língua ajustam-se em <b>Definições</b>.'],
   avvioNota:'É preciso ligação à internet ao iniciar (para o reconhecimento do rosto). Abre no Google Chrome ou Microsoft Edge, não dentro da pré-visualização do chat. As frases adicionadas ficam guardadas neste navegador, neste computador.',
   avviaCam:'Iniciar com a webcam', soloMouse:'Usar só o rato', caricamento:'A carregar…', riprova:'Tentar de novo',
-  camSpenta:'Webcam desligada', visoNo:'Rosto não visível', occhiChiusi:'Olhos fechados', visoOk:'Rosto detetado',
+  camSpenta:'Webcam desligada', camAccesa:'Webcam ligada', visoNo:'Rosto não visível', occhiChiusi:'Olhos fechados', visoOk:'Rosto detetado',
   indietro:'◀ Anterior', avanti:'Seguinte ▶', pagina:'Página {a} de {b}',
   salvaMsg:'Guardar a mensagem como frase', nuova:'+ Escrever nova frase', eliminaOn:'Apagar frases', eliminaOff:'Terminar',
   nessuna:'Ainda não há frases. Quem ajuda pode usar «Escrever nova frase».', spazio:'Espaço',
@@ -234,7 +257,11 @@ const TESTI = {
   erAnteprima:'O programa está aberto dentro de uma pré-visualização (por exemplo no chat do Claude), que bloqueia a webcam e a internet. Descarrega o ficheiro para o computador e abre-o com duplo clique no Google Chrome.',
   erWebcam:'A webcam não arranca: verifica que está ligada, que nenhum outro programa a está a usar e que carregaste em «Permitir».',
   erRete:'Não consigo descarregar o reconhecimento do rosto (passo: {f}). Verifica a ligação à internet; se houver antivírus ou bloqueador de anúncios, experimenta desativá-lo.',
-  fileNo:'Ficheiro inválido', installa:'Instalar como app', salvAuto:'As definições e as frases guardam-se sozinhas neste computador.',
+  fileNo:'Ficheiro inválido', erTitolo:'Problema com a webcam', webcamSel:'Webcam a usar',
+  erCamPermesso:'A permissão para a webcam foi negada. No Chrome clica no ícone à esquerda do endereço › Câmara › Permitir e recarrega a página. No Windows verifica também Definições › Privacidade e segurança › Câmara: «Acesso à câmara» e «Permitir que as aplicações de ambiente de trabalho acedam à câmara» têm de estar ativos.',
+  erCamNessuna:'Não encontro nenhuma webcam. Verifica que está ligada, que no portátil não está desligada por uma tecla ou tapada, e que o Windows a vê (aplicação Câmara). Se houver mais do que uma, escolhe a certa em Definições › Webcam a usar.',
+  erCamOccupata:'A webcam está a ser usada por outro programa (Teams, Zoom, Skype, WhatsApp, Gameface, aplicação Câmara…). Fecha os outros programas e carrega em Tentar de novo. Se não chegar, reinicia o computador.',
+  erCamBrowser:'Aqui o navegador não dá acesso à webcam. Abre https://gstyle97.github.io/comsla no Google Chrome ou Microsoft Edge (não a partir de um ficheiro no computador nem da pré-visualização do chat).', installa:'Instalar como app', salvAuto:'As definições e as frases guardam-se sozinhas neste computador.',
   c_tabella:'Tabela', c_rapide:'Rápidas', c_bisogni:'Necessidades', c_salute:'Saúde', c_sentimenti:'Sentimentos', c_persone:'Pessoas', c_parole:'Palavras', c_tastiera:'Teclado', c_internet:'Internet', c_tv:'TV', c_mie:'As minhas frases',
   comunita:'<b>O ComSLA é um projeto gratuito e sem fins lucrativos</b>, nascido para uma mãe com ELA. Pedimos a ajuda da comunidade para o <b>dar a conhecer</b> a quem precisa e para o <b>melhorar</b>: sugestões, ideias, traduções e código são bem-vindos em <a href="{url}" target="_blank" rel="noopener">{url}</a>.',
   info:'Informações', infoTitolo:'Sobre o ComSLA',
@@ -341,7 +368,7 @@ const TASTI_TV = [ // griglia 6x5 del telecomando: [etichetta, tasto Samsung]; n
 
 /* ================= STATO ================= */
 const PREDEF = {lingua:'it', gain:1.8, gainV:2.0, smooth:0.7, closeMs:700, soglia:0.5, modo:'occhi', dwellMs:1500, rate:0.95,
-  voci:{it:0, pt:0}, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:true, unOcchio:false, suono:true, ver:3};
+  voci:{it:0, pt:0}, camId:'', siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:true, unOcchio:false, suono:true, ver:3};
 let imp = JSON.parse(JSON.stringify(PREDEF));
 let mie = [];          // {testo, cat, tipo, lingua}
 let calSalvata = null; // ampiezze dei movimenti della testa
@@ -434,7 +461,7 @@ function vociCategoria(cat){
 function renderNav(){
   $('nav').innerHTML = CATEGORIE.map(c =>
     `<button class="cat ${c.id===catAtt?'attiva':''}" style="--c:${c.c}" data-act="cat" data-id="${c.id}">${esc(T('c_'+c.id))}</button>`
-  ).join('') + `<div id="cam-box" style="display:${imp.mostraCam?'block':'none'}"><video id="cam" playsinline muted></video><div id="stato">${esc(T(stream?'visoOk':'camSpenta'))}</div></div>`;
+  ).join('') + `<div id="cam-box" style="display:${imp.mostraCam?'block':'none'}"><video id="cam" playsinline muted></video><div id="stato">${esc(T(stream?(landmarker?'visoOk':'camAccesa'):'camSpenta'))}</div></div>`;
   if(stream){ $('cam').srcObject = stream; $('cam').play().catch(()=>{}); }
 }
 function render(){
@@ -569,11 +596,14 @@ const etichetta = x => x.startsWith('@') ? x.slice(1) : T(x);
 function modaleImp(){
   const v = voci[imp.voci[imp.lingua]||0];
   const nomeVoce = v ? v.name : T('predefVoce');
+  const camAtt = webcamElenco.find(c => c.deviceId === imp.camId);
+  const nomeCam = camAtt ? (camAtt.label || 'Webcam') : T('predefVoce');
   apriModale(`<h2>${esc(T('impTitolo'))}</h2><p style="font-size:16px;color:#4b5563;margin:-6px 0 6px">${esc(T('salvAuto'))}</p><div class="doppio"><div>
     ${VOCI_IMP.map(o=>`<div class="riga"><span class="lab">${esc(T(o.lab))}</span>
       <button class="tile" data-act="imp-meno" data-k="${o.k}">−</button>
       <span class="val">${o.fmt(imp[o.k])}</span>
       <button class="tile" data-act="imp-piu" data-k="${o.k}">+</button></div>`).join('')}
+    <div class="riga"><span class="lab">${esc(T('webcamSel'))}</span><button class="tile scelta" data-act="cam-cicla" style="font-size:15px">${esc(nomeCam)}</button></div>
     <div class="riga"><span class="lab">${esc(T('voce'))}</span><button class="tile scelta" data-act="voce-cicla" style="grid-column:2/4;font-size:15px">${esc(nomeVoce)}</button><button class="tile" data-act="voce-prova" style="font-size:15px">${esc(T('prova'))}</button></div>
     </div><div>
     ${SCELTE_IMP.map(s=>{const o=s.opz.find(x=>x[0]===imp[s.k])||s.opz[0];return `<div class="riga"><span class="lab">${esc(T(s.lab))}</span>
@@ -624,7 +654,7 @@ document.addEventListener('click', e => {
       else if(testo.trim()){ mie.push({testo:testo.trim(), cat:catNuova, tipo:tipoNuova, lingua:imp.lingua}); salva(); chiudiModale(); render(); }
       break; }
     case 'chiudi': chiudiModale(); break;
-    case 'impostazioni': modaleImp(); break;
+    case 'impostazioni': aggiornaWebcam().finally(modaleImp); break;
     case 'imp-piu': case 'imp-meno': {
       const v = VOCI_IMP.find(x=>x.k===el.dataset.k), d = a==='imp-piu'?v.step:-v.step;
       imp[v.k] = Math.min(v.max, Math.max(v.min, Math.round((imp[v.k]+d)*1000)/1000)); salva(); modaleImp(); break; }
@@ -636,6 +666,12 @@ document.addEventListener('click', e => {
       modaleImp(); break; }
     case 'voce-cicla': if(voci.length){ imp.voci[imp.lingua] = ((imp.voci[imp.lingua]||0)+1)%voci.length; salva(); } modaleImp(); break;
     case 'voce-prova': parla(T('dProva')); break;
+    case 'cam-cicla': {
+      if(webcamElenco.length < 2){ aggiornaWebcam().then(modaleImp); break; }
+      const i = webcamElenco.findIndex(c => c.deviceId === imp.camId);
+      imp.camId = webcamElenco[(i+1) % webcamElenco.length].deviceId; salva();
+      if(stream){ stream.getTracks().forEach(t => t.stop()); stream = null; riaccendiWebcam(); }
+      modaleImp(); break; }
     case 'predef': { const lg = imp.lingua; imp = JSON.parse(JSON.stringify(PREDEF)); imp.lingua = lg; salva(); modaleImp(); break; }
     case 'ricalibra': chiudiModale(); calibra(false); break;
     case 'ricalibra-tutto': chiudiModale(); calibra(true); break;
@@ -691,41 +727,84 @@ let cx = innerWidth/2, cy = innerHeight/2, hoverEl = null, hoverDa = 0, chiusiDa
 const cur = $('cur'), ring = cur.querySelector('.ring'), CIRC = 226.2;
 function stato(k){ const s = $('stato'); if(s) s.textContent = T(k); }
 
+async function apriWebcam(){
+  if(!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    const e = new Error('Il browser non offre la webcam in questa pagina'); e.name = 'NoMediaDevices'; throw e;
+  }
+  const scelta = imp.camId ? {deviceId:{exact:imp.camId}} : {facingMode:'user'};
+  const prove = [
+    {video:Object.assign({width:{ideal:640}, height:{ideal:480}}, scelta), audio:false},
+    {video:true, audio:false}
+  ];
+  let ultimo = null;
+  for(const c of prove){
+    try{ return await navigator.mediaDevices.getUserMedia(c); }
+    catch(e){
+      ultimo = e;
+      if(e.name === 'NotAllowedError' || e.name === 'SecurityError') break; // permesso negato: inutile riprovare
+      if(e.name === 'OverconstrainedError' || e.name === 'NotFoundError'){ imp.camId = ''; salva(); }
+    }
+  }
+  throw ultimo;
+}
+function messaggioWebcam(e){
+  const n = e && e.name || '';
+  if(n === 'NotAllowedError' || n === 'SecurityError') return T('erCamPermesso');
+  if(n === 'NotFoundError' || n === 'OverconstrainedError' || n === 'DevicesNotFoundError') return T('erCamNessuna');
+  if(n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') return T('erCamOccupata');
+  if(n === 'NoMediaDevices') return T('erCamBrowser');
+  return T('erWebcam');
+}
+let webcamElenco = [];
+async function aggiornaWebcam(){
+  try{ webcamElenco = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.deviceId); }catch(e){ webcamElenco = []; }
+}
+let wakeLock = null;
+async function tieniSchermoAcceso(){
+  try{ if('wakeLock' in navigator && document.visibilityState === 'visible') wakeLock = await navigator.wakeLock.request('screen'); }catch(e){}
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && stream) tieniSchermoAcceso(); });
+
 async function avvia(){
   $('avvio-errore').textContent = '';
   $('btn-avvia').textContent = T('caricamento');
-  let fase = 'libreria';
+  let fase = 'webcam';
   try{
     let incorniciato = false; try{ incorniciato = window.top !== window; }catch(e){ incorniciato = true; }
     if(incorniciato) throw new Error('ANTEPRIMA');
     bip(660,0.05,0.05);
-    const V = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-    const {FaceLandmarker, FilesetResolver} = await import(V + '/vision_bundle.mjs');
-    fase = 'motore';
-    const files = await FilesetResolver.forVisionTasks(V + '/wasm');
-    fase = 'modello';
-    const MODELLI = ['https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
-      'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task'];
-    let buf = null, ultimoErr = null;
-    for(const u of MODELLI){ try{ const r = await fetch(u); if(r.ok){ buf = new Uint8Array(await r.arrayBuffer()); break; } ultimoErr = new Error('HTTP '+r.status); }catch(e){ ultimoErr = e; } }
-    if(!buf) throw ultimoErr || new Error('modello');
-    const opz = d => ({baseOptions:{modelAssetBuffer:buf, delegate:d}, runningMode:'VIDEO', numFaces:1,
-      outputFaceBlendshapes:true, outputFacialTransformationMatrixes:true});
-    try{ landmarker = await FaceLandmarker.createFromOptions(files, opz('GPU')); }
-    catch(e){ landmarker = await FaceLandmarker.createFromOptions(files, opz('CPU')); }
-    fase = 'webcam';
-    stream = await navigator.mediaDevices.getUserMedia({video:{width:640, height:480, facingMode:'user'}, audio:false});
+    // 1) prima la webcam: così la richiesta di permesso compare subito
+    if(!stream) stream = await apriWebcam();
     renderNav();
+    // 2) poi il riconoscimento del viso
+    if(!landmarker){
+      fase = 'libreria';
+      const V = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+      const {FaceLandmarker, FilesetResolver} = await import(V + '/vision_bundle.mjs');
+      fase = 'motore';
+      const files = await FilesetResolver.forVisionTasks(V + '/wasm');
+      fase = 'modello';
+      const MODELLI = ['https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+        'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task'];
+      let buf = null, ultimoErr = null;
+      for(const u of MODELLI){ try{ const r = await fetch(u); if(r.ok){ buf = new Uint8Array(await r.arrayBuffer()); break; } ultimoErr = new Error('HTTP '+r.status); }catch(e){ ultimoErr = e; } }
+      if(!buf) throw ultimoErr || new Error('modello');
+      const opz = d => ({baseOptions:{modelAssetBuffer:buf, delegate:d}, runningMode:'VIDEO', numFaces:1,
+        outputFaceBlendshapes:true, outputFacialTransformationMatrixes:true});
+      try{ landmarker = await FaceLandmarker.createFromOptions(files, opz('GPU')); }
+      catch(e){ landmarker = await FaceLandmarker.createFromOptions(files, opz('CPU')); }
+    }
     $('avvio').classList.remove('aperto');
     cur.style.display = 'block';
+    tieniSchermoAcceso();
     await new Promise(r => setTimeout(r, 800));
     calibra(!calSalvata || calSalvata.ver !== 3);
     requestAnimationFrame(ciclo);
   }catch(err){
     console.error(err);
     $('btn-avvia').textContent = T('riprova');
-    const m = String(err && err.message || err);
-    const t = m === 'ANTEPRIMA' ? T('erAnteprima') : fase === 'webcam' ? T('erWebcam') : T('erRete', {f:fase});
+    const m = String(err && (err.name ? err.name + ': ' : '') + (err.message || '') || err);
+    const t = err && err.message === 'ANTEPRIMA' ? T('erAnteprima') : fase === 'webcam' ? messaggioWebcam(err) : T('erRete', {f:fase});
     $('avvio-errore').textContent = t + ' [' + m + ']';
   }
 }
@@ -909,9 +988,9 @@ function fermaWebcam(){
 async function riaccendiWebcam(){
   if(!landmarker){ $('avvio').classList.add('aperto'); return; }
   try{
-    stream = await navigator.mediaDevices.getUserMedia({video:{width:640, height:480, facingMode:'user'}, audio:false});
-    cur.style.display = 'block'; renderNav(); render();
-  }catch(e){ console.warn(e); }
+    stream = await apriWebcam();
+    cur.style.display = 'block'; renderNav(); render(); tieniSchermoAcceso();
+  }catch(e){ console.warn(e); apriModale(`<h2>${esc(T('erTitolo'))}</h2><p>${esc(messaggioWebcam(e))}</p><div class="azioni"><button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button></div>`); }
 }
 
 /* ================= TV SAMSUNG ================= */

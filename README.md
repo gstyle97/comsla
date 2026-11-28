@@ -27,7 +27,7 @@ Chiediamo l'aiuto della comunità per **farlo conoscere** a chi ne ha bisogno e 
 
 ## Come si usa
 
-1. Apri https://gstyle97.github.io/comsla con **Google Chrome** o **Microsoft Edge** su un computer con webcam.
+1. Apri https://gstyle97.github.io/comsla con **Google Chrome** o **Microsoft Edge** su un computer con webcam, oppure con **Chrome** su un tablet Android o con **Safari** su iPad (consigliato da 10 pollici in su).
 2. Premi **Installa come app** (oppure l'icona di installazione nella barra degli indirizzi).
 3. Premi **Avvia con la webcam**, consenti la fotocamera e fai la taratura: basta un **piccolo movimento** della testa verso ogni punto giallo.
 
@@ -40,6 +40,15 @@ La webcam può essere usata da un solo programma alla volta: nella sezione **Int
 
 In **TV › Collega la TV**: inserisci l'indirizzo IP della TV, apri una volta la pagina indicata per accettare il certificato della TV, poi premi **Collega** e accetta sulla TV.
 TV e computer devono stare sulla stessa rete Wi‑Fi. La TV deve essere già accesa.
+
+### Se la webcam non si avvia
+
+L'app spiega il motivo sotto il pulsante **Avvia con la webcam**. I casi più comuni:
+
+- **Permesso negato**: icona a sinistra dell'indirizzo › Fotocamera › Consenti, poi ricarica. Su Windows: Impostazioni › Privacy e sicurezza › Fotocamera, attiva l'accesso anche per le app desktop.
+- **Webcam occupata**: chiudi Teams, Zoom, Skype, WhatsApp, Gameface o l'app Fotocamera.
+- **Nessuna webcam trovata**: controlla il cavo, il tasto o lo sportellino della webcam del portatile; con più webcam scegli quella giusta in Impostazioni.
+- **Aperto nel posto sbagliato**: va aperto dall'indirizzo web, non da un file sul computer né dall'anteprima di una chat.
 
 ## Come aiutare
 
