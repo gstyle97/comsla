@@ -14,7 +14,7 @@ Chiediamo l'aiuto della comunità per **farlo conoscere** a chi ne ha bisogno e 
 
 - **Puntatore con la testa** e **clic chiudendo gli occhi** (oppure fermando il puntatore su un pulsante).
 - **Taratura a 5 punti**: si adatta a quanto la persona riesce a muovere la testa; sensibilità orizzontale e verticale regolabili.
-- **Componi**: costruisce frasi corrette in tre tocchi, **chi → azione → completamento**. Tutto parte dal soggetto: io, tu, lui, lei, noi, voi, loro o una persona per nome (Vincenzo, Marta, il dottore…). I verbi si coniugano da soli; pronomi, riflessivi, maschile/femminile e plurali concordano col soggetto (*Puoi aiutarmi?* / *Posso aiutarti?*, *Lei è stanca*, *A Marta fa male la testa*). A «tu» e «voi» si fanno domande o richieste (*Hai sete?*, *Aiutami, per favore*); NON e ? cambiano il tipo di frase. Disposizione a righe o a colonne, colori della chiave di Fitzgerald.
+- **Componi**: costruisce frasi corrette in tre tocchi, **chi → azione → completamento**, con frecce ◀ ▶ per scorrere e la prima pagina con le parole più usate. Tutto parte dal soggetto: io, tu, lui, lei, noi, voi, loro o una persona per nome. Verbi coniugati, pronomi, maschile/femminile e plurali concordano da soli (*Puoi aiutarmi?*, *Enza è arrivata*, *Ad Antonio fa male la testa*). Per la casa: *accendi / spegni* (TV, luce, fuoco, clima, riscaldamento, stufa…), *apri / chiudi* (finestra, porta, tapparelle, cancello…), *alza / abbassa*, *metti / togli*, *portami*, *dammi*, *chiama*, *cambia*.
 - **Tabella personale**, frasi rapide, bisogni, salute, sentimenti, persone, parole frequenti.
 - **Tastiera** con suggerimento delle parole.
 - **Voce**: legge ad alta voce frasi e messaggi con la sintesi vocale del computer.

@@ -619,26 +619,32 @@ const COMP = {
   etichette:{chi:'Chi', verbi:'Azione', compl:'Che cosa · come · dove', altro:'Aggiungi', m:'maschile', f:'femminile', altri:'altri ▶'},
   altro:['adesso','dopo','subito','per favore','grazie','ancora','oggi','domani','qui','molto'],
   ord:{
-   io:['volere','avere','stare','essere','bisogno','male','mancare','potere','andare','piacere','riuscire','dovere'],
-   tu:['imper','volere','avere','stare','essere','potere','bisogno','male','venire','piacere','riuscire','dovere','andare','mancare'],
-   terza:['arrivato','andato','volere','avere','stare','essere','venire','andare','potere','dovere','bisogno','male','piacere','riuscire','mancare'],
-   noi:['andare','volere','potere','dovere','avere','stare','essere','venire','bisogno','piacere'],
-   voi:['imper','volere','avere','stare','essere','potere','venire','andare','bisogno','piacere','dovere'],
-   loro:['arrivato','andato','venire','volere','avere','stare','essere','andare','potere','dovere','bisogno','piacere']
+   io:['volere','avere','male','bisogno','stare','essere','dovere','potere','mancare','andare','piacere','riuscire'],
+   tu:['imper','potere','volere','avere','stare','accendere','spegnere','aprire','chiudere','portare','chiamare','mettere',
+       'alzare','abbassare','togliere','dare','cambiare','essere','bisogno','male','venire','piacere','riuscire','dovere','andare','mancare'],
+   terza:['arrivato','andato','venire','stare','volere','avere','essere','andare','potere','dovere','bisogno','male','piacere','riuscire','mancare'],
+   noi:['andare','accendere','spegnere','aprire','chiudere','mettere','volere','potere','dovere','avere','stare','essere','chiamare','cambiare','alzare','abbassare','venire','bisogno','piacere'],
+   voi:['imper','potere','volere','avere','stare','accendere','spegnere','aprire','chiudere','portare','chiamare','mettere',
+       'alzare','abbassare','togliere','dare','cambiare','essere','venire','andare','bisogno','piacere','dovere'],
+   loro:['arrivato','andato','venire','stare','volere','avere','essere','andare','potere','dovere','bisogno','piacere']
   },
   verbi:{
    volere:{lab:'volere', f:['voglio','vuoi','vuole','vogliamo','volete','vogliono'], c:[
-     'bere','mangiare','dormire','riposare','alzar{R}','sdraiar{R}','girar{R}','lavar{R}','andare in bagno','guardare la TV','uscire','ascoltare la musica',
-     'telefonare','parlar{TE}','abbracciar{TE}','stare da {G:solo/sola/soli/sole}','l\'acqua','il caffè','il tè','la coperta','il cuscino','gli occhiali','il telefono','la medicina','un fazzoletto','la maschera']},
+     'bere','mangiare','dormire','riposare','andare in bagno','girar{R}','alzar{R}','sdraiar{R}','guardare la TV','l\'acqua','uscire','stare da {G:solo/sola/soli/sole}',
+     'lavar{R}','ascoltare la musica','telefonare','parlar{TE}','abbracciar{TE}','il caffè','il tè','la coperta','il cuscino','gli occhiali','il telefono','la medicina',
+     'un fazzoletto','la maschera','la frutta','lo yogurt','la pastina','il fuoco acceso','il clima acceso','la finestra aperta','vedere Antonio','vedere Enza','vedere Marta','vedere Mattia',
+     'andare a letto','stare {G:seduto/seduta/seduti/sedute}','stare in poltrona','prendere aria','andare fuori','vedere le foto']},
    arrivato:{lab:'arrivare', part:'arrivato/arrivata/arrivati/arrivate', f:['sono','sei','è','siamo','siete','sono'], c:[
      'adesso','a casa','qui','in ritardo','presto','stamattina','oggi','ieri sera']},
    andato:{lab:'andarsene', part:'andato/andata/andati/andate', f:['me ne sono','te ne sei','se n\'è','ce ne siamo','ve ne siete','se ne sono'], c:[
      'adesso','via','a casa','presto','senza salutare','da poco','ieri sera']},
    avere:{lab:'avere', f:['ho','hai','ha','abbiamo','avete','hanno'], c:[
-     'sete','fame','freddo','caldo','sonno','dolore','paura','la nausea','prurito','la bocca secca','il catarro','l\'affanno','la tosse','mal di testa','i piedi freddi','bisogno di {TEt}','ragione']},
+     'sete','fame','freddo','caldo','sonno','dolore','i piedi freddi','la bocca secca','il catarro','l\'affanno','prurito','paura',
+     'la nausea','la tosse','mal di testa','le mani fredde','la febbre','il naso chiuso','gli occhi secchi','sudato','i crampi','bisogno di {TEt}','ragione','voglia di uscire']},
    stare:{lab:'stare', f:['sto','stai','sta','stiamo','state','stanno'], c:[
      'bene','male','meglio','peggio','così così','{G:comodo/comoda/comodi/comode}','{G:scomodo/scomoda/scomodi/scomode}','{G:seduto/seduta/seduti/sedute}',
-     '{G:sdraiato/sdraiata/sdraiati/sdraiate}','{G:sveglio/sveglia/svegli/sveglie}','in pensiero','{G:attento/attenta/attenti/attente}','qui','arrivando']},
+     '{G:sdraiato/sdraiata/sdraiati/sdraiate}','{G:sveglio/sveglia/svegli/sveglie}','in pensiero','qui',
+     '{G:attento/attenta/attenti/attente}','arrivando','tranquilli','a casa','al caldo','vicino alla finestra']},
    essere:{lab:'essere', f:['sono','sei','è','siamo','siete','sono'], c:[
      '{G:stanco/stanca/stanchi/stanche}','{G:contento/contenta/contenti/contente}','triste','{G:preoccupato/preoccupata/preoccupati/preoccupate}',
      '{G:arrabbiato/arrabbiata/arrabbiati/arrabbiate}','{G:tranquillo/tranquilla/tranquilli/tranquille}','{G:annoiato/annoiata/annoiati/annoiate}',
@@ -655,10 +661,11 @@ const COMP = {
      fpl:['mi mancano','ti mancano','gli mancano','ci mancano','vi mancano','gli mancano'], fleipl:'le mancano', bpl:'mancano', c:[
      'l\'aria','il respiro','*le forze','casa','uscire','parlare','qualcosa']},
    potere:{lab:'potere', q:['io','tu','voi','lui','lei','x','loro','noi'], f:['posso','puoi','può','possiamo','potete','possono'], c:[
-     'aiutar{TE}','aiutar{ME}','aprire la finestra','chiudere la finestra','accendere la luce','spegnere la luce','accendere il clima','spegnere il clima','accendere il fuoco','mettere la legna nel fuoco','chiamare il dottore',
-     'sistemar{ME} il cuscino','dar{ME} da bere','grattar{ME}','coprir{ME}','scoprir{ME}','pulir{ME} la bocca','spostar{ME}','restare con {MEt}',
-     'venire qui','aspettare','ripetere','parlare più piano','parlare più forte','alzare il volume','abbassare il volume','cambiare canale',
-     'uscire','bere','mangiare','avere dell\'acqua','dormire','riposare','guardare la TV']},
+     'aiutar{ME}','girar{ME}','dar{ME} da bere','sistemar{ME} il cuscino','chiamare il dottore','accendere la TV','spegnere la TV','accendere il fuoco','accendere il clima','spegnere il clima',
+     'aprire la finestra','chiudere la finestra','aiutar{TE}','uscire','bere','mangiare','avere dell\'acqua','dormire','riposare','guardare la TV',
+     'grattar{ME}','coprir{ME}','scoprir{ME}','pulir{ME} la bocca','spostar{ME}','restare con {MEt}','venire qui','aspettare','ripetere','parlare più piano','parlare più forte',
+     'alzare il volume','abbassare il volume','cambiare canale','accendere la luce','spegnere la luce','mettere la legna nel fuoco','spegnere il fuoco','abbassare le tapparelle','alzare le tapparelle',
+     'chiudere la porta','aprire la porta','portar{ME} l\'acqua','portar{ME} il telefono','metter{ME} le calze','toglier{ME} la coperta']},
    andare:{lab:'andare', f:['vado','vai','va','andiamo','andate','vanno'], c:[
      'in bagno','a letto','a casa','fuori','in giardino','dal dottore','in ospedale','in cucina','in salotto','a messa','a fare un giro','a dormire','a mangiare','via']},
    venire:{lab:'venire', q:['tu','voi','lui','lei','x','loro'], f:['vengo','vieni','viene','veniamo','venite','vengono'], c:[
@@ -669,12 +676,33 @@ const COMP = {
    riuscire:{lab:'riuscire a', f:['riesco a','riesci a','riesce a','riusciamo a','riuscite a','riescono a'], c:[
      'respirare','deglutire','dormire','parlare','vedere bene','sentire bene','muover{R}','tossire','mangiare','bere','leggere','capire','sentir{ME}','capir{ME}']},
    dovere:{lab:'dovere', f:['devo','devi','deve','dobbiamo','dovete','devono'], c:[
-     'andare in bagno','prendere la medicina','riposare','dir{TE} una cosa','tossire','aspirare','girar{R}','mangiare','bere','chiamare il dottore','uscire','dormire','andare via']},
+     'andare in bagno','prendere la medicina','riposare','dir{TE} una cosa','tossire','aspirare','girar{R}','mangiare','bere','chiamare il dottore','uscire','dormire',
+     'andare via','fare la doccia','cambiar{R}','fare la fisioterapia','lavar{R}','andare dal dottore']},
+   accendere:{lab:'accendere', impv:1, inf:'accendere', f:['','accendi','','accendiamo','accendete',''], c:['la TV','la luce','il fuoco','il clima','il riscaldamento','la stufa','il ventilatore','la radio','la lampada','il computer','la lavatrice','il forno','l\'acqua calda','il telefono','la musica']},
+   spegnere:{lab:'spegnere', impv:1, inf:'spegnere', f:['','spegni','','spegniamo','spegnete',''], c:['la TV','la luce','il fuoco','il clima','il riscaldamento','la stufa','il ventilatore','la radio','la lampada','il computer','la lavatrice','il forno','l\'acqua calda','il telefono','la musica']},
+   aprire:{lab:'aprire', impv:1, inf:'aprire', f:['','apri','','apriamo','aprite',''], c:['la finestra','la porta','*le tapparelle','*le tende','il cancello','il portone','la porta di casa','il frigorifero','la bottiglia','l\'acqua','il rubinetto','la posta','il cassetto','l\'armadio']},
+   chiudere:{lab:'chiudere', impv:1, inf:'chiudere', f:['','chiudi','','chiudiamo','chiudete',''], c:['la finestra','la porta','*le tapparelle','*le tende','il cancello','il portone','la porta di casa','il frigorifero','la bottiglia','l\'acqua','il rubinetto','la posta','il cassetto','l\'armadio','il gas']},
+   alzare:{lab:'alzare', impv:1, inf:'alzare', f:['','alza','','alziamo','alzate',''], c:['il volume','lo schienale','il letto','*le tapparelle','la temperatura','la testa del letto','*i piedi del letto','il cuscino','la luce','il riscaldamento']},
+   abbassare:{lab:'abbassare', impv:1, inf:'abbassare', f:['','abbassa','','abbassiamo','abbassate',''], c:['il volume','lo schienale','il letto','*le tapparelle','la temperatura','la testa del letto','*i piedi del letto','il cuscino','la luce','il riscaldamento']},
+   mettere:{lab:'mettere', impv:1, inf:'mettere', f:['','metti','','mettiamo','mettete',''], c:[
+     'la legna nel fuoco','la coperta','il cuscino dietro la schiena','*le calze','la maschera','gli occhiali','il telefono vicino a me','la musica','Rai 1','il telegiornale',
+     'la crema','l\'acqua sul fuoco','la pentola','la tavola','in ordine','a posto','il pigiama','la giacca','il cuscino sotto le gambe','la canzone che mi piace']},
+   togliere:{lab:'togliere', impv:1, inf:'togliere', f:['','togli','','togliamo','togliete',''], c:[
+     'la coperta','il cuscino','la maschera','gli occhiali','*le calze','la giacca','il pigiama','questo','la pentola dal fuoco','il volume']},
+   portare:{lab:'portare', impv:1, inf:'portarmi', f:['','portami','','','portatemi',''], c:[
+     'l\'acqua','il telefono','gli occhiali','il telecomando','la coperta','un fazzoletto','la medicina','da mangiare','il caffè','il giornale','la frutta','lo yogurt',
+     'la pastina','lo sciroppo','il cuscino','la crema','le foto','un bicchiere','la cannuccia','a letto','in bagno','fuori','in cucina','vicino alla finestra']},
+   dare:{lab:'dare', impv:1, inf:'darmi', f:['','dammi','','','datemi',''], c:[
+     'da bere','da mangiare','la medicina','il telecomando','la mano','un bacio','un abbraccio','il telefono','gli occhiali','un fazzoletto','lo sciroppo','la frutta','lo yogurt','una mano']},
+   chiamare:{lab:'chiamare', impv:1, inf:'chiamare', f:['','chiama','','chiamiamo','chiamate',''], c:[
+     'il dottore','Antonio','Enza','Marta','Mattia','Gianna','Pino','il compare','l\'infermiera','la donna delle pulizie','il cliente','la guardia medica','il 118','la farmacia','il fisioterapista']},
+   cambiare:{lab:'cambiare', impv:1, inf:'cambiare', f:['','cambia','','cambiamo','cambiate',''], c:[
+     'canale','posizione','*le lenzuola','il cuscino','canzone','programma','la maschera','il pannolone','il pigiama','stanza','*le calze','aria alla stanza']},
    imper:{lab:'per favore', imp:1, f:['','per favore','','','per favore',''], c:[
-     'aiutami|aiutatemi','girami|giratemi','alzami|alzatemi','dammi da bere|datemi da bere','apri la finestra|aprite la finestra','chiudi la finestra|chiudete la finestra',
-     'accendi la luce|accendete la luce','spegni la luce|spegnete la luce','accendi il clima|accendete il clima','spegni il clima|spegnete il clima','accendi il fuoco|accendete il fuoco','metti la legna nel fuoco|mettete la legna nel fuoco','chiama il dottore|chiamate il dottore','vieni qui|venite qui','aspetta|aspettate','ripeti|ripetete',
-     'sistemami il cuscino|sistematemi il cuscino','coprimi|copritemi','scoprimi|scopritemi','puliscimi la bocca|pulitemi la bocca','grattami|grattatemi','abbracciami|abbracciatemi',
-     'parla più piano|parlate più piano','alza il volume|alzate il volume','abbassa il volume|abbassate il volume','cambia canale|cambiate canale','lasciami riposare|lasciatemi riposare','resta con me|restate con me']}
+     'aiutami|aiutatemi','girami|giratemi','dammi da bere|datemi da bere','vieni qui|venite qui','aspetta|aspettate','sistemami il cuscino|sistematemi il cuscino',
+     'coprimi|copritemi','scoprimi|scopritemi','puliscimi la bocca|pulitemi la bocca','grattami|grattatemi','lasciami riposare|lasciatemi riposare','resta con me|restate con me',
+     'alzami|alzatemi','abbracciami|abbracciatemi','ripeti|ripetete','parla più piano|parlate più piano','parla più forte|parlate più forte','asciugami|asciugatemi',
+     'aspirami|aspiratemi','spostami|spostatemi','sistemami meglio|sistematemi meglio','lavami|lavatemi','pettinami|pettinatemi','tienimi la mano|tenetemi la mano']}
   }
  },
  pt:{
@@ -688,23 +716,28 @@ const COMP = {
   etichette:{chi:'Quem', verbi:'Ação', compl:'O quê · como · onde', altro:'Juntar', m:'masculino', f:'feminino', altri:'outros ▶'},
   altro:['agora','depois','já','por favor','obrigada','outra vez','hoje','amanhã','aqui','muito'],
   ord:{
-   io:['querer','ter','estar','precisar','doer','faltar','poder','ir','gostar','conseguir','terde'],
-   tu:['imper','querer','ter','estar','poder','precisar','doer','vir','gostar','conseguir','terde','ir','faltar'],
-   terza:['chegou','foi','querer','ter','estar','vir','ir','poder','terde','precisar','doer','gostar','conseguir','faltar'],
-   noi:['ir','querer','poder','terde','ter','estar','vir','precisar','gostar'],
-   voi:['imper','querer','ter','estar','poder','vir','ir','precisar','gostar','terde'],
-   loro:['chegou','foi','vir','querer','ter','estar','ir','poder','terde','precisar','gostar']
+   io:['querer','ter','doer','precisar','estar','terde','poder','faltar','ir','gostar','conseguir'],
+   tu:['imper','poder','querer','ter','estar','acender','apagar','abrir','fechar','trazer','chamar','por',
+       'subir','baixar','tirar','dar','mudar','precisar','doer','vir','gostar','conseguir','terde','ir','faltar'],
+   terza:['chegou','foi','vir','estar','querer','ter','ir','poder','terde','precisar','doer','gostar','conseguir','faltar'],
+   noi:['ir','acender','apagar','abrir','fechar','por','querer','poder','terde','ter','estar','chamar','mudar','subir','baixar','vir','precisar','gostar'],
+   voi:['imper','poder','querer','ter','estar','acender','apagar','abrir','fechar','trazer','chamar','por',
+       'subir','baixar','tirar','dar','mudar','vir','ir','precisar','gostar','terde'],
+   loro:['chegou','foi','vir','estar','querer','ter','ir','poder','terde','precisar','gostar']
   },
   verbi:{
    querer:{lab:'querer', f:['quero','queres','quer','queremos','querem','querem'], c:[
-     'beber','comer','dormir','descansar','levantar-{R}','deitar-{R}','virar-{R}','lavar-{R}','ir à casa de banho','ver televisão','sair','ouvir música',
-     'telefonar','falar-{TE}','abraçar-{TE}','estar {G:sozinho/sozinha/sozinhos/sozinhas}','água','café','chá','o cobertor','a almofada','os óculos','o telefone','o medicamento','um lenço','a máscara']},
+     'beber','comer','dormir','descansar','ir à casa de banho','virar-{R}','levantar-{R}','deitar-{R}','ver televisão','água','sair','estar {G:sozinho/sozinha/sozinhos/sozinhas}',
+     'lavar-{R}','ouvir música','telefonar','falar-{TE}','abraçar-{TE}','café','chá','o cobertor','a almofada','os óculos','o telefone','o medicamento',
+     'um lenço','a máscara','fruta','um iogurte','massinha','a lareira acesa','o ar condicionado ligado','a janela aberta','ver o Antonio','ver a Enza','ver a Marta','ver o Mattia',
+     'ir para a cama','estar {G:sentado/sentada/sentados/sentadas}','estar no sofá','apanhar ar','ir lá fora','ver as fotografias']},
    chegou:{lab:'chegar', f:['cheguei','chegaste','chegou','chegámos','chegaram','chegaram'], c:[
      'agora','a casa','cá','atrasado','cedo','hoje de manhã','hoje','ontem à noite']},
    foi:{lab:'ir embora', f:['fui embora','foste embora','foi embora','fomos embora','foram embora','foram embora'], c:[
      'agora','para casa','cedo','sem se despedir','há pouco','ontem à noite']},
    ter:{lab:'ter', f:['tenho','tens','tem','temos','têm','têm'], c:[
-     'sede','fome','frio','calor','sono','dores','medo','náuseas','comichão','a boca seca','expetoração','falta de ar','tosse','dor de cabeça','os pés frios','razão']},
+     'sede','fome','frio','calor','sono','dores','os pés frios','a boca seca','expetoração','falta de ar','comichão','medo',
+     'náuseas','tosse','dor de cabeça','as mãos frias','febre','o nariz entupido','os olhos secos','cãibras','razão','vontade de sair']},
    estar:{lab:'estar', f:['estou','estás','está','estamos','estão','estão'], c:[
      'bem','mal','melhor','pior','mais ou menos','{G:cansado/cansada/cansados/cansadas}','{G:contente/contente/contentes/contentes}','triste',
      '{G:preocupado/preocupada/preocupados/preocupadas}','{G:zangado/zangada/zangados/zangadas}','{G:tranquilo/tranquila/tranquilos/tranquilas}',
@@ -724,10 +757,11 @@ const COMP = {
      fneg:['não me falta','não te falta','não lhe falta','não nos falta','não vos falta','não lhes falta'], fnegpl:['não me faltam','não te faltam','não lhe faltam','não nos faltam','não vos faltam','não lhes faltam'], c:[
      'o ar','a respiração','*as forças','casa','sair','falar','alguma coisa']},
    poder:{lab:'poder', q:['io','tu','voi','lui','lei','x','loro','noi'], f:['posso','podes','pode','podemos','podem','podem'], c:[
-     'ajudar-{TE}','ajudar-{ME}','abrir a janela','fechar a janela','acender a luz','apagar a luz','ligar o ar condicionado','desligar o ar condicionado','acender a lareira','pôr lenha na lareira','chamar o médico',
-     'ajeitar-{ME} a almofada','dar-{ME} água','coçar-{ME}','tapar-{ME}','destapar-{ME}','limpar-{ME} a boca','mudar-{ME} de posição','ficar comigo{MEh}',
-     'vir cá','esperar','repetir','falar mais baixo','falar mais alto','aumentar o volume','baixar o volume','mudar de canal',
-     'sair','beber','comer','beber água','dormir','descansar','ver televisão']},
+     'ajudar-{ME}','virar-{ME}','dar-{ME} água','ajeitar-{ME} a almofada','chamar o médico','ligar a televisão','desligar a televisão','acender a lareira','ligar o ar condicionado','desligar o ar condicionado',
+     'abrir a janela','fechar a janela','ajudar-{TE}','sair','beber','comer','beber água','dormir','descansar','ver televisão',
+     'coçar-{ME}','tapar-{ME}','destapar-{ME}','limpar-{ME} a boca','mudar-{ME} de posição','ficar comigo{MEh}','vir cá','esperar','repetir','falar mais baixo','falar mais alto',
+     'aumentar o volume','baixar o volume','mudar de canal','acender a luz','apagar a luz','pôr lenha na lareira','apagar a lareira','baixar os estores','subir os estores',
+     'fechar a porta','abrir a porta','trazer-{ME} água','trazer-{ME} o telefone','pôr-{ME} as meias','tirar-{ME} o cobertor']},
    ir:{lab:'ir', f:['vou','vais','vai','vamos','vão','vão'], c:[
      'à casa de banho','para a cama','para casa','lá fora','ao jardim','ao médico','ao hospital','à cozinha','à sala','à missa','dar uma volta','dormir','comer','embora']},
    vir:{lab:'vir', q:['tu','voi','lui','lei','x','loro'], f:['venho','vens','vem','vimos','vêm','vêm'], c:[
@@ -737,12 +771,33 @@ const COMP = {
    conseguir:{lab:'conseguir', f:['consigo','consegues','consegue','conseguimos','conseguem','conseguem'], c:[
      'respirar','engolir','dormir','falar','ver bem','ouvir bem','mexer-{R}','tossir','comer','beber','ler','perceber','ouvir-{ME}','perceber-{ME}']},
    terde:{lab:'ter de', f:['tenho de','tens de','tem de','temos de','têm de','têm de'], c:[
-     'ir à casa de banho','tomar o medicamento','descansar','dizer-{TE} uma coisa','tossir','aspirar','virar-{R}','comer','beber','chamar o médico','sair','dormir','ir embora']},
+     'ir à casa de banho','tomar o medicamento','descansar','dizer-{TE} uma coisa','tossir','aspirar','virar-{R}','comer','beber','chamar o médico','sair','dormir',
+     'ir embora','tomar banho','mudar-{R}','fazer fisioterapia','lavar-{R}','ir ao médico']},
+   acender:{lab:'acender', impv:1, neg1:'não acendas', f:['','acende','','acendemos','acendam',''], c:['a televisão','a luz','a lareira','o ar condicionado','o aquecimento','o aquecedor','a ventoinha','o rádio','o candeeiro','o computador','a máquina de lavar','o forno','a água quente','o telefone','a música']},
+   apagar:{lab:'apagar', impv:1, neg1:'não apagues', f:['','apaga','','apagamos','apaguem',''], c:['a televisão','a luz','a lareira','o ar condicionado','o aquecimento','o aquecedor','a ventoinha','o rádio','o candeeiro','o computador','a máquina de lavar','o forno','a água quente','o telefone','a música']},
+   abrir:{lab:'abrir', impv:1, neg1:'não abras', f:['','abre','','abrimos','abram',''], c:['a janela','a porta','*os estores','*as cortinas','o portão','a porta de casa','o frigorífico','a garrafa','a torneira','o correio','a gaveta','o armário']},
+   fechar:{lab:'fechar', impv:1, neg1:'não feches', f:['','fecha','','fechamos','fechem',''], c:['a janela','a porta','*os estores','*as cortinas','o portão','a porta de casa','o frigorífico','a garrafa','a torneira','o correio','a gaveta','o armário','o gás']},
+   subir:{lab:'subir', impv:1, neg1:'não subas', f:['','sobe','','subimos','subam',''], c:['o volume','o encosto','a cama','*os estores','a temperatura','a cabeceira','*os pés da cama','a almofada','a luz','o aquecimento']},
+   baixar:{lab:'baixar', impv:1, neg1:'não baixes', f:['','baixa','','baixamos','baixem',''], c:['o volume','o encosto','a cama','*os estores','a temperatura','a cabeceira','*os pés da cama','a almofada','a luz','o aquecimento']},
+   por:{lab:'pôr', impv:1, neg1:'não ponhas', f:['','põe','','pomos','ponham',''], c:[
+     'lenha na lareira','o cobertor','a almofada atrás das costas','*as meias','a máscara','os óculos','o telefone perto de mim','música','a RTP1','o telejornal',
+     'o creme','água ao lume','a panela','a mesa','tudo arrumado','o pijama','o casaco','a almofada debaixo das pernas','a canção de que gosto']},
+   tirar:{lab:'tirar', impv:1, neg1:'não tires', f:['','tira','','tiramos','tirem',''], c:[
+     'o cobertor','a almofada','a máscara','os óculos','*as meias','o casaco','o pijama','isto','a panela do lume','o som']},
+   trazer:{lab:'trazer', impv:1, neg1:'não me tragas', f:['','traz-me','','','tragam-me',''], c:[
+     'água','o telefone','os óculos','o comando','o cobertor','um lenço','o medicamento','alguma coisa para comer','um café','o jornal','fruta','um iogurte',
+     'massinha','o xarope','a almofada','o creme','as fotografias','um copo','uma palhinha']},
+   dar:{lab:'dar', impv:1, neg1:'não me dês', f:['','dá-me','','','deem-me',''], c:[
+     'água','de comer','o medicamento','o comando','a mão','um beijo','um abraço','o telefone','os óculos','um lenço','o xarope','fruta','um iogurte']},
+   chamar:{lab:'chamar', impv:1, neg1:'não chames', f:['','chama','','chamamos','chamem',''], c:[
+     'o médico','o Antonio','a Enza','a Marta','o Mattia','a Gianna','o Pino','o compadre','a enfermeira','a senhora da limpeza','o cliente','o 112','a farmácia','o fisioterapeuta']},
+   mudar:{lab:'mudar', impv:1, neg1:'não mudes', f:['','muda','','mudamos','mudem',''], c:[
+     'de canal','de posição','os lençóis','a almofada','de música','de programa','a máscara','a fralda','o pijama','de quarto','as meias']},
    imper:{lab:'por favor', imp:1, f:['','por favor','','','por favor',''], c:[
-     'ajuda-me|ajudem-me','vira-me|virem-me','levanta-me|levantem-me','dá-me água|deem-me água','abre a janela|abram a janela','fecha a janela|fechem a janela',
-     'acende a luz|acendam a luz','apaga a luz|apaguem a luz','liga o ar condicionado|liguem o ar condicionado','desliga o ar condicionado|desliguem o ar condicionado','acende a lareira|acendam a lareira','põe lenha na lareira|ponham lenha na lareira','chama o médico|chamem o médico','anda cá|venham cá','espera|esperem','repete|repitam',
-     'ajeita-me a almofada|ajeitem-me a almofada','tapa-me|tapem-me','destapa-me|destapem-me','limpa-me a boca|limpem-me a boca','coça-me|cocem-me','abraça-me|abracem-me',
-     'fala mais baixo|falem mais baixo','aumenta o volume|aumentem o volume','baixa o volume|baixem o volume','muda de canal|mudem de canal','deixa-me descansar|deixem-me descansar','fica comigo|fiquem comigo']}
+     'ajuda-me|ajudem-me','vira-me|virem-me','dá-me água|deem-me água','anda cá|venham cá','espera|esperem','ajeita-me a almofada|ajeitem-me a almofada',
+     'tapa-me|tapem-me','destapa-me|destapem-me','limpa-me a boca|limpem-me a boca','coça-me|cocem-me','deixa-me descansar|deixem-me descansar','fica comigo|fiquem comigo',
+     'levanta-me|levantem-me','abraça-me|abracem-me','repete|repitam','fala mais baixo|falem mais baixo','fala mais alto|falem mais alto','seca-me|sequem-me',
+     'aspira-me|aspirem-me','muda-me de posição|mudem-me de posição','lava-me|lavem-me','penteia-me|penteiem-me','dá-me a mão|deem-me a mão']}
   }
  }
 };
@@ -773,6 +828,13 @@ function complTesto(s, pk){
 function verboTesto(V, pk, plC){
   const i = IDX[pk], d = CD();
   if(V.imp) return '';
+  if(V.impv){
+    // richieste in casa: accendi / accendiamo / accendete; al negativo «non accendere», «não acendas»
+    const f = V.f[i];
+    if(!comp.neg) return f;
+    if(pk === 'tu') return V.neg1 || (d.non + ' ' + V.inf);
+    return d.non + ' ' + f;
+  }
   if(V.cl && pk === 'x'){
     const p = d.persone[comp.x];
     return (comp.neg ? p.d + ' ' + d.non : p.d) + ' ' + (plC ? V.bpl : V.b);
@@ -783,12 +845,12 @@ function verboTesto(V, pk, plC){
   if(V.part){ const pp = V.part.split('/'); f += ' ' + pp[(plurale(pk)?2:0) + (genere(pk)==='f'?1:0)]; }
   return comp.neg ? d.non + ' ' + f : f;
 }
-function verbiPer(pk){ const d = CD(); return d.ord[gruppo(pk)].filter(id => d.verbi[id]); }
+function verbiPer(pk){ const d = CD(); return d.ord[gruppo(pk)].filter(id => d.verbi[id] && (!d.verbi[id].impv || d.verbi[id].f[IDX[pk]])); }
 function complPer(V, pk){
   return V.c.map((s,i) => ({i, t:complTesto(s, pk), pl:s.startsWith('*')})).filter(x => x.t !== null && x.t !== '');
 }
 // domanda in automatico: a tu/voi si chiede («Hai sete?»), «Posso…?» e «Viene…?» sono richieste; il tasto ? inverte
-function domandaAuto(V, pk){ return !!V && !V.imp && (pk === 'tu' || pk === 'voi' || !!(V.q && V.q.includes(pk))); }
+function domandaAuto(V, pk){ return !!V && !V.imp && !V.impv && (pk === 'tu' || pk === 'voi' || !!(V.q && V.q.includes(pk))); }
 function eDomanda(V, pk){ return V ? (domandaAuto(V, pk) !== comp.domInv) : comp.domInv; }
 function fraseComposta(){
   const d = CD(), pk = comp.pk;
