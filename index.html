@@ -129,13 +129,13 @@ body.in-pausa #banner-pausa{display:block}
 .comp .gr h4{margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:1.15;color:#111827;font-weight:800}
 .comp .celle{display:grid;gap:8px;min-height:0}
 .comp .gchi{--gc:#fef3c7}.comp .gverbi{--gc:#dcfce7}.comp .gcompl{--gc:#ffedd5}.comp .galtro{--gc:#fce7f3}
-.comp.righe .gchi .celle{grid-template-columns:repeat(8,minmax(0,1fr))}
+.comp.righe .gchi .celle{grid-template-columns:repeat(10,minmax(0,1fr))}
 .comp.righe .gverbi .celle{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
 .comp.righe .gcompl .celle{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
 .comp.righe .galtro .celle{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
 .comp.colonne{grid-template-columns:1fr 2fr 3fr;grid-template-rows:1fr auto}
 .comp.colonne .gr{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
-.comp.colonne .gchi .celle{grid-template-rows:repeat(8,minmax(0,1fr))}
+.comp.colonne .gchi .celle{grid-template-rows:repeat(10,minmax(0,1fr))}
 .comp.colonne .gverbi .celle{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr))}
 .comp.colonne .gcompl .celle{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
 .comp.colonne .galtro{grid-column:1/-1;grid-template-columns:86px minmax(0,1fr);grid-template-rows:auto;height:118px}
@@ -149,10 +149,10 @@ body.in-pausa #banner-pausa{display:block}
 .galtro .ctile{font-size:clamp(14px,1.35vw,20px)}
 .c-vuoto{grid-column:1/-1;grid-row:1/-1;display:flex;align-items:center;justify-content:center;font-size:20px;color:#6b7280;text-align:center;padding:10px}
 @media (max-width:900px), (orientation:portrait){
-  .comp.comp{grid-template-columns:1fr;grid-template-rows:1fr 2.6fr 2.6fr 1.5fr}
+  .comp.comp{grid-template-columns:1fr;grid-template-rows:1.4fr 2.6fr 2.6fr 1.5fr}
   .comp.comp .gr{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:auto;grid-column:auto}
   .comp.comp .gr h4{justify-content:flex-start;padding-left:6px;font-size:13px}
-  .comp.comp .gchi .celle{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+  .comp.comp .gchi .celle{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
   .comp.comp .gverbi .celle,.comp.comp .gcompl .celle{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
   .comp.comp .galtro .celle{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
   .ctile{font-size:clamp(14px,3vw,21px)}
@@ -569,157 +569,256 @@ function renderTastiera(){
   g.innerHTML = html;
   $('pagine').innerHTML = '';
 }
-/* ================= COMPONI: chi + azione + completamento ================= */
-// Vocabolario scelto sui bisogni tipici della SLA (bisogni primari, cura, posizione, respiro, dolore,
-// stati d'animo, richieste agli altri, svago) e sul vocabolario di base: pochi verbi molto frequenti
-// che si combinano con molti completamenti. Il soggetto io/tu/noi/loro è sottinteso, come si parla.
-// Formati dei completamenti: 'testo' | {r:'alzar'} riflessivo | {g:[ms,fs,mp,fp]} aggettivo | {t:'gli occhi', pl:1}
+/* ================= COMPONI: frase guidata dal soggetto ================= */
+// Persone: io, tu, lui, lei, noi, voi, loro, x (una persona per nome). Indice di coniugazione: [1s,2s,3s,1p,2p,3p].
+// Segni nei completamenti:
+//   {R}   riflessivo concordato col soggetto (alzarmi / alzarti / alzarsi)
+//   {ME}  «me» atono, chi parla (aiutarmi) – nascosto se il soggetto è io
+//   {MEt} «me» tonico (con me) – nascosto se il soggetto è io
+//   {TE}  «te» atono, chi ascolta (aiutarti) – nascosto se il soggetto è tu/voi
+//   {TEt} «te» tonico (con te) – nascosto se il soggetto è tu/voi
+//   {G:a/b/c/d}  aggettivo: maschile, femminile, maschile plurale, femminile plurale
+//   * all'inizio = plurale (mi fanno male gli occhi)
+//   tu|voi   imperativo: forma per tu e per voi
+const PK = ['io','tu','lui','lei','noi','voi','loro','x'];
+const IDX = {io:0, tu:1, lui:2, lei:2, noi:3, voi:4, loro:5, x:2};
 const COMP = {
  it:{
-  sogg:['Io','Tu','Lui','Lei','Noi','Loro'], esplicito:[false,false,true,true,false,false],
-  rifl:['mi','ti','si','si','ci','si'], non:'non',
-  etichette:{chi:'Chi', verbi:'Azione', compl:'Che cosa · come · dove', altro:'Aggiungi'},
-  altro:['adesso','dopo','subito','per favore','grazie','ancora','un po\'','molto','qui'],
-  verbi:[
-   {lab:'volere', f:['voglio','vuoi','vuole','vuole','vogliamo','vogliono'], c:[
-     'bere','mangiare','dormire','riposare',{r:'alzar'},{r:'sdraiar'},{r:'girar'},{r:'lavar'},'andare in bagno','guardare la TV','uscire','ascoltare la musica',
-     'telefonare','stare da sola','l\'acqua','il caffè','il tè','la coperta','il cuscino','gli occhiali','il telefono','la medicina','un fazzoletto','la maschera']},
-   {lab:'avere', f:['ho','hai','ha','ha','abbiamo','hanno'], c:[
-     'sete','fame','freddo','caldo','sonno','dolore','paura','la nausea','prurito','la bocca secca','il catarro','l\'affanno','la tosse','mal di testa','i piedi freddi','bisogno di te']},
-   {lab:'stare', f:['sto','stai','sta','sta','stiamo','stanno'], c:[
-     'bene','male','meglio','peggio','così così',{g:['comodo','comoda','comodi','comode']},{g:['scomodo','scomoda','scomodi','scomode']},
-     {g:['seduto','seduta','seduti','sedute']},{g:['sdraiato','sdraiata','sdraiati','sdraiate']},{g:['sveglio','sveglia','svegli','sveglie']},'in pensiero','qui']},
-   {lab:'essere', f:['sono','sei','è','è','siamo','sono'], c:[
-     {g:['stanco','stanca','stanchi','stanche']},{g:['contento','contenta','contenti','contente']},'triste',{g:['preoccupato','preoccupata','preoccupati','preoccupate']},
-     {g:['arrabbiato','arrabbiata','arrabbiati','arrabbiate']},{g:['tranquillo','tranquilla','tranquilli','tranquille']},{g:['annoiato','annoiata','annoiati','annoiate']},
-     {g:['agitato','agitata','agitati','agitate']},{g:['sudato','sudata','sudati','sudate']},{g:['bagnato','bagnata','bagnati','bagnate']},{g:['pronto','pronta','pronti','pronte']},'qui']},
-   {lab:'avere bisogno di', f:['ho bisogno di','hai bisogno di','ha bisogno di','ha bisogno di','abbiamo bisogno di','hanno bisogno di'], c:[
-     'aiuto','aspirare',{r:'girar'},{r:'lavar'},'andare in bagno','bere','riposare','aria','tossire','silenzio','compagnia','parlare',
-     'la medicina','il dottore','l\'infermiera','un abbraccio']},
-   {lab:'far male', cl:1, f:['mi fa male','ti fa male','gli fa male','le fa male','ci fa male','gli fa male'],
-     fpl:['mi fanno male','ti fanno male','gli fanno male','le fanno male','ci fanno male','gli fanno male'], c:[
+  sogg:{io:'Io', tu:'Tu', lui:'Lui', lei:'Lei', noi:'Noi', voi:'Voi', loro:'Loro'},
+  esplicito:{lui:1, lei:1, loro:1, x:1},
+  rifl:{io:'mi', tu:'ti', lui:'si', lei:'si', noi:'ci', voi:'vi', loro:'si', x:'si'},
+  me:'mi', meT:'me', te:'ti', teT:'te', non:'non', perFavore:'per favore',
+  persone:[{n:'Vincenzo', d:'a Vincenzo', g:'m'},{n:'Enzo', d:'a Enzo', g:'m'},{n:'Marta', d:'a Marta', g:'f'},{n:'Mattia', d:'a Mattia', g:'m'},
+    {n:'il dottore', d:'al dottore', g:'m'},{n:'l\'infermiera', d:'all\'infermiera', g:'f'},{n:'la badante', d:'alla badante', g:'f'},{n:'il fisioterapista', d:'al fisioterapista', g:'m'}],
+  etichette:{chi:'Chi', verbi:'Azione', compl:'Che cosa · come · dove', altro:'Aggiungi', m:'maschile', f:'femminile', altri:'altri ▶'},
+  altro:['adesso','dopo','subito','per favore','grazie','ancora','oggi','domani','qui'],
+  ord:{
+   io:['volere','avere','stare','essere','bisogno','male','mancare','potere','andare','piacere','riuscire','dovere'],
+   tu:['imper','volere','avere','stare','essere','potere','bisogno','male','venire','piacere','riuscire','dovere','andare','mancare'],
+   terza:['volere','avere','stare','essere','venire','andare','potere','dovere','bisogno','male','piacere','riuscire','mancare'],
+   noi:['andare','volere','potere','dovere','avere','stare','essere','venire','bisogno','piacere'],
+   voi:['imper','volere','avere','stare','essere','potere','venire','andare','bisogno','piacere','dovere'],
+   loro:['venire','volere','avere','stare','essere','andare','potere','dovere','bisogno','piacere']
+  },
+  verbi:{
+   volere:{lab:'volere', f:['voglio','vuoi','vuole','vogliamo','volete','vogliono'], c:[
+     'bere','mangiare','dormire','riposare','alzar{R}','sdraiar{R}','girar{R}','lavar{R}','andare in bagno','guardare la TV','uscire','ascoltare la musica',
+     'telefonare','parlar{TE}','abbracciar{TE}','stare da {G:solo/sola/soli/sole}','l\'acqua','il caffè','il tè','la coperta','il cuscino','gli occhiali','il telefono','la medicina','un fazzoletto','la maschera']},
+   avere:{lab:'avere', f:['ho','hai','ha','abbiamo','avete','hanno'], c:[
+     'sete','fame','freddo','caldo','sonno','dolore','paura','la nausea','prurito','la bocca secca','il catarro','l\'affanno','la tosse','mal di testa','i piedi freddi','bisogno di {TEt}','ragione']},
+   stare:{lab:'stare', f:['sto','stai','sta','stiamo','state','stanno'], c:[
+     'bene','male','meglio','peggio','così così','{G:comodo/comoda/comodi/comode}','{G:scomodo/scomoda/scomodi/scomode}','{G:seduto/seduta/seduti/sedute}',
+     '{G:sdraiato/sdraiata/sdraiati/sdraiate}','{G:sveglio/sveglia/svegli/sveglie}','in pensiero','{G:attento/attenta/attenti/attente}','qui','arrivando']},
+   essere:{lab:'essere', f:['sono','sei','è','siamo','siete','sono'], c:[
+     '{G:stanco/stanca/stanchi/stanche}','{G:contento/contenta/contenti/contente}','triste','{G:preoccupato/preoccupata/preoccupati/preoccupate}',
+     '{G:arrabbiato/arrabbiata/arrabbiati/arrabbiate}','{G:tranquillo/tranquilla/tranquilli/tranquille}','{G:annoiato/annoiata/annoiati/annoiate}',
+     '{G:agitato/agitata/agitati/agitate}','{G:sudato/sudata/sudati/sudate}','{G:bagnato/bagnata/bagnati/bagnate}','{G:pronto/pronta/pronti/pronte}',
+     '{G:arrivato/arrivata/arrivati/arrivate}','{G:uscito/uscita/usciti/uscite}','qui','a casa']},
+   bisogno:{lab:'avere bisogno di', f:['ho bisogno di','hai bisogno di','ha bisogno di','abbiamo bisogno di','avete bisogno di','hanno bisogno di'], c:[
+     'aiuto','aspirare','girar{R}','lavar{R}','andare in bagno','bere','riposare','aria','tossire','silenzio','compagnia','parlar{TE}',
+     '{TEt}','la medicina','il dottore','l\'infermiera','un abbraccio','qualcosa']},
+   male:{lab:'far male', cl:1, f:['mi fa male','ti fa male','gli fa male','ci fa male','vi fa male','gli fa male'], flei:'le fa male', b:'fa male',
+     fpl:['mi fanno male','ti fanno male','gli fanno male','ci fanno male','vi fanno male','gli fanno male'], fleipl:'le fanno male', bpl:'fanno male', c:[
      'la testa','la schiena','la gola','la pancia','il collo','il petto','il braccio','la gamba','la mano','il sedere',
-     {t:'gli occhi',pl:1},{t:'i piedi',pl:1},{t:'le spalle',pl:1},{t:'le gambe',pl:1},{t:'le braccia',pl:1},'qui']},
-   {lab:'potere', dom2:1, f:['posso','puoi','può','può','possiamo','possono'], c:[
-     'aiutarmi','aprire la finestra','chiudere la finestra','accendere la luce','spegnere la luce','chiamare il dottore',
-     'alzare il volume','abbassare il volume','cambiare canale','aspettare','ripetere','venire qui',
-     'sistemarmi il cuscino','darmi da bere','grattarmi','coprirmi','scoprirmi','pulirmi la bocca','spostarmi','restare con me']},
-   {lab:'andare', f:['vado','vai','va','va','andiamo','vanno'], c:[
-     'in bagno','a letto','a casa','fuori','in giardino','dal dottore','in ospedale','in cucina','in salotto','a messa','a fare un giro','a dormire']},
-   {lab:'piacere', cl:1, f:['mi piace','ti piace','gli piace','le piace','ci piace','gli piace'],
-     fpl:['mi piacciono','ti piacciono','gli piacciono','le piacciono','ci piacciono','gli piacciono'], c:[
-     'questo','la musica','il film','mangiare','uscire','stare con te','parlare con te','questa canzone',{t:'i fiori',pl:1},{t:'le foto',pl:1},'il mare','il sole']},
-   {lab:'riuscire a', f:['riesco a','riesci a','riesce a','riesce a','riusciamo a','riescono a'], c:[
-     'respirare','deglutire','dormire','parlare','vedere bene','sentire bene',{r:'muover'},'tossire','mangiare','bere','leggere','capire']},
-   {lab:'guardare', f:['guardo','guardi','guarda','guarda','guardiamo','guardano'], c:[
-     'la TV','il telegiornale','un film','le foto','il telefono','fuori','la partita','la messa','te','i video']},
-   {lab:'dovere', f:['devo','devi','deve','deve','dobbiamo','devono'], c:[
-     'andare in bagno','prendere la medicina','riposare','dirti una cosa','tossire','aspirare',{r:'girar'},'mangiare','bere','chiamare il dottore','uscire','dormire']}
-  ]
+     '*gli occhi','*i piedi','*le spalle','*le gambe','*le braccia','qui']},
+   mancare:{lab:'mancare', cl:1, f:['mi manca','ti manca','gli manca','ci manca','vi manca','gli manca'], flei:'le manca', b:'manca',
+     fpl:['mi mancano','ti mancano','gli mancano','ci mancano','vi mancano','gli mancano'], fleipl:'le mancano', bpl:'mancano', c:[
+     'l\'aria','il respiro','*le forze','casa','uscire','parlare','qualcosa']},
+   potere:{lab:'potere', q:['io','tu','voi','lui','lei','x','loro','noi'], f:['posso','puoi','può','possiamo','potete','possono'], c:[
+     'aiutar{TE}','aiutar{ME}','aprire la finestra','chiudere la finestra','accendere la luce','spegnere la luce','chiamare il dottore',
+     'sistemar{ME} il cuscino','dar{ME} da bere','grattar{ME}','coprir{ME}','scoprir{ME}','pulir{ME} la bocca','spostar{ME}','restare con {MEt}',
+     'venire qui','aspettare','ripetere','parlare più piano','parlare più forte','alzare il volume','abbassare il volume','cambiare canale',
+     'uscire','bere','mangiare','avere dell\'acqua','dormire','riposare','guardare la TV']},
+   andare:{lab:'andare', f:['vado','vai','va','andiamo','andate','vanno'], c:[
+     'in bagno','a letto','a casa','fuori','in giardino','dal dottore','in ospedale','in cucina','in salotto','a messa','a fare un giro','a dormire','a mangiare','via']},
+   venire:{lab:'venire', q:['tu','voi','lui','lei','x','loro'], f:['vengo','vieni','viene','veniamo','venite','vengono'], c:[
+     'qui','oggi','domani','stasera','dopo','presto','a trovar{ME}','con {MEt}','a casa','a mangiare','a dormire']},
+   piacere:{lab:'piacere', cl:1, f:['mi piace','ti piace','gli piace','ci piace','vi piace','gli piace'], flei:'le piace', b:'piace',
+     fpl:['mi piacciono','ti piacciono','gli piacciono','ci piacciono','vi piacciono','gli piacciono'], fleipl:'le piacciono', bpl:'piacciono', c:[
+     'questo','la musica','il film','mangiare','uscire','stare con {TEt}','parlare con {TEt}','questa canzone','*i fiori','*le foto','il mare','il sole']},
+   riuscire:{lab:'riuscire a', f:['riesco a','riesci a','riesce a','riusciamo a','riuscite a','riescono a'], c:[
+     'respirare','deglutire','dormire','parlare','vedere bene','sentire bene','muover{R}','tossire','mangiare','bere','leggere','capire','sentir{ME}','capir{ME}']},
+   dovere:{lab:'dovere', f:['devo','devi','deve','dobbiamo','dovete','devono'], c:[
+     'andare in bagno','prendere la medicina','riposare','dir{TE} una cosa','tossire','aspirare','girar{R}','mangiare','bere','chiamare il dottore','uscire','dormire','andare via']},
+   imper:{lab:'per favore', imp:1, f:['','per favore','','','per favore',''], c:[
+     'aiutami|aiutatemi','girami|giratemi','alzami|alzatemi','dammi da bere|datemi da bere','apri la finestra|aprite la finestra','chiudi la finestra|chiudete la finestra',
+     'accendi la luce|accendete la luce','spegni la luce|spegnete la luce','chiama il dottore|chiamate il dottore','vieni qui|venite qui','aspetta|aspettate','ripeti|ripetete',
+     'sistemami il cuscino|sistematemi il cuscino','coprimi|copritemi','scoprimi|scopritemi','puliscimi la bocca|pulitemi la bocca','grattami|grattatemi','abbracciami|abbracciatemi',
+     'parla più piano|parlate più piano','alza il volume|alzate il volume','abbassa il volume|abbassate il volume','cambia canale|cambiate canale','lasciami riposare|lasciatemi riposare','resta con me|restate con me']}
+  }
  },
  pt:{
-  sogg:['Eu','Tu','Ele','Ela','Nós','Eles'], esplicito:[false,false,true,true,false,false],
-  rifl:['me','te','se','se','nos','se'], non:'não',
-  etichette:{chi:'Quem', verbi:'Ação', compl:'O quê · como · onde', altro:'Juntar'},
-  altro:['agora','depois','já','por favor','obrigada','outra vez','um pouco','muito','aqui'],
-  verbi:[
-   {lab:'querer', f:['quero','queres','quer','quer','queremos','querem'], c:[
-     'beber','comer','dormir','descansar',{r:'levantar-'},{r:'deitar-'},{r:'virar-'},{r:'lavar-'},'ir à casa de banho','ver televisão','sair','ouvir música',
-     'telefonar','estar sozinha','água','café','chá','o cobertor','a almofada','os óculos','o telefone','o medicamento','um lenço','a máscara']},
-   {lab:'ter', f:['tenho','tens','tem','tem','temos','têm'], c:[
-     'sede','fome','frio','calor','sono','dores','medo','náuseas','comichão','a boca seca','expetoração','falta de ar','tosse','dor de cabeça','os pés frios','saudades tuas']},
-   {lab:'estar', f:['estou','estás','está','está','estamos','estão'], c:[
-     'bem','mal','melhor','pior','mais ou menos',{g:['cansado','cansada','cansados','cansadas']},{g:['contente','contente','contentes','contentes']},'triste',
-     {g:['preocupado','preocupada','preocupados','preocupadas']},{g:['zangado','zangada','zangados','zangadas']},{g:['tranquilo','tranquila','tranquilos','tranquilas']},
-     {g:['aborrecido','aborrecida','aborrecidos','aborrecidas']},{g:['agitado','agitada','agitados','agitadas']},{g:['confortável','confortável','confortáveis','confortáveis']},
-     {g:['desconfortável','desconfortável','desconfortáveis','desconfortáveis']},{g:['suado','suada','suados','suadas']},{g:['molhado','molhada','molhados','molhadas']},
-     {g:['sentado','sentada','sentados','sentadas']},{g:['deitado','deitada','deitados','deitadas']},{g:['pronto','pronta','prontos','prontas']},'aqui']},
-   {lab:'precisar de', f:['preciso de','precisas de','precisa de','precisa de','precisamos de','precisam de'], c:[
-     'ajuda','aspirar',{r:'virar-'},{r:'lavar-'},'ir à casa de banho','beber','descansar','ar','tossir','silêncio','companhia','falar',
-     'o medicamento','o médico','a enfermeira','um abraço']},
-   {lab:'doer', cl:1, f:['dói-me','dói-te','dói-lhe','dói-lhe','dói-nos','dói-lhes'], fpl:['doem-me','doem-te','doem-lhe','doem-lhe','doem-nos','doem-lhes'],
-     fneg:['não me dói','não te dói','não lhe dói','não lhe dói','não nos dói','não lhes dói'], fnegpl:['não me doem','não te doem','não lhe doem','não lhe doem','não nos doem','não lhes doem'], c:[
-     'a cabeça',{t:'as costas',pl:1},'a garganta','a barriga','o pescoço','o peito','o braço','a perna','a mão','o rabo',
-     {t:'os olhos',pl:1},{t:'os pés',pl:1},{t:'os ombros',pl:1},{t:'as pernas',pl:1},{t:'os braços',pl:1},'aqui']},
-   {lab:'poder', dom2:1, f:['posso','podes','pode','pode','podemos','podem'], c:[
-     'ajudar-me','abrir a janela','fechar a janela','acender a luz','apagar a luz','chamar o médico',
-     'aumentar o volume','baixar o volume','mudar de canal','esperar','repetir','vir cá',
-     'ajeitar-me a almofada','dar-me água','coçar-me','tapar-me','destapar-me','limpar-me a boca','mudar-me de posição','ficar comigo']},
-   {lab:'ir', f:['vou','vais','vai','vai','vamos','vão'], c:[
-     'à casa de banho','para a cama','para casa','lá fora','ao jardim','ao médico','ao hospital','à cozinha','à sala','à missa','dar uma volta','dormir']},
-   {lab:'gostar de', f:['gosto','gostas','gosta','gosta','gostamos','gostam'], c:[
-     'disto','da música','do filme','de comer','de sair','de estar contigo','de falar contigo','desta canção','das flores','das fotografias','do mar','do sol']},
-   {lab:'conseguir', f:['consigo','consegues','consegue','consegue','conseguimos','conseguem'], c:[
-     'respirar','engolir','dormir','falar','ver bem','ouvir bem',{r:'mexer-'},'tossir','comer','beber','ler','perceber']},
-   {lab:'ver', f:['vejo','vês','vê','vê','vemos','veem'], c:[
-     'a televisão','o telejornal','um filme','as fotografias','o telemóvel','lá fora','o futebol','a missa','te','os vídeos']},
-   {lab:'ter de', f:['tenho de','tens de','tem de','tem de','temos de','têm de'], c:[
-     'ir à casa de banho','tomar o medicamento','descansar','dizer-te uma coisa','tossir','aspirar',{r:'virar-'},'comer','beber','chamar o médico','sair','dormir']},
-   {lab:'ouvir', f:['ouço','ouves','ouve','ouve','ouvimos','ouvem'], c:[
-     'música','a rádio','as notícias','bem','mal','a tua voz','a missa','uma canção']}
-  ]
+  sogg:{io:'Eu', tu:'Tu', lui:'Ele', lei:'Ela', noi:'Nós', voi:'Vocês', loro:'Eles'},
+  esplicito:{lui:1, lei:1, loro:1, x:1},
+  rifl:{io:'me', tu:'te', lui:'se', lei:'se', noi:'nos', voi:'se', loro:'se', x:'se'},
+  me:'me', meT:'mim', te:'te', teT:'ti', non:'não', perFavore:'por favor',
+  persone:[{n:'o Vincenzo', d:'ao Vincenzo', g:'m'},{n:'o Enzo', d:'ao Enzo', g:'m'},{n:'a Marta', d:'à Marta', g:'f'},{n:'o Mattia', d:'ao Mattia', g:'m'},
+    {n:'o médico', d:'ao médico', g:'m'},{n:'a enfermeira', d:'à enfermeira', g:'f'},{n:'a cuidadora', d:'à cuidadora', g:'f'},{n:'o fisioterapeuta', d:'ao fisioterapeuta', g:'m'}],
+  etichette:{chi:'Quem', verbi:'Ação', compl:'O quê · como · onde', altro:'Juntar', m:'masculino', f:'feminino', altri:'outros ▶'},
+  altro:['agora','depois','já','por favor','obrigada','outra vez','hoje','amanhã','aqui'],
+  ord:{
+   io:['querer','ter','estar','precisar','doer','faltar','poder','ir','gostar','conseguir','terde'],
+   tu:['imper','querer','ter','estar','poder','precisar','doer','vir','gostar','conseguir','terde','ir','faltar'],
+   terza:['querer','ter','estar','vir','ir','poder','terde','precisar','doer','gostar','conseguir','faltar'],
+   noi:['ir','querer','poder','terde','ter','estar','vir','precisar','gostar'],
+   voi:['imper','querer','ter','estar','poder','vir','ir','precisar','gostar','terde'],
+   loro:['vir','querer','ter','estar','ir','poder','terde','precisar','gostar']
+  },
+  verbi:{
+   querer:{lab:'querer', f:['quero','queres','quer','queremos','querem','querem'], c:[
+     'beber','comer','dormir','descansar','levantar-{R}','deitar-{R}','virar-{R}','lavar-{R}','ir à casa de banho','ver televisão','sair','ouvir música',
+     'telefonar','falar-{TE}','abraçar-{TE}','estar {G:sozinho/sozinha/sozinhos/sozinhas}','água','café','chá','o cobertor','a almofada','os óculos','o telefone','o medicamento','um lenço','a máscara']},
+   ter:{lab:'ter', f:['tenho','tens','tem','temos','têm','têm'], c:[
+     'sede','fome','frio','calor','sono','dores','medo','náuseas','comichão','a boca seca','expetoração','falta de ar','tosse','dor de cabeça','os pés frios','razão']},
+   estar:{lab:'estar', f:['estou','estás','está','estamos','estão','estão'], c:[
+     'bem','mal','melhor','pior','mais ou menos','{G:cansado/cansada/cansados/cansadas}','{G:contente/contente/contentes/contentes}','triste',
+     '{G:preocupado/preocupada/preocupados/preocupadas}','{G:zangado/zangada/zangados/zangadas}','{G:tranquilo/tranquila/tranquilos/tranquilas}',
+     '{G:aborrecido/aborrecida/aborrecidos/aborrecidas}','{G:agitado/agitada/agitados/agitadas}','{G:confortável/confortável/confortáveis/confortáveis}',
+     '{G:desconfortável/desconfortável/desconfortáveis/desconfortáveis}','{G:suado/suada/suados/suadas}','{G:molhado/molhada/molhados/molhadas}',
+     '{G:sentado/sentada/sentados/sentadas}','{G:deitado/deitada/deitados/deitadas}','{G:acordado/acordada/acordados/acordadas}','{G:pronto/pronta/prontos/prontas}',
+     'a chegar','aqui','em casa']},
+   precisar:{lab:'precisar de', f:['preciso de','precisas de','precisa de','precisamos de','precisam de','precisam de'], c:[
+     'ajuda','aspirar','virar-{R}','lavar-{R}','ir à casa de banho','beber','descansar','ar','tossir','silêncio','companhia','falar contigo{TEh}',
+     '{TEt}','o medicamento','o médico','a enfermeira','um abraço','alguma coisa']},
+   doer:{lab:'doer', cl:1, f:['dói-me','dói-te','dói-lhe','dói-nos','dói-vos','dói-lhes'], b:'dói', bpl:'doem',
+     fpl:['doem-me','doem-te','doem-lhe','doem-nos','doem-vos','doem-lhes'],
+     fneg:['não me dói','não te dói','não lhe dói','não nos dói','não vos dói','não lhes dói'], fnegpl:['não me doem','não te doem','não lhe doem','não nos doem','não vos doem','não lhes doem'], c:[
+     'a cabeça','*as costas','a garganta','a barriga','o pescoço','o peito','o braço','a perna','a mão','o rabo','*os olhos','*os pés','*os ombros','*as pernas','*os braços','aqui']},
+   faltar:{lab:'faltar', cl:1, f:['falta-me','falta-te','falta-lhe','falta-nos','falta-vos','falta-lhes'], b:'falta', bpl:'faltam',
+     fpl:['faltam-me','faltam-te','faltam-lhe','faltam-nos','faltam-vos','faltam-lhes'],
+     fneg:['não me falta','não te falta','não lhe falta','não nos falta','não vos falta','não lhes falta'], fnegpl:['não me faltam','não te faltam','não lhe faltam','não nos faltam','não vos faltam','não lhes faltam'], c:[
+     'o ar','a respiração','*as forças','casa','sair','falar','alguma coisa']},
+   poder:{lab:'poder', q:['io','tu','voi','lui','lei','x','loro','noi'], f:['posso','podes','pode','podemos','podem','podem'], c:[
+     'ajudar-{TE}','ajudar-{ME}','abrir a janela','fechar a janela','acender a luz','apagar a luz','chamar o médico',
+     'ajeitar-{ME} a almofada','dar-{ME} água','coçar-{ME}','tapar-{ME}','destapar-{ME}','limpar-{ME} a boca','mudar-{ME} de posição','ficar comigo{MEh}',
+     'vir cá','esperar','repetir','falar mais baixo','falar mais alto','aumentar o volume','baixar o volume','mudar de canal',
+     'sair','beber','comer','beber água','dormir','descansar','ver televisão']},
+   ir:{lab:'ir', f:['vou','vais','vai','vamos','vão','vão'], c:[
+     'à casa de banho','para a cama','para casa','lá fora','ao jardim','ao médico','ao hospital','à cozinha','à sala','à missa','dar uma volta','dormir','comer','embora']},
+   vir:{lab:'vir', q:['tu','voi','lui','lei','x','loro'], f:['venho','vens','vem','vimos','vêm','vêm'], c:[
+     'cá','hoje','amanhã','logo à noite','depois','cedo','visitar-{ME}','comigo{MEh}','para casa','comer','dormir']},
+   gostar:{lab:'gostar de', f:['gosto','gostas','gosta','gostamos','gostam','gostam'], c:[
+     'disto','da música','do filme','de comer','de sair','de estar contigo{TEh}','de falar contigo{TEh}','desta canção','das flores','das fotografias','do mar','do sol','de {TEt}']},
+   conseguir:{lab:'conseguir', f:['consigo','consegues','consegue','conseguimos','conseguem','conseguem'], c:[
+     'respirar','engolir','dormir','falar','ver bem','ouvir bem','mexer-{R}','tossir','comer','beber','ler','perceber','ouvir-{ME}','perceber-{ME}']},
+   terde:{lab:'ter de', f:['tenho de','tens de','tem de','temos de','têm de','têm de'], c:[
+     'ir à casa de banho','tomar o medicamento','descansar','dizer-{TE} uma coisa','tossir','aspirar','virar-{R}','comer','beber','chamar o médico','sair','dormir','ir embora']},
+   imper:{lab:'por favor', imp:1, f:['','por favor','','','por favor',''], c:[
+     'ajuda-me|ajudem-me','vira-me|virem-me','levanta-me|levantem-me','dá-me água|deem-me água','abre a janela|abram a janela','fecha a janela|fechem a janela',
+     'acende a luz|acendam a luz','apaga a luz|apaguem a luz','chama o médico|chamem o médico','anda cá|venham cá','espera|esperem','repete|repitam',
+     'ajeita-me a almofada|ajeitem-me a almofada','tapa-me|tapem-me','destapa-me|destapem-me','limpa-me a boca|limpem-me a boca','coça-me|cocem-me','abraça-me|abracem-me',
+     'fala mais baixo|falem mais baixo','aumenta o volume|aumentem o volume','baixa o volume|baixem o volume','muda de canal|mudem de canal','deixa-me descansar|deixem-me descansar','fica comigo|fiquem comigo']}
+  }
  }
 };
-let comp = {p:0, v:null, c:null, neg:false, dom:false, extra:[], pag:0};
+// {MEh} e {TEh}: nessun testo, servono solo a nascondere la voce quando il soggetto è io (o tu/voi)
+const nuovoComp = () => ({pk:'io', x:0, v:null, c:null, neg:false, domInv:false, extra:[], pagV:0, pagC:0, gen:{}});
+let comp = nuovoComp();
 const CD = () => COMP[imp.lingua] || COMP.it;
-function genereIdx(p){
-  const f = (imp.genere || 'f') === 'f';
-  if(p === 0) return f ? 1 : 0;
-  if(p === 3) return 1;
-  if(p === 4 || p === 5) return 2;
-  return 0;
+function gruppo(pk){ return (pk === 'lui' || pk === 'lei' || pk === 'x') ? 'terza' : pk; }
+function genere(pk){
+  if(pk === 'io') return imp.genere || 'f';
+  if(pk === 'lui') return 'm';
+  if(pk === 'lei') return 'f';
+  if(pk === 'x') return CD().persone[comp.x].g;
+  return comp.gen[pk] || 'm';
 }
-function complTesto(c, p){
-  if(typeof c === 'string') return c;
-  if(c.r) return c.r + CD().rifl[p];
-  if(c.g) return c.g[genereIdx(p)];
-  return c.t;
+function plurale(pk){ return pk === 'noi' || pk === 'voi' || pk === 'loro'; }
+function complTesto(s, pk){
+  const d = CD(), ascolto = (pk === 'tu' || pk === 'voi'), parlo = (pk === 'io');
+  if(/\{(ME|MEt|MEh)\}/.test(s) && parlo) return null;
+  if(/\{(TE|TEt|TEh)\}/.test(s) && ascolto) return null;
+  if(s.includes('|')){ const [a,b] = s.split('|'); return pk === 'voi' ? b : a; }
+  s = s.replace(/^\*/, '');
+  s = s.replace('{R}', d.rifl[pk]).replace('{MEt}', d.meT).replace('{ME}', d.me).replace('{MEh}','')
+       .replace('{TEt}', d.teT).replace('{TE}', d.te).replace('{TEh}','');
+  s = s.replace(/\{G:([^}]+)\}/, (_, f) => { const v = f.split('/'); return v[(plurale(pk)?2:0) + (genere(pk)==='f'?1:0)]; });
+  return s;
 }
-function verboTesto(V, p, c){
-  const pl = c && typeof c === 'object' && c.pl;
-  if(comp.neg){
-    if(V.fneg) return (pl && V.fnegpl ? V.fnegpl : V.fneg)[p];
-    return CD().non + ' ' + (pl && V.fpl ? V.fpl : V.f)[p];
+function verboTesto(V, pk, plC){
+  const i = IDX[pk], d = CD();
+  if(V.imp) return '';
+  if(V.cl && pk === 'x'){
+    const p = d.persone[comp.x];
+    return (comp.neg ? p.d + ' ' + d.non : p.d) + ' ' + (plC ? V.bpl : V.b);
   }
-  return (pl && V.fpl ? V.fpl : V.f)[p];
+  if(comp.neg && V.fneg) return (plC ? V.fnegpl : V.fneg)[i];
+  let f = (pk === 'lei' && V.flei) ? (plC ? V.fleipl : V.flei) : (plC && V.fpl ? V.fpl : V.f)[i];
+  return comp.neg ? d.non + ' ' + f : f;
 }
+function verbiPer(pk){ const d = CD(); return d.ord[gruppo(pk)].filter(id => d.verbi[id]); }
+function complPer(V, pk){
+  return V.c.map((s,i) => ({i, t:complTesto(s, pk), pl:s.startsWith('*')})).filter(x => x.t !== null && x.t !== '');
+}
+// domanda in automatico: a tu/voi si chiede («Hai sete?»), «Posso…?» e «Viene…?» sono richieste; il tasto ? inverte
+function domandaAuto(V, pk){ return !!V && !V.imp && (pk === 'tu' || pk === 'voi' || !!(V.q && V.q.includes(pk))); }
+function eDomanda(V, pk){ return V ? (domandaAuto(V, pk) !== comp.domInv) : comp.domInv; }
 function fraseComposta(){
-  const d = CD(), p = comp.p;
-  if(comp.v === null) return '';
-  const V = d.verbi[comp.v], c = comp.c !== null ? V.c[comp.c] : null;
+  const d = CD(), pk = comp.pk;
+  if(!comp.v) return '';
+  const V = d.verbi[comp.v];
+  const cs = comp.c !== null ? V.c[comp.c] : null;
+  const cTesto = cs !== null ? complTesto(cs, pk) : null;
+  const plC = cs !== null && cs.startsWith('*');
   const parti = [];
-  if(d.esplicito[p] && !V.cl) parti.push(d.sogg[p].toLowerCase());
-  parti.push(verboTesto(V, p, c));
-  if(c) parti.push(complTesto(c, p));
-  comp.extra.forEach(i => parti.push(d.altro[i]));
-  let f = parti.filter(Boolean).join(' ');
+  if(V.imp){
+    if(cTesto) parti.push(cTesto + (comp.extra.includes(d.altro.indexOf(d.perFavore)) ? '' : ','), d.perFavore);
+    else parti.push(d.perFavore);
+  } else {
+    // con mi piace / mi fa male il soggetto è già nel pronome (o in «a Marta»)
+    if(!V.cl && d.esplicito[pk]) parti.push(pk === 'x' ? d.persone[comp.x].n : d.sogg[pk].toLowerCase());
+    parti.push(verboTesto(V, pk, plC));
+    if(cTesto) parti.push(cTesto);
+  }
+  comp.extra.forEach(i => { if(!(V.imp && d.altro[i] === d.perFavore)) parti.push(d.altro[i]); });
+  let f = parti.filter(Boolean).join(' ').replace(/ ,/g, ',').replace(/,$/, '');
   f = f.charAt(0).toUpperCase() + f.slice(1);
-  if(comp.dom || (V.dom2 && p === 1)) f += '?';
+  if(eDomanda(V, pk)) f += '?';
   return f;
+}
+function cambiaSoggetto(k){
+  comp.pk = k;
+  const d = CD();
+  if(comp.v && !verbiPer(k).includes(comp.v)){ comp.v = null; comp.c = null; }
+  if(comp.v && comp.c !== null && complTesto(d.verbi[comp.v].c[comp.c], k) === null) comp.c = null;
+  comp.pagV = 0; comp.domInv = false;
+  render(); aggiornaComposta();
 }
 function aggiornaComposta(){ msg = fraseComposta(); mostraMsg(); }
 function renderComponi(cat){
-  const g = $('griglia'), d = CD(), p = comp.p;
+  const g = $('griglia'), d = CD(), pk = comp.pk;
   const colonne = imp.compLayout === 'colonne';
   g.style.gridTemplateColumns = '1fr'; g.style.gridTemplateRows = '1fr';
-  const V = comp.v !== null ? d.verbi[comp.v] : null;
-  const per = 11;
-  const elenco = V ? V.c : [];
-  const pagine = Math.max(1, Math.ceil(elenco.length / per));
-  if(comp.pag >= pagine) comp.pag = 0;
-  const pezzo = elenco.slice(comp.pag*per, comp.pag*per + per);
-  const cella = (act, testo, extra='', scelto=false, cls='') =>
-    `<button class="tile ctile ${cls} ${scelto?'scelto':''}" data-act="${act}" ${extra}>${esc(testo)}</button>`;
-  const chi = d.sogg.map((s,i) => cella('c-sogg', s, `data-i="${i}"`, i===p, 'c-chi')).join('')
-    + cella('c-neg', d.non.toUpperCase(), '', comp.neg, 'c-mod')
-    + cella('c-dom', '?', '', comp.dom, 'c-mod');
-  const verbi = d.verbi.map((v,i) => {
-    const forma = (comp.neg && !v.fneg ? d.non + ' ' : '') + (v.fneg && comp.neg ? v.fneg[p] : v.f[p]);
-    return `<button class="tile ctile c-verbo ${i===comp.v?'scelto':''}" data-act="c-verbo" data-i="${i}">${esc(forma)}<small>${esc(v.lab)}</small></button>`;
+  const cella = (act, testo, attr='', scelto=false, cls='', sotto='') =>
+    `<button class="tile ctile ${cls} ${scelto?'scelto':''}" data-act="${act}" ${attr}>${esc(testo)}${sotto?`<small>${esc(sotto)}</small>`:''}</button>`;
+  // chi
+  const ambigui = {tu:1, noi:1, voi:1, loro:1};
+  let chi = ['io','tu','lui','lei','noi','voi','loro'].map(k =>
+    cella('c-sogg', d.sogg[k], `data-k="${k}"`, pk===k, 'c-chi', ambigui[k] && pk===k ? d.etichette[genere(k)] : '')).join('');
+  const px = d.persone[comp.x];
+  chi += cella('c-x', px.n.replace(/^(il|la|l'|o|a) /i,'').replace(/^l'/,''), '', pk==='x', 'c-chi', d.etichette.altri);
+  const V = comp.v ? d.verbi[comp.v] : null;
+  chi += cella('c-neg', d.non.toUpperCase(), '', comp.neg, 'c-mod')
+       + cella('c-dom', '?', '', V ? eDomanda(V, pk) : comp.domInv, 'c-mod');
+  // verbi
+  const ids = verbiPer(pk);
+  const perV = ids.length > 12 ? 11 : 12;
+  const pagV = Math.max(1, Math.ceil(ids.length / perV)); if(comp.pagV >= pagV) comp.pagV = 0;
+  let verbi = ids.slice(comp.pagV*perV, comp.pagV*perV + perV).map(id => {
+    const v = d.verbi[id];
+    const forma = v.imp ? d.perFavore : verboTesto(v, pk, false);
+    return cella('c-verbo', forma, `data-id="${id}"`, id===comp.v, 'c-verbo', v.imp ? '' : v.lab);
   }).join('');
-  let compl = V ? pezzo.map((c,j) => cella('c-compl', complTesto(c,p), `data-i="${comp.pag*per+j}"`, comp.pag*per+j===comp.c, 'c-cosa')).join('')
-               : `<div class="c-vuoto">${esc(T('compScegliVerbo'))}</div>`;
-  if(V && pagine > 1) compl += cella('c-pag', T('compAltri') + ` ${comp.pag+1}/${pagine}`, '', false, 'speciale');
+  if(pagV > 1) verbi += cella('c-pagv', T('compAltri') + ` ${comp.pagV+1}/${pagV}`, '', false, 'speciale');
+  // completamenti
+  let compl;
+  if(V){
+    const el = complPer(V, pk);
+    const perC = el.length > 12 ? 11 : 12;
+    const pagC = Math.max(1, Math.ceil(el.length / perC)); if(comp.pagC >= pagC) comp.pagC = 0;
+    compl = el.slice(comp.pagC*perC, comp.pagC*perC + perC).map(x => cella('c-compl', x.t, `data-i="${x.i}"`, x.i===comp.c, 'c-cosa')).join('');
+    if(pagC > 1) compl += cella('c-pagc', T('compAltri') + ` ${comp.pagC+1}/${pagC}`, '', false, 'speciale');
+  } else compl = `<div class="c-vuoto">${esc(T('compScegliVerbo'))}</div>`;
   const altro = d.altro.map((a,i) => cella('c-altro', a, `data-i="${i}"`, comp.extra.includes(i), 'c-agg')).join('')
     + cella('c-ricomincia', T('compRicomincia'), '', false, 'speciale')
     + cella('c-layout', colonne ? T('o_righe') : T('o_colonne'), '', false, 'speciale')
@@ -839,15 +938,20 @@ document.addEventListener('click', e => {
     case 'parola': aggiungiParola(t); break;
     case 'parla': parla(msg); break;
     case 'cancella': msg = msg.trim().split(' ').slice(0,-1).join(' '); mostraMsg(); if(catAtt==='tastiera') render(); break;
-    case 'svuota': msg = ''; comp = {p:0, v:null, c:null, neg:false, dom:false, extra:[], pag:0}; mostraMsg(); if(catAtt==='tastiera'||catAtt==='componi') render(); break;
-    case 'c-sogg': comp.p = +el.dataset.i; render(); aggiornaComposta(); break;
+    case 'svuota': msg = ''; comp = nuovoComp(); mostraMsg(); if(catAtt==='tastiera'||catAtt==='componi') render(); break;
+    case 'c-sogg': {
+      const k = el.dataset.k;
+      if(comp.pk === k && ['tu','noi','voi','loro'].includes(k)) comp.gen[k] = (comp.gen[k] === 'f') ? 'm' : 'f';
+      cambiaSoggetto(k); break; }
+    case 'c-x': if(comp.pk === 'x') comp.x = (comp.x + 1) % CD().persone.length; cambiaSoggetto('x'); break;
     case 'c-neg': comp.neg = !comp.neg; render(); aggiornaComposta(); break;
-    case 'c-dom': comp.dom = !comp.dom; render(); aggiornaComposta(); break;
-    case 'c-verbo': { const i = +el.dataset.i; if(comp.v !== i){ comp.v = i; comp.c = null; comp.pag = 0; } render(); aggiornaComposta(); break; }
+    case 'c-dom': comp.domInv = !comp.domInv; render(); aggiornaComposta(); break;
+    case 'c-verbo': { const id = el.dataset.id; if(comp.v !== id){ comp.v = id; comp.c = null; comp.pagC = 0; comp.domInv = false; } render(); aggiornaComposta(); break; }
     case 'c-compl': comp.c = +el.dataset.i; render(); aggiornaComposta(); break;
-    case 'c-pag': comp.pag++; render(); break;
+    case 'c-pagv': comp.pagV++; render(); break;
+    case 'c-pagc': comp.pagC++; render(); break;
     case 'c-altro': { const i = +el.dataset.i, k = comp.extra.indexOf(i); if(k >= 0) comp.extra.splice(k,1); else comp.extra.push(i); render(); aggiornaComposta(); break; }
-    case 'c-ricomincia': comp = {p:0, v:null, c:null, neg:false, dom:false, extra:[], pag:0}; msg = ''; mostraMsg(); render(); break;
+    case 'c-ricomincia': comp = nuovoComp(); msg = ''; mostraMsg(); render(); break;
     case 'c-layout': imp.compLayout = imp.compLayout === 'colonne' ? 'righe' : 'colonne'; salva(); render(); break;
     case 'sos': sos(); break;
     case 'pausa': impostaPausa(!inPausa); break;
