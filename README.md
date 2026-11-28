@@ -14,6 +14,7 @@ Chiediamo l'aiuto della comunità per **farlo conoscere** a chi ne ha bisogno e 
 
 - **Puntatore con la testa** e **clic chiudendo gli occhi** (oppure fermando il puntatore su un pulsante).
 - **Taratura a 5 punti**: si adatta a quanto la persona riesce a muovere la testa; sensibilità orizzontale e verticale regolabili.
+- **Componi**: costruisce frasi corrette in tre tocchi, **chi → azione → completamento** (es. *Io › mi fa male › la schiena* = «Mi fa male la schiena»). I verbi si coniugano da soli, i completamenti cambiano in base all'azione scelta, con negazione (NON), domanda (?) e parole da aggiungere (adesso, per favore…). Disposizione a righe o a colonne; colori della chiave di Fitzgerald usata in CAA.
 - **Tabella personale**, frasi rapide, bisogni, salute, sentimenti, persone, parole frequenti.
 - **Tastiera** con suggerimento delle parole.
 - **Voce**: legge ad alta voce frasi e messaggi con la sintesi vocale del computer.

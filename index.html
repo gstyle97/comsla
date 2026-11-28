@@ -121,6 +121,44 @@ body.in-pausa #banner-pausa{display:block}
   #pagine{height:70px}
 }
 #modale{z-index:600}
+
+/* Componi: colori secondo la chiave di Fitzgerald usata in CAA (persone giallo, azioni verde, descrizioni/cose arancio e blu, sociali rosa) */
+.comp{display:grid;gap:8px;height:100%;min-height:0}
+.comp.righe{grid-template-rows:0.95fr 2fr 2fr 1.45fr}
+.comp .gr{position:relative;display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;min-height:0;background:var(--gc);border-radius:16px;padding:6px}
+.comp .gr h4{margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:1.15;color:#111827;font-weight:800}
+.comp .celle{display:grid;gap:8px;min-height:0}
+.comp .gchi{--gc:#fef3c7}.comp .gverbi{--gc:#dcfce7}.comp .gcompl{--gc:#ffedd5}.comp .galtro{--gc:#fce7f3}
+.comp.righe .gchi .celle{grid-template-columns:repeat(8,minmax(0,1fr))}
+.comp.righe .gverbi .celle{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.comp.righe .gcompl .celle{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.comp.righe .galtro .celle{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.comp.colonne{grid-template-columns:1fr 2fr 3fr;grid-template-rows:1fr auto}
+.comp.colonne .gr{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+.comp.colonne .gchi .celle{grid-template-rows:repeat(8,minmax(0,1fr))}
+.comp.colonne .gverbi .celle{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr))}
+.comp.colonne .gcompl .celle{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+.comp.colonne .galtro{grid-column:1/-1;grid-template-columns:86px minmax(0,1fr);grid-template-rows:auto;height:118px}
+.comp.colonne .galtro .celle{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.ctile{border-top-width:3px;font-size:clamp(15px,1.55vw,24px);padding:4px 6px;flex-direction:column;gap:2px;word-break:normal;overflow-wrap:normal;hyphens:manual}
+.ctile small{font-size:12px;font-weight:500;color:#4b5563}
+.ctile.scelto{background:#111827;color:#fff;border-color:#111827}
+.ctile.scelto small{color:#d1d5db}
+.c-mod{font-weight:800}
+.c-parla{background:var(--ok);color:#fff;border-color:var(--ok)}
+.galtro .ctile{font-size:clamp(14px,1.35vw,20px)}
+.c-vuoto{grid-column:1/-1;grid-row:1/-1;display:flex;align-items:center;justify-content:center;font-size:20px;color:#6b7280;text-align:center;padding:10px}
+@media (max-width:900px), (orientation:portrait){
+  .comp.comp{grid-template-columns:1fr;grid-template-rows:1fr 2.6fr 2.6fr 1.5fr}
+  .comp.comp .gr{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:auto;grid-column:auto}
+  .comp.comp .gr h4{justify-content:flex-start;padding-left:6px;font-size:13px}
+  .comp.comp .gchi .celle{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+  .comp.comp .gverbi .celle,.comp.comp .gcompl .celle{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+  .comp.comp .galtro .celle{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+  .ctile{font-size:clamp(14px,3vw,21px)}
+  .galtro .ctile{font-size:clamp(13px,2.6vw,18px)}
+}
+
 </style>
 </head>
 <body>
@@ -212,7 +250,7 @@ const TESTI = {
   erCamNessuna:'Non trovo nessuna webcam. Controlla che sia collegata, che sul portatile non sia spenta con un tasto o coperta da uno sportellino, e che Windows la veda (app Fotocamera). Se ce ne sono più di una, scegli quella giusta in Impostazioni › Webcam da usare.',
   erCamOccupata:'La webcam è usata da un altro programma (Teams, Zoom, Skype, WhatsApp, Gameface, app Fotocamera…). Chiudi gli altri programmi e premi Riprova. Se non basta, riavvia il computer.',
   erCamBrowser:'Qui il browser non dà accesso alla webcam. Apri https://gstyle97.github.io/comsla con Google Chrome o Microsoft Edge (non da un file sul computer e non dall\'anteprima della chat).', installa:'Installa come app', salvAuto:'Le impostazioni e le frasi si salvano da sole su questo computer.',
-  c_tabella:'Tabella', c_rapide:'Rapide', c_bisogni:'Bisogni', c_salute:'Salute', c_sentimenti:'Sentimenti', c_persone:'Persone', c_parole:'Parole', c_tastiera:'Tastiera', c_internet:'Internet', c_tv:'TV', c_mie:'Le mie frasi',
+  c_tabella:'Tabella', c_componi:'Componi', compScegliVerbo:'Scegli un\'azione qui sopra: qui compariranno le parole per completare la frase.', compAltri:'Altre ▶', compRicomincia:'Ricomincia', o_righe:'A righe', o_colonne:'A colonne', s_genere:'Chi usa ComSLA è', o_donna:'Donna', o_uomo:'Uomo', c_rapide:'Rapide', c_bisogni:'Bisogni', c_salute:'Salute', c_sentimenti:'Sentimenti', c_persone:'Persone', c_parole:'Parole', c_tastiera:'Tastiera', c_internet:'Internet', c_tv:'TV', c_mie:'Le mie frasi',
   comunita:'<b>ComSLA è un progetto gratuito e senza scopo di lucro</b>, nato per una mamma con la SLA. Chiediamo l\'aiuto della comunità per <b>farlo conoscere</b> a chi ne ha bisogno e per <b>migliorarlo</b>: segnalazioni, idee, traduzioni e codice sono benvenuti su <a href="{url}" target="_blank" rel="noopener">{url}</a>.',
   info:'Informazioni', infoTitolo:'Informazioni su ComSLA',
   infoTesto:'ComSLA non è un dispositivo medico. Per usare tutto il computer con la testa (siti, social, video) si può affiancare un programma gratuito che muove il mouse con il viso, per esempio Project Gameface di Google: in quel caso ComSLA va usato con «Usa solo il mouse», perché la webcam può essere usata da un solo programma alla volta.',
@@ -264,7 +302,7 @@ const TESTI = {
   erCamNessuna:'Não encontro nenhuma webcam. Verifica que está ligada, que no portátil não está desligada por uma tecla ou tapada, e que o Windows a vê (aplicação Câmara). Se houver mais do que uma, escolhe a certa em Definições › Webcam a usar.',
   erCamOccupata:'A webcam está a ser usada por outro programa (Teams, Zoom, Skype, WhatsApp, Gameface, aplicação Câmara…). Fecha os outros programas e carrega em Tentar de novo. Se não chegar, reinicia o computador.',
   erCamBrowser:'Aqui o navegador não dá acesso à webcam. Abre https://gstyle97.github.io/comsla no Google Chrome ou Microsoft Edge (não a partir de um ficheiro no computador nem da pré-visualização do chat).', installa:'Instalar como app', salvAuto:'As definições e as frases guardam-se sozinhas neste computador.',
-  c_tabella:'Tabela', c_rapide:'Rápidas', c_bisogni:'Necessidades', c_salute:'Saúde', c_sentimenti:'Sentimentos', c_persone:'Pessoas', c_parole:'Palavras', c_tastiera:'Teclado', c_internet:'Internet', c_tv:'TV', c_mie:'As minhas frases',
+  c_tabella:'Tabela', c_componi:'Compor', compScegliVerbo:'Escolhe uma ação aqui em cima: aqui aparecem as palavras para completar a frase.', compAltri:'Mais ▶', compRicomincia:'Recomeçar', o_righe:'Em linhas', o_colonne:'Em colunas', s_genere:'Quem usa o ComSLA é', o_donna:'Mulher', o_uomo:'Homem', c_rapide:'Rápidas', c_bisogni:'Necessidades', c_salute:'Saúde', c_sentimenti:'Sentimentos', c_persone:'Pessoas', c_parole:'Palavras', c_tastiera:'Teclado', c_internet:'Internet', c_tv:'TV', c_mie:'As minhas frases',
   comunita:'<b>O ComSLA é um projeto gratuito e sem fins lucrativos</b>, nascido para uma mãe com ELA. Pedimos a ajuda da comunidade para o <b>dar a conhecer</b> a quem precisa e para o <b>melhorar</b>: sugestões, ideias, traduções e código são bem-vindos em <a href="{url}" target="_blank" rel="noopener">{url}</a>.',
   info:'Informações', infoTitolo:'Sobre o ComSLA',
   infoTesto:'O ComSLA não é um dispositivo médico. Para usar todo o computador com a cabeça (sites, redes sociais, vídeos) pode-se juntar um programa gratuito que move o rato com o rosto, por exemplo o Project Gameface da Google: nesse caso o ComSLA deve ser usado com «Usar só o rato», porque a webcam só pode ser usada por um programa de cada vez.',
@@ -283,6 +321,7 @@ const TESTI = {
 /* ================= PAROLE E FRASI ================= */
 const CATEGORIE = [
   {id:'tabella', c:'#d6336c', tipo:'frase', cols:5, rows:5},
+  {id:'componi', c:'#ca8a04', tipo:'componi'},
   {id:'rapide', c:'#1f8a4c', tipo:'frase'},
   {id:'bisogni', c:'#1f5fbf', tipo:'frase'},
   {id:'salute', c:'#c2410c', tipo:'frase'},
@@ -370,7 +409,7 @@ const TASTI_TV = [ // griglia 6x5 del telecomando: [etichetta, tasto Samsung]; n
 
 /* ================= STATO ================= */
 const PREDEF = {lingua:'it', gain:1.8, gainV:2.0, smooth:0.7, closeMs:700, soglia:0.5, modo:'occhi', dwellMs:1500, rate:0.95,
-  voci:{it:0, pt:0}, camId:'', siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:true, unOcchio:false, suono:true, ver:3};
+  voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:true, unOcchio:false, suono:true, ver:3};
 let imp = JSON.parse(JSON.stringify(PREDEF));
 let mie = [];          // {testo, cat, tipo, lingua}
 let calSalvata = null; // ampiezze dei movimenti della testa
@@ -471,6 +510,7 @@ function render(){
   const g = $('griglia'), p = $('pagine');
   if(cat.tipo === 'tastiera'){ renderTastiera(); return; }
   if(cat.tipo === 'tv'){ renderTv(cat); return; }
+  if(cat.tipo === 'componi'){ renderComponi(cat); return; }
   if(cat.tipo === 'siti'){ renderSiti(cat); return; }
   const elenco = vociCategoria(cat);
   const speciali = [];
@@ -529,6 +569,170 @@ function renderTastiera(){
   g.innerHTML = html;
   $('pagine').innerHTML = '';
 }
+/* ================= COMPONI: chi + azione + completamento ================= */
+// Vocabolario scelto sui bisogni tipici della SLA (bisogni primari, cura, posizione, respiro, dolore,
+// stati d'animo, richieste agli altri, svago) e sul vocabolario di base: pochi verbi molto frequenti
+// che si combinano con molti completamenti. Il soggetto io/tu/noi/loro è sottinteso, come si parla.
+// Formati dei completamenti: 'testo' | {r:'alzar'} riflessivo | {g:[ms,fs,mp,fp]} aggettivo | {t:'gli occhi', pl:1}
+const COMP = {
+ it:{
+  sogg:['Io','Tu','Lui','Lei','Noi','Loro'], esplicito:[false,false,true,true,false,false],
+  rifl:['mi','ti','si','si','ci','si'], non:'non',
+  etichette:{chi:'Chi', verbi:'Azione', compl:'Che cosa · come · dove', altro:'Aggiungi'},
+  altro:['adesso','dopo','subito','per favore','grazie','ancora','un po\'','molto','qui'],
+  verbi:[
+   {lab:'volere', f:['voglio','vuoi','vuole','vuole','vogliamo','vogliono'], c:[
+     'bere','mangiare','dormire','riposare',{r:'alzar'},{r:'sdraiar'},{r:'girar'},{r:'lavar'},'andare in bagno','guardare la TV','uscire','ascoltare la musica',
+     'telefonare','stare da sola','l\'acqua','il caffè','il tè','la coperta','il cuscino','gli occhiali','il telefono','la medicina','un fazzoletto','la maschera']},
+   {lab:'avere', f:['ho','hai','ha','ha','abbiamo','hanno'], c:[
+     'sete','fame','freddo','caldo','sonno','dolore','paura','la nausea','prurito','la bocca secca','il catarro','l\'affanno','la tosse','mal di testa','i piedi freddi','bisogno di te']},
+   {lab:'stare', f:['sto','stai','sta','sta','stiamo','stanno'], c:[
+     'bene','male','meglio','peggio','così così',{g:['comodo','comoda','comodi','comode']},{g:['scomodo','scomoda','scomodi','scomode']},
+     {g:['seduto','seduta','seduti','sedute']},{g:['sdraiato','sdraiata','sdraiati','sdraiate']},{g:['sveglio','sveglia','svegli','sveglie']},'in pensiero','qui']},
+   {lab:'essere', f:['sono','sei','è','è','siamo','sono'], c:[
+     {g:['stanco','stanca','stanchi','stanche']},{g:['contento','contenta','contenti','contente']},'triste',{g:['preoccupato','preoccupata','preoccupati','preoccupate']},
+     {g:['arrabbiato','arrabbiata','arrabbiati','arrabbiate']},{g:['tranquillo','tranquilla','tranquilli','tranquille']},{g:['annoiato','annoiata','annoiati','annoiate']},
+     {g:['agitato','agitata','agitati','agitate']},{g:['sudato','sudata','sudati','sudate']},{g:['bagnato','bagnata','bagnati','bagnate']},{g:['pronto','pronta','pronti','pronte']},'qui']},
+   {lab:'avere bisogno di', f:['ho bisogno di','hai bisogno di','ha bisogno di','ha bisogno di','abbiamo bisogno di','hanno bisogno di'], c:[
+     'aiuto','aspirare',{r:'girar'},{r:'lavar'},'andare in bagno','bere','riposare','aria','tossire','silenzio','compagnia','parlare',
+     'la medicina','il dottore','l\'infermiera','un abbraccio']},
+   {lab:'far male', cl:1, f:['mi fa male','ti fa male','gli fa male','le fa male','ci fa male','gli fa male'],
+     fpl:['mi fanno male','ti fanno male','gli fanno male','le fanno male','ci fanno male','gli fanno male'], c:[
+     'la testa','la schiena','la gola','la pancia','il collo','il petto','il braccio','la gamba','la mano','il sedere',
+     {t:'gli occhi',pl:1},{t:'i piedi',pl:1},{t:'le spalle',pl:1},{t:'le gambe',pl:1},{t:'le braccia',pl:1},'qui']},
+   {lab:'potere', dom2:1, f:['posso','puoi','può','può','possiamo','possono'], c:[
+     'aiutarmi','aprire la finestra','chiudere la finestra','accendere la luce','spegnere la luce','chiamare il dottore',
+     'alzare il volume','abbassare il volume','cambiare canale','aspettare','ripetere','venire qui',
+     'sistemarmi il cuscino','darmi da bere','grattarmi','coprirmi','scoprirmi','pulirmi la bocca','spostarmi','restare con me']},
+   {lab:'andare', f:['vado','vai','va','va','andiamo','vanno'], c:[
+     'in bagno','a letto','a casa','fuori','in giardino','dal dottore','in ospedale','in cucina','in salotto','a messa','a fare un giro','a dormire']},
+   {lab:'piacere', cl:1, f:['mi piace','ti piace','gli piace','le piace','ci piace','gli piace'],
+     fpl:['mi piacciono','ti piacciono','gli piacciono','le piacciono','ci piacciono','gli piacciono'], c:[
+     'questo','la musica','il film','mangiare','uscire','stare con te','parlare con te','questa canzone',{t:'i fiori',pl:1},{t:'le foto',pl:1},'il mare','il sole']},
+   {lab:'riuscire a', f:['riesco a','riesci a','riesce a','riesce a','riusciamo a','riescono a'], c:[
+     'respirare','deglutire','dormire','parlare','vedere bene','sentire bene',{r:'muover'},'tossire','mangiare','bere','leggere','capire']},
+   {lab:'guardare', f:['guardo','guardi','guarda','guarda','guardiamo','guardano'], c:[
+     'la TV','il telegiornale','un film','le foto','il telefono','fuori','la partita','la messa','te','i video']},
+   {lab:'dovere', f:['devo','devi','deve','deve','dobbiamo','devono'], c:[
+     'andare in bagno','prendere la medicina','riposare','dirti una cosa','tossire','aspirare',{r:'girar'},'mangiare','bere','chiamare il dottore','uscire','dormire']}
+  ]
+ },
+ pt:{
+  sogg:['Eu','Tu','Ele','Ela','Nós','Eles'], esplicito:[false,false,true,true,false,false],
+  rifl:['me','te','se','se','nos','se'], non:'não',
+  etichette:{chi:'Quem', verbi:'Ação', compl:'O quê · como · onde', altro:'Juntar'},
+  altro:['agora','depois','já','por favor','obrigada','outra vez','um pouco','muito','aqui'],
+  verbi:[
+   {lab:'querer', f:['quero','queres','quer','quer','queremos','querem'], c:[
+     'beber','comer','dormir','descansar',{r:'levantar-'},{r:'deitar-'},{r:'virar-'},{r:'lavar-'},'ir à casa de banho','ver televisão','sair','ouvir música',
+     'telefonar','estar sozinha','água','café','chá','o cobertor','a almofada','os óculos','o telefone','o medicamento','um lenço','a máscara']},
+   {lab:'ter', f:['tenho','tens','tem','tem','temos','têm'], c:[
+     'sede','fome','frio','calor','sono','dores','medo','náuseas','comichão','a boca seca','expetoração','falta de ar','tosse','dor de cabeça','os pés frios','saudades tuas']},
+   {lab:'estar', f:['estou','estás','está','está','estamos','estão'], c:[
+     'bem','mal','melhor','pior','mais ou menos',{g:['cansado','cansada','cansados','cansadas']},{g:['contente','contente','contentes','contentes']},'triste',
+     {g:['preocupado','preocupada','preocupados','preocupadas']},{g:['zangado','zangada','zangados','zangadas']},{g:['tranquilo','tranquila','tranquilos','tranquilas']},
+     {g:['aborrecido','aborrecida','aborrecidos','aborrecidas']},{g:['agitado','agitada','agitados','agitadas']},{g:['confortável','confortável','confortáveis','confortáveis']},
+     {g:['desconfortável','desconfortável','desconfortáveis','desconfortáveis']},{g:['suado','suada','suados','suadas']},{g:['molhado','molhada','molhados','molhadas']},
+     {g:['sentado','sentada','sentados','sentadas']},{g:['deitado','deitada','deitados','deitadas']},{g:['pronto','pronta','prontos','prontas']},'aqui']},
+   {lab:'precisar de', f:['preciso de','precisas de','precisa de','precisa de','precisamos de','precisam de'], c:[
+     'ajuda','aspirar',{r:'virar-'},{r:'lavar-'},'ir à casa de banho','beber','descansar','ar','tossir','silêncio','companhia','falar',
+     'o medicamento','o médico','a enfermeira','um abraço']},
+   {lab:'doer', cl:1, f:['dói-me','dói-te','dói-lhe','dói-lhe','dói-nos','dói-lhes'], fpl:['doem-me','doem-te','doem-lhe','doem-lhe','doem-nos','doem-lhes'],
+     fneg:['não me dói','não te dói','não lhe dói','não lhe dói','não nos dói','não lhes dói'], fnegpl:['não me doem','não te doem','não lhe doem','não lhe doem','não nos doem','não lhes doem'], c:[
+     'a cabeça',{t:'as costas',pl:1},'a garganta','a barriga','o pescoço','o peito','o braço','a perna','a mão','o rabo',
+     {t:'os olhos',pl:1},{t:'os pés',pl:1},{t:'os ombros',pl:1},{t:'as pernas',pl:1},{t:'os braços',pl:1},'aqui']},
+   {lab:'poder', dom2:1, f:['posso','podes','pode','pode','podemos','podem'], c:[
+     'ajudar-me','abrir a janela','fechar a janela','acender a luz','apagar a luz','chamar o médico',
+     'aumentar o volume','baixar o volume','mudar de canal','esperar','repetir','vir cá',
+     'ajeitar-me a almofada','dar-me água','coçar-me','tapar-me','destapar-me','limpar-me a boca','mudar-me de posição','ficar comigo']},
+   {lab:'ir', f:['vou','vais','vai','vai','vamos','vão'], c:[
+     'à casa de banho','para a cama','para casa','lá fora','ao jardim','ao médico','ao hospital','à cozinha','à sala','à missa','dar uma volta','dormir']},
+   {lab:'gostar de', f:['gosto','gostas','gosta','gosta','gostamos','gostam'], c:[
+     'disto','da música','do filme','de comer','de sair','de estar contigo','de falar contigo','desta canção','das flores','das fotografias','do mar','do sol']},
+   {lab:'conseguir', f:['consigo','consegues','consegue','consegue','conseguimos','conseguem'], c:[
+     'respirar','engolir','dormir','falar','ver bem','ouvir bem',{r:'mexer-'},'tossir','comer','beber','ler','perceber']},
+   {lab:'ver', f:['vejo','vês','vê','vê','vemos','veem'], c:[
+     'a televisão','o telejornal','um filme','as fotografias','o telemóvel','lá fora','o futebol','a missa','te','os vídeos']},
+   {lab:'ter de', f:['tenho de','tens de','tem de','tem de','temos de','têm de'], c:[
+     'ir à casa de banho','tomar o medicamento','descansar','dizer-te uma coisa','tossir','aspirar',{r:'virar-'},'comer','beber','chamar o médico','sair','dormir']},
+   {lab:'ouvir', f:['ouço','ouves','ouve','ouve','ouvimos','ouvem'], c:[
+     'música','a rádio','as notícias','bem','mal','a tua voz','a missa','uma canção']}
+  ]
+ }
+};
+let comp = {p:0, v:null, c:null, neg:false, dom:false, extra:[], pag:0};
+const CD = () => COMP[imp.lingua] || COMP.it;
+function genereIdx(p){
+  const f = (imp.genere || 'f') === 'f';
+  if(p === 0) return f ? 1 : 0;
+  if(p === 3) return 1;
+  if(p === 4 || p === 5) return 2;
+  return 0;
+}
+function complTesto(c, p){
+  if(typeof c === 'string') return c;
+  if(c.r) return c.r + CD().rifl[p];
+  if(c.g) return c.g[genereIdx(p)];
+  return c.t;
+}
+function verboTesto(V, p, c){
+  const pl = c && typeof c === 'object' && c.pl;
+  if(comp.neg){
+    if(V.fneg) return (pl && V.fnegpl ? V.fnegpl : V.fneg)[p];
+    return CD().non + ' ' + (pl && V.fpl ? V.fpl : V.f)[p];
+  }
+  return (pl && V.fpl ? V.fpl : V.f)[p];
+}
+function fraseComposta(){
+  const d = CD(), p = comp.p;
+  if(comp.v === null) return '';
+  const V = d.verbi[comp.v], c = comp.c !== null ? V.c[comp.c] : null;
+  const parti = [];
+  if(d.esplicito[p] && !V.cl) parti.push(d.sogg[p].toLowerCase());
+  parti.push(verboTesto(V, p, c));
+  if(c) parti.push(complTesto(c, p));
+  comp.extra.forEach(i => parti.push(d.altro[i]));
+  let f = parti.filter(Boolean).join(' ');
+  f = f.charAt(0).toUpperCase() + f.slice(1);
+  if(comp.dom || (V.dom2 && p === 1)) f += '?';
+  return f;
+}
+function aggiornaComposta(){ msg = fraseComposta(); mostraMsg(); }
+function renderComponi(cat){
+  const g = $('griglia'), d = CD(), p = comp.p;
+  const colonne = imp.compLayout === 'colonne';
+  g.style.gridTemplateColumns = '1fr'; g.style.gridTemplateRows = '1fr';
+  const V = comp.v !== null ? d.verbi[comp.v] : null;
+  const per = 11;
+  const elenco = V ? V.c : [];
+  const pagine = Math.max(1, Math.ceil(elenco.length / per));
+  if(comp.pag >= pagine) comp.pag = 0;
+  const pezzo = elenco.slice(comp.pag*per, comp.pag*per + per);
+  const cella = (act, testo, extra='', scelto=false, cls='') =>
+    `<button class="tile ctile ${cls} ${scelto?'scelto':''}" data-act="${act}" ${extra}>${esc(testo)}</button>`;
+  const chi = d.sogg.map((s,i) => cella('c-sogg', s, `data-i="${i}"`, i===p, 'c-chi')).join('')
+    + cella('c-neg', d.non.toUpperCase(), '', comp.neg, 'c-mod')
+    + cella('c-dom', '?', '', comp.dom, 'c-mod');
+  const verbi = d.verbi.map((v,i) => {
+    const forma = (comp.neg && !v.fneg ? d.non + ' ' : '') + (v.fneg && comp.neg ? v.fneg[p] : v.f[p]);
+    return `<button class="tile ctile c-verbo ${i===comp.v?'scelto':''}" data-act="c-verbo" data-i="${i}">${esc(forma)}<small>${esc(v.lab)}</small></button>`;
+  }).join('');
+  let compl = V ? pezzo.map((c,j) => cella('c-compl', complTesto(c,p), `data-i="${comp.pag*per+j}"`, comp.pag*per+j===comp.c, 'c-cosa')).join('')
+               : `<div class="c-vuoto">${esc(T('compScegliVerbo'))}</div>`;
+  if(V && pagine > 1) compl += cella('c-pag', T('compAltri') + ` ${comp.pag+1}/${pagine}`, '', false, 'speciale');
+  const altro = d.altro.map((a,i) => cella('c-altro', a, `data-i="${i}"`, comp.extra.includes(i), 'c-agg')).join('')
+    + cella('c-ricomincia', T('compRicomincia'), '', false, 'speciale')
+    + cella('c-layout', colonne ? T('o_righe') : T('o_colonne'), '', false, 'speciale')
+    + `<button class="tile ctile c-parla" data-act="parla">${esc(T('parla'))}</button>`;
+  g.innerHTML = `<div class="comp ${colonne?'colonne':'righe'}">
+    <section class="gr gchi"><h4>${esc(d.etichette.chi)}</h4><div class="celle">${chi}</div></section>
+    <section class="gr gverbi"><h4>${esc(d.etichette.verbi)}</h4><div class="celle">${verbi}</div></section>
+    <section class="gr gcompl"><h4>${esc(d.etichette.compl)}</h4><div class="celle">${compl}</div></section>
+    <section class="gr galtro"><h4>${esc(d.etichette.altro)}</h4><div class="celle">${altro}</div></section>
+  </div>`;
+  $('pagine').innerHTML = '';
+}
+
 function renderSiti(cat){
   const g = $('griglia');
   const base = (SITI[imp.lingua]||SITI.it).map(([n,u]) => ({n,u}));
@@ -586,6 +790,7 @@ const VOCI_IMP = [
 ];
 const SCELTE_IMP = [
   {k:'lingua', lab:'s_lingua', opz:[['it','@Italiano'],['pt','@Português']]},
+  {k:'genere', lab:'s_genere', opz:[['f','o_donna'],['m','o_uomo']]},
   {k:'modo', lab:'s_modo', opz:[['occhi','o_occhi'],['sosta','o_sosta'],['entrambi','o_entrambi']]},
   {k:'unOcchio', lab:'s_unOcchio', opz:[[false,'o_due'],[true,'o_uno']]},
   {k:'specchio', lab:'s_specchio', opz:[[true,'o_normale'],[false,'o_invertita']]},
@@ -634,7 +839,16 @@ document.addEventListener('click', e => {
     case 'parola': aggiungiParola(t); break;
     case 'parla': parla(msg); break;
     case 'cancella': msg = msg.trim().split(' ').slice(0,-1).join(' '); mostraMsg(); if(catAtt==='tastiera') render(); break;
-    case 'svuota': msg = ''; mostraMsg(); if(catAtt==='tastiera') render(); break;
+    case 'svuota': msg = ''; comp = {p:0, v:null, c:null, neg:false, dom:false, extra:[], pag:0}; mostraMsg(); if(catAtt==='tastiera'||catAtt==='componi') render(); break;
+    case 'c-sogg': comp.p = +el.dataset.i; render(); aggiornaComposta(); break;
+    case 'c-neg': comp.neg = !comp.neg; render(); aggiornaComposta(); break;
+    case 'c-dom': comp.dom = !comp.dom; render(); aggiornaComposta(); break;
+    case 'c-verbo': { const i = +el.dataset.i; if(comp.v !== i){ comp.v = i; comp.c = null; comp.pag = 0; } render(); aggiornaComposta(); break; }
+    case 'c-compl': comp.c = +el.dataset.i; render(); aggiornaComposta(); break;
+    case 'c-pag': comp.pag++; render(); break;
+    case 'c-altro': { const i = +el.dataset.i, k = comp.extra.indexOf(i); if(k >= 0) comp.extra.splice(k,1); else comp.extra.push(i); render(); aggiornaComposta(); break; }
+    case 'c-ricomincia': comp = {p:0, v:null, c:null, neg:false, dom:false, extra:[], pag:0}; msg = ''; mostraMsg(); render(); break;
+    case 'c-layout': imp.compLayout = imp.compLayout === 'colonne' ? 'righe' : 'colonne'; salva(); render(); break;
     case 'sos': sos(); break;
     case 'pausa': impostaPausa(!inPausa); break;
     case 'tasto': msg += (msg===''||msg.endsWith(' ')) && t!==' ' ? t : t.toLowerCase(); mostraMsg(); render(); break;
