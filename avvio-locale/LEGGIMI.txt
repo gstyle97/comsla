@@ -1,0 +1,34 @@
+ComSLA - comunicatore gratuito con testa e occhi
+=================================================
+
+Questa cartella permette di usare e INSTALLARE ComSLA dal proprio computer,
+senza dipendere da un sito internet.
+
+
+WINDOWS
+-------
+1. Fai doppio clic su  "Avvia ComSLA.bat".
+   (Se Windows mostra "Windows ha protetto il PC": clicca "Ulteriori informazioni" › "Esegui comunque".)
+2. La prima volta scarica il riconoscimento del viso (circa 15 MB, serve internet solo questa volta).
+3. Si apre Chrome con ComSLA. Premi "Installa come app" nella schermata iniziale
+   (oppure l'icona di installazione a destra nella barra degli indirizzi di Chrome).
+4. Sul desktop compare l'icona ComSLA: da ora si apre da lì, a schermo intero,
+   anche senza internet e senza riaprire questa cartella.
+
+Per AGGIORNARE ComSLA: sostituisci la cartella "app" con quella nuova, fai di nuovo
+doppio clic su "Avvia ComSLA.bat" e apri l'app una volta.
+
+
+MAC E LINUX
+-----------
+Fai doppio clic su "Avvia ComSLA (Mac o Linux).command" (serve Python 3, già presente su Mac e Linux).
+Su Mac, la prima volta: tasto destro › Apri. Poi come per Windows dal punto 3.
+
+
+NOTE
+----
+- Non cancellare la cartella dopo l'installazione: serve per gli aggiornamenti.
+- Impostazioni, taratura e frasi restano salvate sul computer.
+- L'indirizzo usato è http://localhost:8765 : è visibile solo da questo computer.
+- ComSLA non è un dispositivo medico.
+- Progetto gratuito: https://github.com/gstyle97/comsla

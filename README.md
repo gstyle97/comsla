@@ -33,6 +33,17 @@ Chiediamo l'aiuto della comunità per **farlo conoscere** a chi ne ha bisogno e 
 
 ## Come si usa
 
+### Versione installabile dal computer (consigliata, funziona senza internet)
+
+Scarica **ComSLA-installabile.zip** dalla pagina [Releases](https://github.com/gstyle97/comsla/releases) (oppure la cartella `avvio-locale` di questo progetto più i file dell'app in una sottocartella `app`), scompatta e:
+
+- **Windows**: doppio clic su `Avvia ComSLA.bat` (nessuna installazione: usa PowerShell, già presente in Windows).
+- **Mac / Linux**: doppio clic su `Avvia ComSLA (Mac o Linux).command` (usa Python 3).
+
+La prima volta l'avviatore scarica il riconoscimento del viso (circa 15 MB) nella cartella `app/mp`; poi apre ComSLA su `http://localhost:8765`, un indirizzo sicuro da cui Chrome permette webcam e **Installa come app**. Dopo l'installazione l'icona ComSLA si apre anche senza internet e senza l'avviatore.
+
+### Versione online
+
 1. Apri https://gstyle97.github.io/comsla con **Google Chrome** o **Microsoft Edge** su un computer con webcam, oppure con **Chrome** su un tablet Android o con **Safari** su iPad (consigliato da 10 pollici in su).
 2. Premi **Installa come app** (oppure l'icona di installazione nella barra degli indirizzi).
 3. Premi **Avvia con la webcam**, consenti la fotocamera e fai la taratura: basta un **piccolo movimento** della testa verso ogni punto giallo.
