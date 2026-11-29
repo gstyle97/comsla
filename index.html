@@ -248,7 +248,7 @@ body.parlando #cur{opacity:.4}
 const TESTI = {
  it:{
   placeholder:'Il messaggio appare qui', parla:'Parla', canc:'⌫ Parola', svuota:'Svuota', aiuto:'AIUTO', pausa:'Pausa', imp:'Impostazioni',
-  inPausa:'In pausa · 2 battiti per riprendere', staParlando:'Sto parlando…', pausaBanner:'Clic con lo sguardo in pausa: il puntatore si muove ma non clicca. Due battiti di ciglia veloci (o occhi chiusi 3 secondi) per riprendere',
+  inPausa:'In pausa · battiti lenti per riprendere', staParlando:'Sto parlando…', pausaBanner:'Clic con lo sguardo in pausa: il puntatore si muove ma non clicca. Battiti di ciglia lenti (o occhi chiusi 3 secondi) per riprendere',
   avvioTitolo:'ComSLA – comunica con la testa e gli occhi',
   avvioLista:['Posiziona la webcam davanti al viso, con una buona luce frontale.',
     'Premi <b>Avvia con la webcam</b> e consenti l\'accesso alla fotocamera.',
@@ -264,7 +264,7 @@ const TESTI = {
   elimTitolo:'Eliminare questa frase?', elimSi:'Sì, elimina',
   nuovaTitolo:'Nuova frase o parola', nuovaNota:'Scrivi il testo con la tastiera del computer (per chi assiste).',
   dove:'Dove metterla', tipo:'Tipo', tipoFrase:'Frase (si pronuncia subito)', tipoParola:'Parola (si aggiunge al messaggio)', salva:'Salva', annulla:'Annulla',
-  impTitolo:'Impostazioni', i_gain:'Sensibilità orizzontale', i_gainV:'Sensibilità verticale', i_smooth:'Anti-tremolio del puntatore', i_ferma:'Zona ferma (contro i piccoli movimenti)', s_doppio:'Pausa con due battiti di ciglia', s_pausaParla:'Pausa automatica dopo «Parla»', o_soloSosta:'Con «fermando il puntatore»', o_sempre:'Sempre',
+  impTitolo:'Impostazioni', i_gain:'Sensibilità orizzontale', i_gainV:'Sensibilità verticale', i_smooth:'Anti-tremolio del puntatore', i_ferma:'Zona ferma (contro i piccoli movimenti)', s_doppio:'Pausa con i battiti di ciglia', s_sensPausa:'Facilità della pausa con le ciglia', o_sp_bassa:'Difficile: 3 battiti lenti', o_sp_media:'Media: 2 battiti lenti', o_sp_alta:'Facile: 2 battiti veloci', s_pausaParla:'Pausa automatica dopo «Parla»', o_soloSosta:'Con «fermando il puntatore»', o_sempre:'Sempre',
   i_close:'Tempo con gli occhi chiusi per cliccare', i_soglia:'Quanto chiusi devono essere gli occhi', i_dwell:'Tempo di sosta (modalità sosta)', i_rate:'Velocità della voce',
   s_lingua:'Lingua', s_modo:'Come si clicca', o_occhi:'Chiudendo gli occhi', o_sosta:'Fermando il puntatore', o_entrambi:'Tutti e due',
   s_unOcchio:'Occhi da chiudere', o_due:'Tutti e due', o_uno:'Ne basta uno', s_specchio:'Direzione orizzontale', s_invY:'Direzione verticale',
@@ -303,7 +303,7 @@ const TESTI = {
  },
  pt:{
   placeholder:'A mensagem aparece aqui', parla:'Falar', canc:'⌫ Palavra', svuota:'Limpar', aiuto:'SOCORRO', pausa:'Pausa', imp:'Definições',
-  inPausa:'Em pausa · 2 piscares para continuar', staParlando:'A falar…', pausaBanner:'Cliques com o olhar em pausa: o ponteiro mexe-se mas não clica. Pisca duas vezes depressa (ou fecha os olhos 3 segundos) para continuar',
+  inPausa:'Em pausa · piscares lentos para continuar', staParlando:'A falar…', pausaBanner:'Cliques com o olhar em pausa: o ponteiro mexe-se mas não clica. Pisca duas vezes depressa (ou fecha os olhos 3 segundos) para continuar',
   avvioTitolo:'ComSLA – comunica com a cabeça e os olhos',
   avvioLista:['Coloca a webcam à frente do rosto, com boa luz de frente.',
     'Carrega em <b>Iniciar com a webcam</b> e permite o acesso à câmara.',
@@ -319,7 +319,7 @@ const TESTI = {
   elimTitolo:'Apagar esta frase?', elimSi:'Sim, apagar',
   nuovaTitolo:'Nova frase ou palavra', nuovaNota:'Escreve o texto com o teclado do computador (para quem ajuda).',
   dove:'Onde a colocar', tipo:'Tipo', tipoFrase:'Frase (diz-se logo)', tipoParola:'Palavra (junta-se à mensagem)', salva:'Guardar', annulla:'Cancelar',
-  impTitolo:'Definições', i_gain:'Sensibilidade horizontal', i_gainV:'Sensibilidade vertical', i_smooth:'Anti-tremor do ponteiro', i_ferma:'Zona parada (contra pequenos movimentos)', s_doppio:'Pausa com dois piscares de olhos', s_pausaParla:'Pausa automática depois de «Falar»', o_soloSosta:'Com «parando o ponteiro»', o_sempre:'Sempre',
+  impTitolo:'Definições', i_gain:'Sensibilidade horizontal', i_gainV:'Sensibilidade vertical', i_smooth:'Anti-tremor do ponteiro', i_ferma:'Zona parada (contra pequenos movimentos)', s_doppio:'Pausa com piscares de olhos', s_sensPausa:'Facilidade da pausa com os olhos', o_sp_bassa:'Difícil: 3 piscares lentos', o_sp_media:'Média: 2 piscares lentos', o_sp_alta:'Fácil: 2 piscares rápidos', s_pausaParla:'Pausa automática depois de «Falar»', o_soloSosta:'Com «parando o ponteiro»', o_sempre:'Sempre',
   i_close:'Tempo com os olhos fechados para clicar', i_soglia:'Quanto fechados têm de estar os olhos', i_dwell:'Tempo de paragem (modo paragem)', i_rate:'Velocidade da voz',
   s_lingua:'Língua', s_modo:'Como se clica', o_occhi:'Fechando os olhos', o_sosta:'Parando o ponteiro', o_entrambi:'Os dois',
   s_unOcchio:'Olhos a fechar', o_due:'Os dois', o_uno:'Basta um', s_specchio:'Direção horizontal', s_invY:'Direção vertical',
@@ -449,7 +449,7 @@ const TASTI_TV = [ // griglia 6x5 del telecomando: [etichetta, tasto Samsung]; n
 
 /* ================= STATO ================= */
 const PREDEF = {lingua:'it', gain:1.8, gainV:2.0, smooth:0.7, closeMs:700, soglia:0.5, modo:'occhi', dwellMs:1500, rate:0.95,
-  voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', pausaDopoParla:true, smart:true, compExtra:{}, persExtra:{}, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:false, nascoste:['internet'], unOcchio:false, suono:true, ver:4};
+  voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', sensPausa:'bassa', pausaDopoParla:true, smart:true, compExtra:{}, persExtra:{}, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:false, nascoste:['internet'], unOcchio:false, suono:true, ver:4};
 let imp = JSON.parse(JSON.stringify(PREDEF));
 let mie = [];          // {testo, cat, tipo, lingua}
 let calSalvata = null; // ampiezze dei movimenti della testa
@@ -1290,6 +1290,7 @@ const SCELTE_IMP = [
   {k:'modo', lab:'s_modo', opz:[['occhi','o_occhi'],['sosta','o_sosta'],['entrambi','o_entrambi']]},
   {k:'unOcchio', lab:'s_unOcchio', opz:[[false,'o_due'],[true,'o_uno']]},
   {k:'doppio', lab:'s_doppio', opz:[['sosta','o_soloSosta'],['sempre','o_sempre'],['mai','no']]},
+  {k:'sensPausa', lab:'s_sensPausa', opz:[['bassa','o_sp_bassa'],['media','o_sp_media'],['alta','o_sp_alta']]},
   {k:'pausaDopoParla', lab:'s_pausaParla', opz:[[true,'si'],[false,'no']]},
   {k:'smart', lab:'s_smart', opz:[[true,'si'],[false,'no']]},
   {k:'specchio', lab:'s_specchio', opz:[[true,'o_normale'],[false,'o_invertita']]},
@@ -1756,7 +1757,13 @@ class UnEuro{
   }
 }
 const filtroX = new UnEuro(), filtroY = new UnEuro();
-let ultimoBattito = 0;
+let battiti = [], bloccoBattiti = 0, piccoChiusura = 0;
+// quanto è facile mettere in pausa con le ciglia
+const SENS_PAUSA = {
+  bassa: {n:3, min:200, max:800, picco:0.65, finestra:2500},   // 3 battiti lenti e decisi (predefinita)
+  media: {n:2, min:200, max:800, picco:0.65, finestra:1500},   // 2 battiti lenti e decisi
+  alta:  {n:2, min:40,  max:450, picco:0,    finestra:900}     // 2 battiti veloci qualsiasi (come prima)
+};
 let ultimoTempo = -1;
 function ciclo(){
   requestAnimationFrame(ciclo);
@@ -1807,7 +1814,8 @@ function ciclo(){
   }
 
   if(chiusi){
-    if(!chiusiDa) chiusiDa = ora;
+    if(!chiusiDa){ chiusiDa = ora; piccoChiusura = 0; }
+    piccoChiusura = Math.max(piccoChiusura, imp.unOcchio ? Math.max(l,d) : Math.min(l,d));
     const dur = ora - chiusiDa;
     if(inPausa){
       aggiornaAnello(Math.min(1, dur/3000));
@@ -1822,12 +1830,20 @@ function ciclo(){
   }
   if(chiusiDa){
     // occhi appena riaperti: una chiusura breve è un battito di ciglia
+    // Si contano solo battiti VOLUTI: occhi ben chiusi e abbastanza a lungo (un battito naturale dura ~0,1-0,15 s).
     const durata = ora - chiusiDa;
     const attivo = imp.doppio === 'sempre' || (imp.doppio !== 'mai' && imp.modo !== 'occhi');
-    if(attivo && durata >= 40 && durata <= 450){
-      if(ora - ultimoBattito <= 900){ ultimoBattito = 0; hoverDa = ora + 800; impostaPausa(!inPausa); }
-      else ultimoBattito = ora;
-    } else if(durata > 450) ultimoBattito = 0;
+    const S = SENS_PAUSA[imp.sensPausa] || SENS_PAUSA.bassa;
+    if(attivo && ora > bloccoBattiti){
+      if(durata >= S.min && durata <= S.max && piccoChiusura >= S.picco){
+        battiti = battiti.filter(t => ora - t <= S.finestra);
+        battiti.push(ora);
+        if(battiti.length >= S.n){
+          battiti = []; bloccoBattiti = ora + 2000; hoverDa = ora + 800;
+          impostaPausa(!inPausa);
+        }
+      } else if(durata > S.max) battiti = [];
+    }
   }
   chiusiDa = 0; scattato = false;
   if(inPausa){ aggiornaAnello(0); return; }
