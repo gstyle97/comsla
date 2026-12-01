@@ -282,7 +282,7 @@ const TESTI = {
   erAnteprima:'Il programma è aperto dentro un\'anteprima (per esempio nella chat di Claude), che blocca webcam e internet. Scarica il file sul computer e aprilo con doppio clic in Google Chrome.',
   erWebcam:'La webcam non si avvia: controlla che sia collegata, che nessun altro programma la stia usando e di aver premuto «Consenti».',
   erRete:'Non riesco a scaricare il riconoscimento del viso (passo: {f}). Controlla la connessione a internet; se c\'è un antivirus o un blocco pubblicità, prova a disattivarlo.',
-  fileNo:'File non valido', provaVoce:'Prova la voce', voceTrovate:'Voci sul dispositivo: {n} (in italiano: {m}). Se non senti nulla: alza il volume, togli il silenzioso e controlla Impostazioni del tablet › Accessibilità › Sintesi vocale.',
+  fileNo:'File non valido', diagNota:'Se non senti la voce, fotografa questa finestra e inviala: dice esattamente cosa non funziona.', provaVoce:'Prova la voce', voceTrovate:'Voci sul dispositivo: {n} (in italiano: {m}). Se non senti nulla: alza il volume, togli il silenzioso e controlla Impostazioni del tablet › Accessibilità › Sintesi vocale.',
   erVoce:'La voce non è partita. Alza il volume e controlla la sintesi vocale del tablet (Impostazioni › Accessibilità › Sintesi vocale).', erVoceTocco:'Tocca una volta lo schermo con il dito per attivare la voce, poi riprova.',
   erVoceNo:'Questo browser non ha la voce: usa Chrome (Android) o Safari (iPad).', erVoceNessuna:'Il tablet non ha ancora voci installate: Impostazioni › Accessibilità › Sintesi vocale › installa la voce italiana (Google).', paroleComp:'Parole di Componi', s_smart:'Ordine intelligente in Componi', compRichiesta:'richieste',
   paroleCompNota:'Aggiungi parole alle azioni di Componi e nuove persone. Componi impara anche da solo: le cose dette più spesso con «Parla» salgono in prima pagina.',
@@ -339,7 +339,7 @@ const TESTI = {
   erAnteprima:'O programa está aberto dentro de uma pré-visualização (por exemplo no chat do Claude), que bloqueia a webcam e a internet. Descarrega o ficheiro para o computador e abre-o com duplo clique no Google Chrome.',
   erWebcam:'A webcam não arranca: verifica que está ligada, que nenhum outro programa a está a usar e que carregaste em «Permitir».',
   erRete:'Não consigo descarregar o reconhecimento do rosto (passo: {f}). Verifica a ligação à internet; se houver antivírus ou bloqueador de anúncios, experimenta desativá-lo.',
-  fileNo:'Ficheiro inválido', provaVoce:'Testar a voz', voceTrovate:'Vozes no dispositivo: {n} (em português: {m}). Se não ouvires nada: aumenta o volume, tira o silêncio e verifica Definições do tablet › Acessibilidade › Síntese de voz.',
+  fileNo:'Ficheiro inválido', diagNota:'Se não ouvires a voz, fotografa esta janela e envia-a: diz exatamente o que não funciona.', provaVoce:'Testar a voz', voceTrovate:'Vozes no dispositivo: {n} (em português: {m}). Se não ouvires nada: aumenta o volume, tira o silêncio e verifica Definições do tablet › Acessibilidade › Síntese de voz.',
   erVoce:'A voz não começou. Aumenta o volume e verifica a síntese de voz do tablet (Definições › Acessibilidade › Síntese de voz).', erVoceTocco:'Toca uma vez no ecrã com o dedo para ativar a voz e tenta de novo.',
   erVoceNo:'Este navegador não tem voz: usa o Chrome (Android) ou o Safari (iPad).', erVoceNessuna:'O tablet ainda não tem vozes instaladas: Definições › Acessibilidade › Síntese de voz › instala a voz portuguesa (Google).', paroleComp:'Palavras do Compor', s_smart:'Ordem inteligente no Compor', compRichiesta:'pedidos',
   paroleCompNota:'Junta palavras às ações do Compor e novas pessoas. O Compor também aprende sozinho: o que se diz mais vezes com «Falar» sobe para a primeira página.',
@@ -561,6 +561,47 @@ function sbloccaVoce(){
   caricaVoci();
 }
 ['pointerdown','touchend','keydown'].forEach(ev => document.addEventListener(ev, sbloccaVoce, {capture:true, passive:true}));
+// Controllo della voce: mostra cosa succede davvero sul dispositivo (da fotografare e inviare se non funziona)
+const VERSIONE_APP = '2026-12-01 voce-3';
+function diagnosiVoce(){
+  const ss = window.speechSynthesis;
+  const tutte = ss ? ss.getVoices() : [];
+  caricaVoci();
+  const ua = navigator.userAgent;
+  const righe = [
+    'ComSLA ' + VERSIONE_APP,
+    'Dispositivo: ' + (ua.match(/\(([^)]+)\)/) || ['',''])[1].slice(0, 70),
+    'Browser: ' + ((ua.match(/(Chrome|CriOS|Firefox|SamsungBrowser|Edg|Silk|Version)\/[\d.]+/g) || ['?']).join(' ')),
+    'Aperto da: ' + location.protocol + '//' + location.host + (matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches ? ' (app installata)' : ''),
+    'Sintesi vocale presente: ' + (ss ? 'sì' : 'NO'),
+    'Voci sul dispositivo: ' + tutte.length + ' · nella lingua scelta: ' + voci.length,
+    'Prime voci: ' + (tutte.slice(0, 5).map(v => v.name + ' [' + v.lang + ']' + (v.localService === false ? ' (online)' : '')).join(', ') || 'nessuna'),
+    'Voce scelta: ' + ((voci[imp.voci[imp.lingua]||0] || {}).name || 'predefinita'),
+    'Audio (suoni): ' + (actx ? actx.state : 'non ancora avviato'),
+    'Stato: parla=' + (ss ? ss.speaking : '-') + ' in coda=' + (ss ? ss.pending : '-') + ' in pausa=' + (ss ? ss.paused : '-'),
+    '--- prova ---'
+  ];
+  apriModale(`<h2>${esc(T('provaVoce'))}</h2><p style="font-size:16px">${esc(T('diagNota'))}</p>
+    <pre id="diag-log" style="white-space:pre-wrap;font-size:15px;background:#f1f5f9;padding:12px;border-radius:12px;max-height:46vh;overflow:auto">${esc(righe.join('\n'))}</pre>
+    <div class="azioni"><button class="tile speciale" data-act="voce-diagnosi">${esc(T('riprova'))}</button><button class="tile" data-act="chiudi">${esc(T('chiudi'))}</button></div>`);
+  const log = t => { const el = $('diag-log'); if(el){ el.textContent += '\n' + t; el.scrollTop = el.scrollHeight; } };
+  // 1) un suono semplice: dice se l'altoparlante funziona per questa pagina
+  try{ bip(660, 0.25, 0.3); log('Suono di prova inviato (stato audio: ' + (actx ? actx.state : '?') + ')'); }catch(e){ log('Suono: errore ' + e.message); }
+  if(!ss){ log('Questo browser non ha la sintesi vocale.'); return; }
+  // 2) la voce, con il registro di ogni evento
+  setTimeout(() => {
+    try{ if(ss.speaking || ss.pending) ss.cancel(); }catch(e){}
+    setTimeout(() => {
+      const u = nuovaFrase_(T('dProva'));
+      let evento = false;
+      u.onstart = () => { evento = true; log('Voce: partita ✓ (' + (u.voice ? u.voice.name : 'voce predefinita') + ', ' + u.lang + ')'); };
+      u.onend = () => { evento = true; log('Voce: finita ✓'); };
+      u.onerror = e => { evento = true; log('Voce: ERRORE «' + (e.error || '?') + '»'); };
+      try{ ss.resume(); ss.speak(u); log('Voce: frase inviata (' + u.lang + ')'); }catch(e){ log('Voce: errore nell\'invio ' + e.message); }
+      setTimeout(() => { if(!evento) log('Voce: nessuna risposta dopo 3 secondi ✗  (stato: parla=' + ss.speaking + ', in coda=' + ss.pending + ')'); }, 3000);
+    }, 200);
+  }, 400);
+}
 function avviso(t){
   let a = $('avviso');
   if(!a){ a = document.createElement('div'); a.id = 'avviso'; document.body.appendChild(a); }
@@ -1374,6 +1415,7 @@ function modaleImp(){
       <button class="tile" data-act="importa">${esc(T('importa'))}</button>
       <button class="tile" data-act="predef">${esc(T('valori'))}</button>
       <button class="tile" data-act="parole-comp">${esc(T('paroleComp'))}</button>
+      <button class="tile" data-act="voce-diagnosi">${esc(T('provaVoce'))}</button>
       <button class="tile" data-act="sezioni">${esc(T('sezioni'))}</button>
       <button class="tile" data-act="info">${esc(T('info'))}</button>
       <button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button>
@@ -1489,11 +1531,7 @@ document.addEventListener('click', e => {
       modaleImp(); break; }
     case 'voce-cicla': if(voci.length){ imp.voci[imp.lingua] = ((imp.voci[imp.lingua]||0)+1)%voci.length; salva(); } modaleImp(); break;
     case 'voce-prova': parla(T('dProva')); break;
-    case 'voce-prova-avvio': {
-      sbloccaVoce(); caricaVoci();
-      const n = (window.speechSynthesis ? speechSynthesis.getVoices().length : 0);
-      $('avvio-errore').textContent = n ? T('voceTrovate').replace('{n}', n).replace('{m}', voci.length) : T('erVoceNessuna');
-      parla(T('dProva')); break; }
+    case 'voce-prova-avvio': case 'voce-diagnosi': sbloccaVoce(); diagnosiVoce(); break;
     case 'cam-lista': modaleWebcam(); break;
     case 'cam-usa': {
       imp.camId = el.dataset.id; salva(); chiudiModale();
