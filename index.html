@@ -511,11 +511,19 @@ if(window.speechSynthesis){ caricaVoci(); speechSynthesis.onvoiceschanged = cari
 let parlando = false, idParla = 0, timerParla = null, pausaDopo = false;
 // Tablet e telefoni: la voce va «sbloccata» con un tocco vero, non va fatta ripartire subito dopo
 // un'interruzione e il nome della lingua deve essere scritto come it-IT (alcuni Android danno it_IT).
-function nuovaFrase_(t){
+// Modi di prova, dal migliore al più semplice: alcuni tablet Android rifiutano la voce scelta
+// («synthesis-failed») ma parlano con la voce predefinita del sistema.
+const MODI_VOCE = ['voce scelta', 'solo lingua', 'predefinita del tablet', 'predefinita, velocità normale'];
+let modoVoce = 0; try{ modoVoce = Math.min(3, +localStorage.getItem('comsla_modovoce') || 0); }catch(e){}
+function salvaModoVoce(m){ modoVoce = m; try{ localStorage.setItem('comsla_modovoce', m); }catch(e){} }
+function nuovaFrase_(t, modo = modoVoce){
   const u = new SpeechSynthesisUtterance(t);
-  u.lang = VOCE_LANG[imp.lingua]; u.rate = imp.rate; u.volume = 1;
-  const v = voci[imp.voci[imp.lingua]||0];
-  if(v && speechSynthesis.getVoices().includes(v)){ u.voice = v; u.lang = String(v.lang || u.lang).replace('_', '-'); }
+  u.rate = modo >= 3 ? 1 : imp.rate; u.volume = 1;
+  if(modo <= 1) u.lang = VOCE_LANG[imp.lingua];
+  if(modo === 0){
+    const v = voci[imp.voci[imp.lingua]||0];
+    if(v && speechSynthesis.getVoices().includes(v)){ u.voice = v; u.lang = String(v.lang || u.lang).replace('_', '-'); }
+  }
   return u;
 }
 function parla(t){
@@ -524,21 +532,24 @@ function parla(t){
   const occupata = ss.speaking || ss.pending;
   if(occupata) ss.cancel();
   const mio = ++idParla;
-  let partita = false, tentativi = 0;
+  let partita = false, tentativi = 0, modo = modoVoce;
   parlando = true; document.body.classList.add('parlando');
   document.querySelectorAll('footer [data-act=parla]').forEach(b => b.textContent = T('staParlando'));
   clearTimeout(timerParla);
-  timerParla = setTimeout(() => { if(mio === idParla) fineParla(); }, 4000 + String(t).length * 120 / (imp.rate || 1));
+  timerParla = setTimeout(() => { if(mio === idParla) fineParla(); }, 6000 + String(t).length * 120 / (imp.rate || 1));
   const via = () => {
     if(mio !== idParla) return;
-    const u = nuovaFrase_(t);
-    u.onstart = () => { partita = true; };
+    const u = nuovaFrase_(t, modo);
+    u.onstart = () => { partita = true; if(modo !== modoVoce) salvaModoVoce(modo); };
     u.onend = () => { if(mio === idParla) fineParla(); };
     u.onerror = e => {
       if(mio !== idParla) return;
-      if(e && (e.error === 'not-allowed')) avviso(T('erVoceTocco'));
-      else if(e && e.error && !['interrupted','canceled'].includes(e.error)) avviso(T('erVoce') + ' (' + e.error + ')');
-      fineParla();
+      const err = e && e.error;
+      if(err === 'interrupted' || err === 'canceled'){ fineParla(); return; }
+      if(err === 'not-allowed'){ avviso(T('erVoceTocco')); fineParla(); return; }
+      // la voce non è riuscita: si riprova subito in un modo più semplice
+      if(!partita && modo < MODI_VOCE.length - 1){ modo++; setTimeout(via, 150); return; }
+      avviso(T('erVoce') + (err ? ' (' + err + ')' : '')); fineParla();
     };
     try{ ss.resume(); }catch(e){}
     ss.speak(u);
@@ -547,7 +558,7 @@ function parla(t){
       if(mio !== idParla || partita || ss.speaking) return;
       if(tentativi++ < 1){ try{ ss.cancel(); ss.resume(); }catch(e){} setTimeout(via, 150); }
       else { avviso(T('erVoce')); fineParla(); }
-    }, 1500);
+    }, 2500);
   };
   // dopo un'interruzione si aspetta un attimo: molti tablet scartano una frase lanciata subito dopo cancel()
   if(occupata) setTimeout(via, 120); else via();
@@ -562,7 +573,7 @@ function sbloccaVoce(){
 }
 ['pointerdown','touchend','keydown'].forEach(ev => document.addEventListener(ev, sbloccaVoce, {capture:true, passive:true}));
 // Controllo della voce: mostra cosa succede davvero sul dispositivo (da fotografare e inviare se non funziona)
-const VERSIONE_APP = '2026-12-01 voce-3';
+const VERSIONE_APP = '2026-12-01 voce-4';
 function diagnosiVoce(){
   const ss = window.speechSynthesis;
   const tutte = ss ? ss.getVoices() : [];
@@ -588,19 +599,22 @@ function diagnosiVoce(){
   // 1) un suono semplice: dice se l'altoparlante funziona per questa pagina
   try{ bip(660, 0.25, 0.3); log('Suono di prova inviato (stato audio: ' + (actx ? actx.state : '?') + ')'); }catch(e){ log('Suono: errore ' + e.message); }
   if(!ss){ log('Questo browser non ha la sintesi vocale.'); return; }
-  // 2) la voce, con il registro di ogni evento
-  setTimeout(() => {
+  // 2) la voce: prova uno dopo l'altro i modi, dal migliore al più semplice, e ricorda quello che funziona
+  log('Modo voce in uso: ' + MODI_VOCE[modoVoce]);
+  const prova = m => {
+    if(m >= MODI_VOCE.length){ log('✗ Nessun modo funziona: il motore vocale del tablet non parla. Vedi istruzioni.'); return; }
     try{ if(ss.speaking || ss.pending) ss.cancel(); }catch(e){}
     setTimeout(() => {
-      const u = nuovaFrase_(T('dProva'));
-      let evento = false;
-      u.onstart = () => { evento = true; log('Voce: partita ✓ (' + (u.voice ? u.voice.name : 'voce predefinita') + ', ' + u.lang + ')'); };
-      u.onend = () => { evento = true; log('Voce: finita ✓'); };
-      u.onerror = e => { evento = true; log('Voce: ERRORE «' + (e.error || '?') + '»'); };
-      try{ ss.resume(); ss.speak(u); log('Voce: frase inviata (' + u.lang + ')'); }catch(e){ log('Voce: errore nell\'invio ' + e.message); }
-      setTimeout(() => { if(!evento) log('Voce: nessuna risposta dopo 3 secondi ✗  (stato: parla=' + ss.speaking + ', in coda=' + ss.pending + ')'); }, 3000);
-    }, 200);
-  }, 400);
+      const u = nuovaFrase_(T('dProva'), m);
+      let fatto = false;
+      const avanti = () => { if(!fatto){ fatto = true; prova(m + 1); } };
+      u.onstart = () => { fatto = true; log('Modo «' + MODI_VOCE[m] + '»: PARTITA ✓ — da ora ComSLA usa questo modo'); salvaModoVoce(m); };
+      u.onerror = e => { log('Modo «' + MODI_VOCE[m] + '»: errore «' + (e.error || '?') + '»'); avanti(); };
+      try{ ss.resume(); ss.speak(u); log('Modo «' + MODI_VOCE[m] + '»: frase inviata' + (u.lang ? ' (' + u.lang + ')' : '')); }catch(e){ log('errore nell\'invio ' + e.message); avanti(); }
+      setTimeout(() => { if(!fatto){ log('Modo «' + MODI_VOCE[m] + '»: nessuna risposta ✗'); avanti(); } }, 3500);
+    }, 250);
+  };
+  setTimeout(() => prova(0), 400);
 }
 function avviso(t){
   let a = $('avviso');
