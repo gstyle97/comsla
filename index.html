@@ -190,6 +190,8 @@ body.in-pausa footer .fbtn.pausa{background:#f59e0b;color:#111827;font-size:clam
 body.parlando main{opacity:.5;transition:opacity .2s}
 body.parlando footer .fbtn:not(.sos):not(.pausa){opacity:.6}
 body.parlando #cur{opacity:.4}
+#avviso{position:fixed;left:50%;top:90px;transform:translateX(-50%);max-width:min(720px,92vw);background:#7c2d12;color:#fff;padding:12px 18px;border-radius:14px;font-size:18px;z-index:950;display:none;pointer-events:none;text-align:center}
+#avviso.vis{display:block}
 </style>
 </head>
 <body>
@@ -235,6 +237,7 @@ body.parlando #cur{opacity:.4}
     <button class="tile speciale" id="btn-avvia" data-txt="avviaCam"></button>
     <button class="tile" id="btn-mouse" data-txt="soloMouse"></button>
     <button class="tile" data-act="cam-lista" data-txt="scegliCam"></button>
+    <button class="tile" data-act="voce-prova-avvio" data-txt="provaVoce"></button>
     <button class="tile speciale" id="btn-installa" data-txt="installa" style="display:none"></button>
   </div>
   <p id="avvio-errore" style="color:var(--sos);font-weight:700"></p>
@@ -279,7 +282,9 @@ const TESTI = {
   erAnteprima:'Il programma è aperto dentro un\'anteprima (per esempio nella chat di Claude), che blocca webcam e internet. Scarica il file sul computer e aprilo con doppio clic in Google Chrome.',
   erWebcam:'La webcam non si avvia: controlla che sia collegata, che nessun altro programma la stia usando e di aver premuto «Consenti».',
   erRete:'Non riesco a scaricare il riconoscimento del viso (passo: {f}). Controlla la connessione a internet; se c\'è un antivirus o un blocco pubblicità, prova a disattivarlo.',
-  fileNo:'File non valido', paroleComp:'Parole di Componi', s_smart:'Ordine intelligente in Componi', compRichiesta:'richieste',
+  fileNo:'File non valido', provaVoce:'Prova la voce', voceTrovate:'Voci sul dispositivo: {n} (in italiano: {m}). Se non senti nulla: alza il volume, togli il silenzioso e controlla Impostazioni del tablet › Accessibilità › Sintesi vocale.',
+  erVoce:'La voce non è partita. Alza il volume e controlla la sintesi vocale del tablet (Impostazioni › Accessibilità › Sintesi vocale).', erVoceTocco:'Tocca una volta lo schermo con il dito per attivare la voce, poi riprova.',
+  erVoceNo:'Questo browser non ha la voce: usa Chrome (Android) o Safari (iPad).', erVoceNessuna:'Il tablet non ha ancora voci installate: Impostazioni › Accessibilità › Sintesi vocale › installa la voce italiana (Google).', paroleComp:'Parole di Componi', s_smart:'Ordine intelligente in Componi', compRichiesta:'richieste',
   paroleCompNota:'Aggiungi parole alle azioni di Componi e nuove persone. Componi impara anche da solo: le cose dette più spesso con «Parla» salgono in prima pagina.',
   pcParola:'Nuova parola', pcAzione:'Per l\'azione', pcEsempio:'es. la tisana, il ginocchio, la nipote', pcPlur:'È plurale (es. le ginocchia)', pcAggiungi:'Aggiungi',
   pcPersona:'Nuova persona', pcGenere:'Uomo o donna', pcNomeEs:'es. Rosa, la cugina, il prete', pcNessuna:'Nessuna aggiunta', pcAzzera:'Azzera quello che ha imparato', sezioni:'Sezioni a sinistra', sezioniNota:'Scegli quali sezioni mostrare nella colonna di sinistra. Meno sezioni = pulsanti più grandi.', visibile:'Visibile', nascosta:'Nascosta', erTitolo:'Problema con la webcam', webcamSel:'Webcam da usare', scegliCam:'Scegli la webcam', camTel:'probabilmente il telefono', scegliCamNota:'Tocca la webcam del computer. Quelle del telefono collegato (Collegamento al telefono, DroidCam, Iriun…) di solito hanno il nome del telefono. La scelta resta salvata.',
@@ -334,7 +339,9 @@ const TESTI = {
   erAnteprima:'O programa está aberto dentro de uma pré-visualização (por exemplo no chat do Claude), que bloqueia a webcam e a internet. Descarrega o ficheiro para o computador e abre-o com duplo clique no Google Chrome.',
   erWebcam:'A webcam não arranca: verifica que está ligada, que nenhum outro programa a está a usar e que carregaste em «Permitir».',
   erRete:'Não consigo descarregar o reconhecimento do rosto (passo: {f}). Verifica a ligação à internet; se houver antivírus ou bloqueador de anúncios, experimenta desativá-lo.',
-  fileNo:'Ficheiro inválido', paroleComp:'Palavras do Compor', s_smart:'Ordem inteligente no Compor', compRichiesta:'pedidos',
+  fileNo:'Ficheiro inválido', provaVoce:'Testar a voz', voceTrovate:'Vozes no dispositivo: {n} (em português: {m}). Se não ouvires nada: aumenta o volume, tira o silêncio e verifica Definições do tablet › Acessibilidade › Síntese de voz.',
+  erVoce:'A voz não começou. Aumenta o volume e verifica a síntese de voz do tablet (Definições › Acessibilidade › Síntese de voz).', erVoceTocco:'Toca uma vez no ecrã com o dedo para ativar a voz e tenta de novo.',
+  erVoceNo:'Este navegador não tem voz: usa o Chrome (Android) ou o Safari (iPad).', erVoceNessuna:'O tablet ainda não tem vozes instaladas: Definições › Acessibilidade › Síntese de voz › instala a voz portuguesa (Google).', paroleComp:'Palavras do Compor', s_smart:'Ordem inteligente no Compor', compRichiesta:'pedidos',
   paroleCompNota:'Junta palavras às ações do Compor e novas pessoas. O Compor também aprende sozinho: o que se diz mais vezes com «Falar» sobe para a primeira página.',
   pcParola:'Nova palavra', pcAzione:'Para a ação', pcEsempio:'ex. o chá, o joelho, a neta', pcPlur:'É plural (ex. os joelhos)', pcAggiungi:'Juntar',
   pcPersona:'Nova pessoa', pcGenere:'Homem ou mulher', pcNomeEs:'ex. Rosa, a prima, o padre', pcNessuna:'Nada adicionado', pcAzzera:'Apagar o que aprendeu', sezioni:'Secções à esquerda', sezioniNota:'Escolhe que secções mostrar na coluna da esquerda. Menos secções = botões maiores.', visibile:'Visível', nascosta:'Oculta', erTitolo:'Problema com a webcam', webcamSel:'Webcam a usar', scegliCam:'Escolher a webcam', camTel:'provavelmente o telemóvel', scegliCamNota:'Toca na webcam do computador. As do telemóvel ligado (Ligação ao Telemóvel, DroidCam, Iriun…) costumam ter o nome do telemóvel. A escolha fica guardada.',
@@ -495,27 +502,70 @@ let voci = [];
 function caricaVoci(){
   const tutte = window.speechSynthesis ? speechSynthesis.getVoices() : [];
   const pref = imp.lingua;
-  voci = tutte.filter(v => v.lang && v.lang.toLowerCase().startsWith(pref));
+  voci = tutte.filter(v => v.lang && v.lang.toLowerCase().replace('_','-').startsWith(pref));
   if(pref === 'pt') voci.sort((a,b) => (b.lang==='pt-PT') - (a.lang==='pt-PT'));
 }
-if(window.speechSynthesis){ caricaVoci(); speechSynthesis.onvoiceschanged = caricaVoci; }
+if(window.speechSynthesis){ caricaVoci(); speechSynthesis.onvoiceschanged = caricaVoci; setTimeout(caricaVoci, 1000); setTimeout(caricaVoci, 3000); }
 // Mentre la voce parla, le altre scelte sono bloccate (resta libero solo AIUTO):
 // la scelta successiva si potrà fare e sentire solo quando la frase è finita.
 let parlando = false, idParla = 0, timerParla = null, pausaDopo = false;
-function parla(t){
-  if(!t || !window.speechSynthesis) return;
-  speechSynthesis.cancel();
-  const mio = ++idParla;
+// Tablet e telefoni: la voce va «sbloccata» con un tocco vero, non va fatta ripartire subito dopo
+// un'interruzione e il nome della lingua deve essere scritto come it-IT (alcuni Android danno it_IT).
+function nuovaFrase_(t){
   const u = new SpeechSynthesisUtterance(t);
-  u.lang = VOCE_LANG[imp.lingua]; u.rate = imp.rate;
+  u.lang = VOCE_LANG[imp.lingua]; u.rate = imp.rate; u.volume = 1;
   const v = voci[imp.voci[imp.lingua]||0];
-  if(v){ u.voice = v; u.lang = v.lang; }
-  u.onend = u.onerror = () => { if(mio === idParla) fineParla(); };
+  if(v && speechSynthesis.getVoices().includes(v)){ u.voice = v; u.lang = String(v.lang || u.lang).replace('_', '-'); }
+  return u;
+}
+function parla(t){
+  if(!t || !window.speechSynthesis){ if(t && !window.speechSynthesis) avviso(T('erVoceNo')); return; }
+  const ss = speechSynthesis;
+  const occupata = ss.speaking || ss.pending;
+  if(occupata) ss.cancel();
+  const mio = ++idParla;
+  let partita = false, tentativi = 0;
   parlando = true; document.body.classList.add('parlando');
   document.querySelectorAll('footer [data-act=parla]').forEach(b => b.textContent = T('staParlando'));
   clearTimeout(timerParla);
-  timerParla = setTimeout(() => { if(mio === idParla) fineParla(); }, 2500 + String(t).length * 120 / (imp.rate || 1));
-  speechSynthesis.speak(u);
+  timerParla = setTimeout(() => { if(mio === idParla) fineParla(); }, 4000 + String(t).length * 120 / (imp.rate || 1));
+  const via = () => {
+    if(mio !== idParla) return;
+    const u = nuovaFrase_(t);
+    u.onstart = () => { partita = true; };
+    u.onend = () => { if(mio === idParla) fineParla(); };
+    u.onerror = e => {
+      if(mio !== idParla) return;
+      if(e && (e.error === 'not-allowed')) avviso(T('erVoceTocco'));
+      else if(e && e.error && !['interrupted','canceled'].includes(e.error)) avviso(T('erVoce') + ' (' + e.error + ')');
+      fineParla();
+    };
+    try{ ss.resume(); }catch(e){}
+    ss.speak(u);
+    // se dopo un attimo non è partita (motore vocale «addormentato»), riprova una volta
+    setTimeout(() => {
+      if(mio !== idParla || partita || ss.speaking) return;
+      if(tentativi++ < 1){ try{ ss.cancel(); ss.resume(); }catch(e){} setTimeout(via, 150); }
+      else { avviso(T('erVoce')); fineParla(); }
+    }, 1500);
+  };
+  // dopo un'interruzione si aspetta un attimo: molti tablet scartano una frase lanciata subito dopo cancel()
+  if(occupata) setTimeout(via, 120); else via();
+}
+// sblocco della voce e dei suoni al primo tocco vero sullo schermo (necessario su iPad e su alcuni Android)
+let voceSbloccata = false;
+function sbloccaVoce(){
+  if(voceSbloccata) return; voceSbloccata = true;
+  try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state === 'suspended') actx.resume(); }catch(e){}
+  try{ if(window.speechSynthesis && !speechSynthesis.speaking){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } }catch(e){}
+  caricaVoci();
+}
+['pointerdown','touchend','keydown'].forEach(ev => document.addEventListener(ev, sbloccaVoce, {capture:true, passive:true}));
+function avviso(t){
+  let a = $('avviso');
+  if(!a){ a = document.createElement('div'); a.id = 'avviso'; document.body.appendChild(a); }
+  a.textContent = t; a.classList.add('vis');
+  clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove('vis'), 7000);
 }
 function fineParla(){
   if(!parlando) return;
@@ -1439,6 +1489,11 @@ document.addEventListener('click', e => {
       modaleImp(); break; }
     case 'voce-cicla': if(voci.length){ imp.voci[imp.lingua] = ((imp.voci[imp.lingua]||0)+1)%voci.length; salva(); } modaleImp(); break;
     case 'voce-prova': parla(T('dProva')); break;
+    case 'voce-prova-avvio': {
+      sbloccaVoce(); caricaVoci();
+      const n = (window.speechSynthesis ? speechSynthesis.getVoices().length : 0);
+      $('avvio-errore').textContent = n ? T('voceTrovate').replace('{n}', n).replace('{m}', voci.length) : T('erVoceNessuna');
+      parla(T('dProva')); break; }
     case 'cam-lista': modaleWebcam(); break;
     case 'cam-usa': {
       imp.camId = el.dataset.id; salva(); chiudiModale();
