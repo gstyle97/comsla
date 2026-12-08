@@ -54,6 +54,8 @@ nav{display:flex;flex-direction:column;gap:6px;min-height:0}
   border-top:12px solid var(--c,#9aa5b1);transition:transform .08s}
 .tile.parola{font-size:clamp(22px,2.6vw,38px)}
 .tile.vuota{visibility:hidden}
+.tile .due{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tile .due small{font-size:.52em;font-weight:500;opacity:.75;line-height:1.1}
 .tile.speciale{background:#e7f0ff;border-color:var(--blue);color:var(--blue)}
 .tile.elimina{background:#ffe9e9;border-color:var(--sos)}
 .tile.tasto{font-size:clamp(26px,3vw,44px);border-top-width:3px}
@@ -382,8 +384,19 @@ const CATEGORIE = [
 ];
 const VOCI = {
  it:{
-  tabella:['Bagno','Bere','Frutta','Yogurt','Naso','Viso','Orecchie','Mento','Piedi freddi','Sudore','Alzare','Sedere',
-    'Sdraiare','Fame','Pastina','Tosse','Enzo','Marta','Mattia','Sciroppo','Telefono','Banca','Televisione','TV','Battere petto'],
+  // «frase completa|parola grande»: la casella mostra la parola grande come nella tabella scritta a mano,
+  // con la frase in piccolo sopra, e dice ad alta voce la frase completa
+  tabella:['Bagno','Bere','Frutta','Yogurt',
+    'Toccami il naso|Naso','Toccami il viso|Viso','Toccami le orecchie|Orecchie','Toccami il mento|Mento',
+    'Ho i piedi freddi|Piedi freddi','Sto sudando|Sudore','Mi voglio alzare|Alzare','Mi voglio sedere|Sedere',
+    'Mi voglio sdraiare|Sdraiare','Ho fame|Fame','Voglio mangiare la pastina|Pastina','Ho la tosse|Tosse',
+    'Chiama Enzo|Enzo','Chiama Marta|Marta','Dov\'è Mattia?|Mattia','Mi dai lo sciroppo|Sciroppo',
+    'Mi accendi il telefono|Telefono','Vedi il conto in banca|Banca','Accendi la televisione|Televisione','TV',
+    'Battere il petto|Battere petto',
+    'Mi riscaldi la borsa dell\'acqua calda|Borsa acqua calda','Mi dai le medicine|Medicine','Ho sete|Sete',
+    'Mi copri meglio|Coprimi','Mi porti in bagno|Portami in bagno','Mi lavi le mani|Mani','Mi dai gli occhiali|Occhiali',
+    'Stasera mi prepari il minestrone|Minestrone','Mi alzi i piedi|Piedi su','Mi alzi la testa|Testa su',
+    'Mi fai sedere meglio|Sedere meglio','Ho freddo|Freddo'],
   rapide:['Sì','No','Non lo so','Grazie','Per favore','Devo andare in bagno','Chi è arrivato?','Se n\'è andato?','Aspetta un momento','Puoi ripetere?','Va bene','Basta così',
     'Ti voglio bene','Vieni qui','Lasciami riposare','Ho capito','Non ho capito','Dopo','Adesso'],
   bisogni:['Ho sete','Ho fame','Devo andare in bagno','Ho bisogno di aspirare','Cambiami posizione','Sistemami il cuscino',
@@ -410,8 +423,17 @@ const VOCI = {
   lettere:'A B C D E F G H I L M N O P Q R S T U V Z J K W X Y À È É Ì Ò Ù'.split(' ')
  },
  pt:{
-  tabella:['Casa de banho','Beber','Fruta','Iogurte','Nariz','Cara','Orelhas','Queixo','Pés frios','Suor','Levantar','Sentar',
-    'Deitar','Fome','Massinha','Tosse','Enzo','Marta','Mattia','Xarope','Telefone','Banco','Televisão','TV','Bater no peito'],
+  tabella:['Casa de banho','Beber','Fruta','Iogurte',
+    'Toca-me no nariz|Nariz','Toca-me na cara|Cara','Toca-me nas orelhas|Orelhas','Toca-me no queixo|Queixo',
+    'Tenho os pés frios|Pés frios','Estou a suar|Suor','Quero levantar-me|Levantar','Quero sentar-me|Sentar',
+    'Quero deitar-me|Deitar','Tenho fome|Fome','Quero comer massinha|Massinha','Tenho tosse|Tosse',
+    'Chama o Enzo|Enzo','Chama a Marta|Marta','Onde está o Mattia?|Mattia','Dás-me o xarope|Xarope',
+    'Ligas-me o telefone|Telefone','Vê a conta no banco|Banco','Liga a televisão|Televisão','TV',
+    'Bater no peito|Bater no peito',
+    'Aqueces-me a botija de água quente|Botija','Dás-me os medicamentos|Medicamentos','Tenho sede|Sede',
+    'Tapa-me melhor|Tapa-me','Levas-me à casa de banho|À casa de banho','Lavas-me as mãos|Mãos','Dás-me os óculos|Óculos',
+    'Esta noite fazes-me sopa de legumes|Sopa','Levanta-me os pés|Pés para cima','Levanta-me a cabeça|Cabeça para cima',
+    'Ajuda-me a sentar melhor|Sentar melhor','Tenho frio|Frio'],
   rapide:['Sim','Não','Não sei','Obrigada','Por favor','Tenho de ir à casa de banho','Quem chegou?','Já foi embora?','Espera um momento','Podes repetir?','Está bem','Chega',
     'Gosto muito de ti','Anda cá','Deixa-me descansar','Percebi','Não percebi','Depois','Agora'],
   bisogni:['Tenho sede','Tenho fome','Preciso de ir à casa de banho','Preciso de aspirar','Muda-me de posição','Ajeita-me a almofada',
@@ -573,7 +595,7 @@ function sbloccaVoce(){
 }
 ['pointerdown','touchend','keydown'].forEach(ev => document.addEventListener(ev, sbloccaVoce, {capture:true, passive:true}));
 // Controllo della voce: mostra cosa succede davvero sul dispositivo (da fotografare e inviare se non funziona)
-const VERSIONE_APP = '2026-12-01 voce-4';
+const VERSIONE_APP = '2026-12-08 tabella-2';
 function diagnosiVoce(){
   const ss = window.speechSynthesis;
   const tutte = ss ? ss.getVoices() : [];
@@ -711,7 +733,10 @@ function render(){
   html += pezzo.map(v => {
     const cls = ['tile', v.tipo==='parola'?'parola':'', elim?'elimina':''].join(' ');
     const act = elim ? 'chiediElimina' : (v.tipo==='parola'?'parola':'frase');
-    return `<button class="${cls}" style="--c:${cat.c}" data-act="${act}" data-t="${esc(v.testo)}" ${v.idx!==undefined?`data-idx="${v.idx}"`:''}>${esc(v.testo)}</button>`;
+    // «frase|parola»: si legge la parola grande, si sente la frase completa
+    const [frase, grande] = v.testo.includes('|') ? v.testo.split('|') : [v.testo, null];
+    const dentro = grande ? `<span class="due"><small>${esc(frase)}</small><span>${esc(grande)}</span></span>` : esc(frase);
+    return `<button class="${cls}" style="--c:${cat.c}" data-act="${act}" data-t="${esc(frase)}" ${v.idx!==undefined?`data-idx="${v.idx}"`:''}>${dentro}</button>`;
   }).join('');
   const vuote = cols*rows - speciali.length - pezzo.length;
   if(cat.id==='mie' && !elenco.length)
