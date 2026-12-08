@@ -273,7 +273,7 @@ const TESTI = {
   i_close:'Tempo con gli occhi chiusi per cliccare', i_soglia:'Quanto chiusi devono essere gli occhi', i_dwell:'Tempo di sosta (modalità sosta)', i_rate:'Velocità della voce',
   s_lingua:'Lingua', s_modo:'Come si clicca', o_occhi:'Chiudendo gli occhi', o_sosta:'Fermando il puntatore', o_entrambi:'Tutti e due',
   s_unOcchio:'Occhi da chiudere', o_due:'Tutti e due', o_uno:'Ne basta uno', s_specchio:'Direzione orizzontale', s_invY:'Direzione verticale',
-  o_normale:'Normale', o_invertita:'Invertita', s_ogni:'Pronuncia ogni parola', s_suono:'Suono al clic', s_cam:'Mostra la webcam',
+  o_normale:'Normale', o_invertita:'Invertita', s_ogni:'Pronuncia ogni parola', s_suono:'Suono al clic', s_cam:'Mostra la webcam', s_auto:'Avvio automatico con la webcam', autoTra:'Avvio automatico tra {n}… (tocca per annullare)',
   si:'Sì', no:'No', voce:'Voce', prova:'Prova', predefVoce:'Predefinita',
   ricalCentro:'Ricalibra il centro', ricalTutto:'Taratura completa', esporta:'Esporta frasi', importa:'Importa frasi', valori:'Valori iniziali', chiudi:'Chiudi',
   cal_c:'Guarda il punto giallo al centro, con la testa in posizione comoda',
@@ -330,7 +330,7 @@ const TESTI = {
   i_close:'Tempo com os olhos fechados para clicar', i_soglia:'Quanto fechados têm de estar os olhos', i_dwell:'Tempo de paragem (modo paragem)', i_rate:'Velocidade da voz',
   s_lingua:'Língua', s_modo:'Como se clica', o_occhi:'Fechando os olhos', o_sosta:'Parando o ponteiro', o_entrambi:'Os dois',
   s_unOcchio:'Olhos a fechar', o_due:'Os dois', o_uno:'Basta um', s_specchio:'Direção horizontal', s_invY:'Direção vertical',
-  o_normale:'Normal', o_invertita:'Invertida', s_ogni:'Dizer cada palavra', s_suono:'Som ao clicar', s_cam:'Mostrar a webcam',
+  o_normale:'Normal', o_invertita:'Invertida', s_ogni:'Dizer cada palavra', s_suono:'Som ao clicar', s_cam:'Mostrar a webcam', s_auto:'Arranque automático com a webcam', autoTra:'Arranque automático em {n}… (toca para cancelar)',
   si:'Sim', no:'Não', voce:'Voz', prova:'Testar', predefVoce:'Predefinida',
   ricalCentro:'Recalibrar o centro', ricalTutto:'Calibração completa', esporta:'Exportar frases', importa:'Importar frases', valori:'Valores iniciais', chiudi:'Fechar',
   cal_c:'Olha para o ponto amarelo ao centro, com a cabeça numa posição confortável',
@@ -478,7 +478,7 @@ const TASTI_TV = [ // griglia 6x5 del telecomando: [etichetta, tasto Samsung]; n
 
 /* ================= STATO ================= */
 const PREDEF = {lingua:'it', gain:1.8, gainV:2.0, smooth:0.7, closeMs:700, soglia:0.5, modo:'occhi', dwellMs:1500, rate:0.95,
-  voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', sensPausa:'bassa', pausaDopoParla:true, smart:true, compExtra:{}, persExtra:{}, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:false, nascoste:['internet'], unOcchio:false, suono:true, ver:4};
+  voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', sensPausa:'bassa', pausaDopoParla:true, smart:true, compExtra:{}, persExtra:{}, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:false, nascoste:['internet'], unOcchio:false, suono:true, avvioAuto:true, ultimoAvvio:'', ver:4};
 let imp = JSON.parse(JSON.stringify(PREDEF));
 let mie = [];          // {testo, cat, tipo, lingua}
 let calSalvata = null; // ampiezze dei movimenti della testa
@@ -595,7 +595,7 @@ function sbloccaVoce(){
 }
 ['pointerdown','touchend','keydown'].forEach(ev => document.addEventListener(ev, sbloccaVoce, {capture:true, passive:true}));
 // Controllo della voce: mostra cosa succede davvero sul dispositivo (da fotografare e inviare se non funziona)
-const VERSIONE_APP = '2026-12-08 tabella-2';
+const VERSIONE_APP = '2026-12-08 avvio-auto';
 function diagnosiVoce(){
   const ss = window.speechSynthesis;
   const tutte = ss ? ss.getVoices() : [];
@@ -1428,6 +1428,7 @@ const SCELTE_IMP = [
   {k:'ogniParola', lab:'s_ogni', opz:[[false,'no'],[true,'si']]},
   {k:'suono', lab:'s_suono', opz:[[true,'si'],[false,'no']]},
   {k:'mostraCam', lab:'s_cam', opz:[[true,'si'],[false,'no']]},
+  {k:'avvioAuto', lab:'s_auto', opz:[[true,'si'],[false,'no']]},
 
 ];
 const etichetta = x => x.startsWith('@') ? x.slice(1) : T(x);
@@ -1787,6 +1788,7 @@ async function avvia(){
       catch(e){ landmarker = await FaceLandmarker.createFromOptions(files, opz('CPU')); }
     }
     $('avvio').classList.remove('aperto');
+    if(imp.ultimoAvvio !== 'webcam'){ imp.ultimoAvvio = 'webcam'; salva(); }
     cur.style.display = 'block';
     tieniSchermoAcceso();
     await new Promise(r => setTimeout(r, 800));
@@ -1800,8 +1802,25 @@ async function avvia(){
     $('avvio-errore').textContent = t + ' [' + m + ']';
   }
 }
-$('btn-avvia').addEventListener('click', avvia);
-$('btn-mouse').addEventListener('click', () => { bip(660,0.05,0.05); $('avvio').classList.remove('aperto'); });
+$('btn-avvia').addEventListener('click', () => { if(timerAuto){ clearInterval(timerAuto); timerAuto = null; } avvia(); });
+$('btn-mouse').addEventListener('click', () => { bip(660,0.05,0.05); annullaAuto(); $('avvio').classList.remove('aperto'); if(imp.ultimoAvvio !== 'mouse'){ imp.ultimoAvvio = 'mouse'; salva(); } });
+// Avvio automatico: se l'ultima volta si è partiti con la webcam e il browser ha già il permesso
+// («Consenti durante la visita al sito»), ComSLA riparte da solo dopo un breve conto alla rovescia.
+let timerAuto = null;
+function annullaAuto(){ if(timerAuto){ clearInterval(timerAuto); timerAuto = null; $('btn-avvia').textContent = T('avviaCam'); } }
+async function provaAvvioAuto(){
+  if(!imp.avvioAuto || imp.ultimoAvvio !== 'webcam' || !navigator.mediaDevices) return;
+  let ok = false;
+  try{ ok = (await navigator.permissions.query({name:'camera'})).state === 'granted'; }catch(e){}
+  if(!ok || !$('avvio').classList.contains('aperto')) return;
+  let n = 3;
+  const mostra = () => { $('btn-avvia').textContent = T('autoTra', {n}); };
+  mostra();
+  timerAuto = setInterval(() => { if(--n <= 0){ clearInterval(timerAuto); timerAuto = null; avvia(); } else mostra(); }, 1000);
+  // un tocco o un clic su qualsiasi altra cosa annulla (il pulsante Avvia invece parte subito)
+  $('avvio').addEventListener('pointerdown', e => { if(e.target.id !== 'btn-avvia') annullaAuto(); }, {once:true});
+}
+setTimeout(provaAvvioAuto, 600);
 
 const PASSI = [
   {k:'c',  x:.5, y:.5,  t:'cal_c'},
