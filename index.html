@@ -403,7 +403,9 @@ const VOCI = {
     'Ho caldo','Ho freddo','Mettimi la coperta','Toglimi la coperta','Asciugami la bocca','Mi prude',
     'Voglio alzarmi','Voglio sdraiarmi','Voglio dormire','Alza lo schienale','Abbassa lo schienale','Puliscimi gli occhiali',
     'Accendi il clima','Spegni il clima','Accendi il fuoco','Metti la legna nel fuoco','Accendi la luce','Spegni la luce','Apri la finestra','Chiudi la finestra','Accendi la TV','Spegni la TV',
-    'Cambia canale','Alza il volume','Abbassa il volume','Passami il telefono'],
+    'Cambia canale','Alza il volume','Abbassa il volume','Passami il telefono',
+    'Voglio mangiare','Sto sudando, asciugami il sudore','Grattami il naso','Grattami il viso','Grattami la testa','Grattami la schiena',
+    'Puliscimi il naso','Puliscimi la faccia','Puliscimi la bocca','Sistemami le gambe','Sistemami la maglietta','Sistemami i pantaloni'],
   salute:['Ho dolore','Mi fa male qui','Mi manca il respiro','Controlla la maschera','Controlla il ventilatore','Ho la nausea',
     'Mi gira la testa','Sono stanca','Voglio la medicina','Chiama il dottore','Chiama l\'infermiera','Sto bene',
     'Non sto bene','Ho mal di testa','Mi fa male la schiena','Mi fanno male le gambe','Ho la bocca secca','Ho bisogno di tossire'],
@@ -440,7 +442,9 @@ const VOCI = {
     'Tenho calor','Tenho frio','Põe-me o cobertor','Tira-me o cobertor','Limpa-me a boca','Tenho comichão',
     'Quero levantar-me','Quero deitar-me','Quero dormir','Levanta a cabeceira','Baixa a cabeceira','Limpa-me os óculos',
     'Liga o ar condicionado','Desliga o ar condicionado','Acende a lareira','Põe lenha na lareira','Acende a luz','Apaga a luz','Abre a janela','Fecha a janela','Liga a televisão','Desliga a televisão',
-    'Muda de canal','Aumenta o volume','Baixa o volume','Dá-me o telefone'],
+    'Muda de canal','Aumenta o volume','Baixa o volume','Dá-me o telefone',
+    'Quero comer','Estou a suar, seca-me o suor','Coça-me o nariz','Coça-me a cara','Coça-me a cabeça','Coça-me as costas',
+    'Limpa-me o nariz','Limpa-me a cara','Limpa-me a boca','Ajeita-me as pernas','Ajeita-me a camisola','Ajeita-me as calças'],
   salute:['Tenho dores','Dói-me aqui','Falta-me o ar','Verifica a máscara','Verifica o ventilador','Tenho náuseas',
     'Estou tonta','Estou cansada','Quero o medicamento','Chama o médico','Chama a enfermeira','Estou bem',
     'Não estou bem','Tenho dor de cabeça','Doem-me as costas','Doem-me as pernas','Tenho a boca seca','Preciso de tossir'],
@@ -595,7 +599,7 @@ function sbloccaVoce(){
 }
 ['pointerdown','touchend','keydown'].forEach(ev => document.addEventListener(ev, sbloccaVoce, {capture:true, passive:true}));
 // Controllo della voce: mostra cosa succede davvero sul dispositivo (da fotografare e inviare se non funziona)
-const VERSIONE_APP = '2026-12-08 avvio-auto-2';
+const VERSIONE_APP = '2026-12-16 cura-corpo';
 function diagnosiVoce(){
   const ss = window.speechSynthesis;
   const tutte = ss ? ss.getVoices() : [];
@@ -844,11 +848,11 @@ const COMP = {
   altro:['adesso','dopo','subito','per favore','grazie','ancora','oggi','domani','qui','molto'],
   ord:{
    io:['volere','avere','male','bisogno','stare','essere','dovere','potere','mancare','andare','piacere','riuscire','tornare'],
-   tu:['imper','potere','volere','avere','stare','accendere','spegnere','aprire','chiudere','portare','chiamare','mettere',
+   tu:['imper','grattare','pulire','asciugare','sistemare','potere','volere','avere','stare','accendere','spegnere','aprire','chiudere','portare','chiamare','mettere',
        'alzare','abbassare','togliere','dare','cambiare','essere','bisogno','male','venire','tornare','piacere','riuscire','dovere','andare','mancare'],
    terza:['arrivato','andato','venire','tornare','stare','volere','avere','essere','andare','potere','dovere','bisogno','male','piacere','riuscire','mancare'],
    noi:['andare','accendere','spegnere','aprire','chiudere','mettere','volere','potere','dovere','avere','stare','essere','chiamare','cambiare','alzare','abbassare','venire','tornare','bisogno','piacere'],
-   voi:['imper','potere','volere','avere','stare','accendere','spegnere','aprire','chiudere','portare','chiamare','mettere',
+   voi:['imper','grattare','pulire','asciugare','sistemare','potere','volere','avere','stare','accendere','spegnere','aprire','chiudere','portare','chiamare','mettere',
        'alzare','abbassare','togliere','dare','cambiare','essere','venire','andare','bisogno','piacere','dovere'],
    loro:['arrivato','andato','venire','tornare','stare','volere','avere','essere','andare','potere','dovere','bisogno','piacere']
   },
@@ -920,6 +924,13 @@ const COMP = {
      'la pastina','lo sciroppo','il cuscino','la crema','le foto','un bicchiere','la cannuccia','a letto','in bagno','fuori','in cucina','vicino alla finestra']},
    dare:{lab:'dare', impv:1, inf:'darmi', f:['','dammi','','','datemi',''], c:[
      'da bere','da mangiare','la medicina','il telecomando','la mano','un bacio','un abbraccio','il telefono','gli occhiali','un fazzoletto','lo sciroppo','la frutta','lo yogurt','una mano']},
+   grattare:{lab:'grattare', impv:1, inf:'grattarmi', f:['','grattami','','','grattatemi',''], c:['il naso','la testa','la schiena','il viso','la fronte','l\'orecchio','il collo','la spalla','il braccio','la mano','la pancia','la gamba','il piede','qui','più forte','più piano']},
+   pulire:{lab:'pulire', impv:1, inf:'pulirmi', f:['','puliscimi','','','pulitemi',''], c:[
+     'il naso','la faccia','la bocca','gli occhi','le mani','il mento','le orecchie','la saliva','gli occhiali','i denti','il collo','le unghie']},
+   asciugare:{lab:'asciugare', impv:1, inf:'asciugarmi', f:['','asciugami','','','asciugatemi',''], c:[
+     'il sudore','la fronte','la faccia','la bocca','la saliva','gli occhi','il naso','il collo','le mani','la schiena','i capelli']},
+   sistemare:{lab:'sistemare', impv:1, inf:'sistemarmi', f:['','sistemami','','','sistematemi',''], c:[
+     'le gambe','i piedi','le braccia','la testa','il cuscino','la maglietta','i pantaloni','la coperta','il lenzuolo','la maschera','gli occhiali','i capelli','il collo','la schiena','le calze','il pigiama','meglio']},
    chiamare:{lab:'chiamare', impv:1, inf:'chiamare', f:['','chiama','','chiamiamo','chiamate',''], c:[
      'il dottore','Antonio','Enza','Marta','Mattia','Gianna','Pino','il compare','l\'infermiera','la donna delle pulizie','il cliente','la guardia medica','il 118','la farmacia','il fisioterapista']},
    cambiare:{lab:'cambiare', impv:1, inf:'cambiare', f:['','cambia','','cambiamo','cambiate',''], c:[
@@ -947,11 +958,11 @@ const COMP = {
   altro:['agora','depois','já','por favor','obrigada','outra vez','hoje','amanhã','aqui','muito'],
   ord:{
    io:['querer','ter','doer','precisar','estar','terde','poder','faltar','ir','gostar','conseguir','voltar'],
-   tu:['imper','poder','querer','ter','estar','acender','apagar','abrir','fechar','trazer','chamar','por',
+   tu:['imper','cocar','limpar','secar','ajeitar','poder','querer','ter','estar','acender','apagar','abrir','fechar','trazer','chamar','por',
        'subir','baixar','tirar','dar','mudar','precisar','doer','vir','voltar','gostar','conseguir','terde','ir','faltar'],
    terza:['chegou','foi','vir','voltar','estar','querer','ter','ir','poder','terde','precisar','doer','gostar','conseguir','faltar'],
    noi:['ir','acender','apagar','abrir','fechar','por','querer','poder','terde','ter','estar','chamar','mudar','subir','baixar','vir','voltar','precisar','gostar'],
-   voi:['imper','poder','querer','ter','estar','acender','apagar','abrir','fechar','trazer','chamar','por',
+   voi:['imper','cocar','limpar','secar','ajeitar','poder','querer','ter','estar','acender','apagar','abrir','fechar','trazer','chamar','por',
        'subir','baixar','tirar','dar','mudar','vir','ir','precisar','gostar','terde'],
    loro:['chegou','foi','vir','voltar','estar','querer','ter','ir','poder','terde','precisar','gostar']
   },
@@ -1019,6 +1030,14 @@ const COMP = {
    trazer:{lab:'trazer', impv:1, neg1:'não me tragas', f:['','traz-me','','','tragam-me',''], c:[
      'água','o telefone','os óculos','o comando','o cobertor','um lenço','o medicamento','alguma coisa para comer','um café','o jornal','fruta','um iogurte',
      'massinha','o xarope','a almofada','o creme','as fotografias','um copo','uma palhinha']},
+   cocar:{lab:'coçar', impv:1, neg1:'não me coces', f:['','coça-me','','','cocem-me',''], c:[
+     'o nariz','a cabeça','as costas','a cara','a testa','a orelha','o pescoço','o ombro','o braço','a mão','a barriga','a perna','o pé','aqui','com mais força','devagar']},
+   limpar:{lab:'limpar', impv:1, neg1:'não me limpes', f:['','limpa-me','','','limpem-me',''], c:[
+     'o nariz','a cara','a boca','os olhos','as mãos','o queixo','as orelhas','a saliva','os óculos','os dentes','o pescoço','as unhas']},
+   secar:{lab:'secar', impv:1, neg1:'não me seques', f:['','seca-me','','','sequem-me',''], c:[
+     'o suor','a testa','a cara','a boca','a saliva','os olhos','o nariz','o pescoço','as mãos','as costas','o cabelo']},
+   ajeitar:{lab:'ajeitar', impv:1, neg1:'não me ajeites', f:['','ajeita-me','','','ajeitem-me',''], c:[
+     'as pernas','os pés','os braços','a cabeça','a almofada','a camisola','as calças','o cobertor','o lençol','a máscara','os óculos','o cabelo','o pescoço','as costas','as meias','o pijama','melhor']},
    dar:{lab:'dar', impv:1, neg1:'não me dês', f:['','dá-me','','','deem-me',''], c:[
      'água','de comer','o medicamento','o comando','a mão','um beijo','um abraço','o telefone','os óculos','um lenço','o xarope','fruta','um iogurte']},
    chamar:{lab:'chamar', impv:1, neg1:'não chames', f:['','chama','','chamamos','chamem',''], c:[
