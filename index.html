@@ -54,6 +54,16 @@ nav{display:flex;flex-direction:column;gap:6px;min-height:0}
   border-top:12px solid var(--c,#9aa5b1);transition:transform .08s}
 .tile.parola{font-size:clamp(22px,2.6vw,38px)}
 .tile.vuota{visibility:hidden}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;margin:8px 0 14px}
+.stat .largo{grid-column:1/-1}
+.stat h3{margin:6px 0 8px;font-size:18px}
+.sbar{display:grid;grid-template-columns:minmax(90px,38%) 1fr 70px;align-items:center;gap:10px;font-size:15px;margin:3px 0}
+.sbar-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbar-b{height:14px;background:#eef2f7;border-radius:7px;overflow:hidden}.sbar-b i{display:block;height:100%;border-radius:7px}
+.sbar-n{text-align:right;font-weight:700}.sbar-n small{font-weight:400;color:#6b7280}
+.snuvola{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}.snuvola small{color:#6b7280;font-size:12px}
+.stat details{margin:4px 0}.stat summary{cursor:pointer;font-weight:600}
+@media (max-width:800px){.stat{grid-template-columns:1fr}}
 .tile .due{display:flex;flex-direction:column;align-items:center;gap:2px}
 .tile .due small{font-size:.52em;font-weight:500;opacity:.75;line-height:1.1}
 .tile.speciale{background:#e7f0ff;border-color:var(--blue);color:var(--blue)}
@@ -294,7 +304,7 @@ const TESTI = {
   erCamNessuna:'Non trovo nessuna webcam. Controlla che sia collegata, che sul portatile non sia spenta con un tasto o coperta da uno sportellino, e che Windows la veda (app Fotocamera). Se ce ne sono più di una, scegli quella giusta in Impostazioni › Webcam da usare.',
   erCamOccupata:'La webcam è usata da un altro programma (Teams, Zoom, Skype, WhatsApp, Gameface, app Fotocamera…). Chiudi gli altri programmi e premi Riprova. Se non basta, riavvia il computer.',
   erCamBrowser:'Qui il browser non dà accesso alla webcam. Apri https://gstyle97.github.io/comsla con Google Chrome o Microsoft Edge (non da un file sul computer e non dall\'anteprima della chat).', installa:'Installa come app', salvAuto:'Le impostazioni e le frasi si salvano da sole su questo computer.',
-  c_tabella:'Tabella', c_cura:'Respiro e cura', c_modelli:'Domande e modelli', c_casa:'Casa e telefono', tmpOra:'ORA', tmpPrima:'PRIMA', tmpDopo:'DOPO', tmpLab:'tempo', s_layout:'Componi: disposizione', c_componi:'Componi', compScegliVerbo:'Scegli un\'azione qui sopra: qui compariranno le parole per completare la frase.', compAltri:'Altre ▶', compRicomincia:'Ricomincia', o_righe:'A righe', o_colonne:'A colonne', s_genere:'Chi usa ComSLA è', o_donna:'Donna', o_uomo:'Uomo', c_rapide:'Rapide', c_bisogni:'Bisogni', c_salute:'Salute', c_sentimenti:'Sentimenti', c_persone:'Persone', c_parole:'Parole', c_tastiera:'Tastiera', c_internet:'Internet', c_tv:'TV', c_mie:'Le mie frasi',
+  c_tabella:'Tabella', stTitolo:'Statistiche d\'uso', stNota:'{n} frasi dette in {g} (in media {m} al giorno), dal {d}. I conti restano solo su questo dispositivo.', stGiorni:'Ultimi 14 giorni', stSezioni:'Per sezione', stOre:'Momento della giornata', stMattina:'Mattina', stPomeriggio:'Pomeriggio', stSera:'Sera', stNotte:'Notte', stFrasi:'Le 25 frasi più dette', stParole:'Parole più usate nelle frasi composte', stParoleNo:'Ancora nessuna frase composta con Componi, Parole o Tastiera.', stMai:'Frasi pronte mai dette', stMaiNota:'Sono le candidate da spostare in fondo o da togliere.', stVuoto:'Ancora niente da mostrare: le statistiche partono dalla prima frase detta.', stCsv:'Scarica (Excel)', stAzzera:'Azzera', stAzzeraChiedi:'Cancellare tutte le statistiche?', c_aiuto:'AIUTO', c_cura:'Respiro e cura', c_modelli:'Domande e modelli', c_casa:'Casa e telefono', tmpOra:'ORA', tmpPrima:'PRIMA', tmpDopo:'DOPO', tmpLab:'tempo', s_layout:'Componi: disposizione', c_componi:'Componi', compScegliVerbo:'Scegli un\'azione qui sopra: qui compariranno le parole per completare la frase.', compAltri:'Altre ▶', compRicomincia:'Ricomincia', o_righe:'A righe', o_colonne:'A colonne', s_genere:'Chi usa ComSLA è', o_donna:'Donna', o_uomo:'Uomo', c_rapide:'Rapide', c_bisogni:'Bisogni', c_salute:'Salute', c_sentimenti:'Sentimenti', c_persone:'Persone', c_parole:'Parole', c_tastiera:'Tastiera', c_internet:'Internet', c_tv:'TV', c_mie:'Le mie frasi',
   comunita:'<b>ComSLA è un progetto gratuito e senza scopo di lucro</b>, nato per una mamma con la SLA. Chiediamo l\'aiuto della comunità per <b>farlo conoscere</b> a chi ne ha bisogno e per <b>migliorarlo</b>: segnalazioni, idee, traduzioni e codice sono benvenuti su <a href="{url}" target="_blank" rel="noopener">{url}</a>.',
   info:'Informazioni', infoTitolo:'Informazioni su ComSLA',
   infoTesto:'ComSLA non è un dispositivo medico. Per usare tutto il computer con la testa (siti, social, video) si può affiancare un programma gratuito che muove il mouse con il viso, per esempio Project Gameface di Google: in quel caso ComSLA va usato con «Usa solo il mouse», perché la webcam può essere usata da un solo programma alla volta.',
@@ -351,7 +361,7 @@ const TESTI = {
   erCamNessuna:'Não encontro nenhuma webcam. Verifica que está ligada, que no portátil não está desligada por uma tecla ou tapada, e que o Windows a vê (aplicação Câmara). Se houver mais do que uma, escolhe a certa em Definições › Webcam a usar.',
   erCamOccupata:'A webcam está a ser usada por outro programa (Teams, Zoom, Skype, WhatsApp, Gameface, aplicação Câmara…). Fecha os outros programas e carrega em Tentar de novo. Se não chegar, reinicia o computador.',
   erCamBrowser:'Aqui o navegador não dá acesso à webcam. Abre https://gstyle97.github.io/comsla no Google Chrome ou Microsoft Edge (não a partir de um ficheiro no computador nem da pré-visualização do chat).', installa:'Instalar como app', salvAuto:'As definições e as frases guardam-se sozinhas neste computador.',
-  c_tabella:'Tabela', c_cura:'Respiração e cuidados', c_modelli:'Perguntas e modelos', c_casa:'Casa e telefone', tmpOra:'AGORA', tmpPrima:'ANTES', tmpDopo:'DEPOIS', tmpLab:'tempo', s_layout:'Compor: disposição', c_componi:'Compor', compScegliVerbo:'Escolhe uma ação aqui em cima: aqui aparecem as palavras para completar a frase.', compAltri:'Mais ▶', compRicomincia:'Recomeçar', o_righe:'Em linhas', o_colonne:'Em colunas', s_genere:'Quem usa o ComSLA é', o_donna:'Mulher', o_uomo:'Homem', c_rapide:'Rápidas', c_bisogni:'Necessidades', c_salute:'Saúde', c_sentimenti:'Sentimentos', c_persone:'Pessoas', c_parole:'Palavras', c_tastiera:'Teclado', c_internet:'Internet', c_tv:'TV', c_mie:'As minhas frases',
+  c_tabella:'Tabela', stTitolo:'Estatísticas de uso', stNota:'{n} frases ditas em {g} (em média {m} por dia), desde {d}. Os dados ficam só neste dispositivo.', stGiorni:'Últimos 14 dias', stSezioni:'Por secção', stOre:'Altura do dia', stMattina:'Manhã', stPomeriggio:'Tarde', stSera:'Noite', stNotte:'Madrugada', stFrasi:'As 25 frases mais ditas', stParole:'Palavras mais usadas nas frases compostas', stParoleNo:'Ainda nenhuma frase composta com Compor, Palavras ou Teclado.', stMai:'Frases prontas nunca ditas', stMaiNota:'São as candidatas a passar para o fim ou a retirar.', stVuoto:'Ainda nada para mostrar: as estatísticas começam na primeira frase dita.', stCsv:'Descarregar (Excel)', stAzzera:'Apagar', stAzzeraChiedi:'Apagar todas as estatísticas?', c_aiuto:'AJUDA', c_cura:'Respiração e cuidados', c_modelli:'Perguntas e modelos', c_casa:'Casa e telefone', tmpOra:'AGORA', tmpPrima:'ANTES', tmpDopo:'DEPOIS', tmpLab:'tempo', s_layout:'Compor: disposição', c_componi:'Compor', compScegliVerbo:'Escolhe uma ação aqui em cima: aqui aparecem as palavras para completar a frase.', compAltri:'Mais ▶', compRicomincia:'Recomeçar', o_righe:'Em linhas', o_colonne:'Em colunas', s_genere:'Quem usa o ComSLA é', o_donna:'Mulher', o_uomo:'Homem', c_rapide:'Rápidas', c_bisogni:'Necessidades', c_salute:'Saúde', c_sentimenti:'Sentimentos', c_persone:'Pessoas', c_parole:'Palavras', c_tastiera:'Teclado', c_internet:'Internet', c_tv:'TV', c_mie:'As minhas frases',
   comunita:'<b>O ComSLA é um projeto gratuito e sem fins lucrativos</b>, nascido para uma mãe com ELA. Pedimos a ajuda da comunidade para o <b>dar a conhecer</b> a quem precisa e para o <b>melhorar</b>: sugestões, ideias, traduções e código são bem-vindos em <a href="{url}" target="_blank" rel="noopener">{url}</a>.',
   info:'Informações', infoTitolo:'Sobre o ComSLA',
   infoTesto:'O ComSLA não é um dispositivo médico. Para usar todo o computador com a cabeça (sites, redes sociais, vídeos) pode-se juntar um programa gratuito que move o rato com o rosto, por exemplo o Project Gameface da Google: nesse caso o ComSLA deve ser usado com «Usar só o rato», porque a webcam só pode ser usada por um programa de cada vez.',
@@ -617,7 +627,7 @@ function sbloccaVoce(){
 }
 ['pointerdown','touchend','keydown'].forEach(ev => document.addEventListener(ev, sbloccaVoce, {capture:true, passive:true}));
 // Controllo della voce: mostra cosa succede davvero sul dispositivo (da fotografare e inviare se non funziona)
-const VERSIONE_APP = '2026-12-16 proposte-1';
+const VERSIONE_APP = '2026-12-18 statistiche';
 function diagnosiVoce(){
   const ss = window.speechSynthesis;
   const tutte = ss ? ss.getVoices() : [];
@@ -1547,9 +1557,77 @@ function modaleImp(){
       <button class="tile" data-act="parole-comp">${esc(T('paroleComp'))}</button>
       <button class="tile" data-act="voce-diagnosi">${esc(T('provaVoce'))}</button>
       <button class="tile" data-act="sezioni">${esc(T('sezioni'))}</button>
+      <button class="tile" data-act="statistiche">${esc(T('stTitolo'))}</button>
       <button class="tile" data-act="info">${esc(T('info'))}</button>
       <button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button>
     </div>`);
+}
+
+
+/* ================= STATISTICHE D'USO =================
+   Contano solo su questo dispositivo, in questo browser: niente esce dal computer. */
+let st = {}; try{ st = JSON.parse(localStorage.getItem('comsla_stat') || '{}') || {}; }catch(e){ st = {}; }
+function statVuote(){ return {v:1, inizio:Date.now(), f:{}, p:{}, g:{}, s:{}, o:Array(24).fill(0)}; }
+if(!st.v) st = statVuote();
+let timerStat = null;
+function salvaStat(){ clearTimeout(timerStat); timerStat = setTimeout(() => { try{ localStorage.setItem('comsla_stat', JSON.stringify(st)); }catch(e){} }, 400); }
+const oggiStat = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+function statFrase(testo, sez){
+  testo = String(testo || '').replace(/\s+/g, ' ').trim(); if(!testo) return;
+  const k = testo.toLowerCase(), ora = Date.now();
+  const r = st.f[k] || (st.f[k] = {t:testo, n:0, c:sez});
+  r.n++; r.u = ora; r.c = sez || r.c;
+  st.s[sez] = (st.s[sez] || 0) + 1;
+  st.g[oggiStat()] = (st.g[oggiStat()] || 0) + 1;
+  st.o[new Date().getHours()]++;
+  // le parole contano solo nelle frasi composte (Componi, Parole, Tastiera): dicono quali parole servono davvero
+  if(!['frase'].includes(CATEGORIE.find(c => c.id === sez)?.tipo || '')){
+    testo.toLowerCase().replace(/[?!.,;:«»"]/g, ' ').split(/\s+/).filter(w => w.length > 1).forEach(w => { st.p[w] = (st.p[w] || 0) + 1; });
+  }
+  // tiene al massimo 3000 frasi diverse: toglie le meno usate
+  const chiavi = Object.keys(st.f);
+  if(chiavi.length > 3000) chiavi.sort((a,b) => st.f[a].n - st.f[b].n || (st.f[a].u||0) - (st.f[b].u||0)).slice(0, chiavi.length - 3000).forEach(x => delete st.f[x]);
+  salvaStat();
+}
+function barre(righe, max, colore){
+  return righe.map(([etich, n, nota]) => `<div class="sbar"><span class="sbar-l">${esc(etich)}</span><span class="sbar-b"><i style="width:${max ? Math.max(2, n / max * 100) : 0}%;background:${colore || 'var(--c, #2563eb)'}"></i></span><span class="sbar-n">${n}${nota ? ` <small>${esc(nota)}</small>` : ''}</span></div>`).join('');
+}
+function modaleStatistiche(){
+  const tot = Object.values(st.s).reduce((a,b) => a + b, 0);
+  const giorni = Math.max(1, Math.ceil((Date.now() - (st.inizio || Date.now())) / 86400000));
+  const dataBreve = ms => ms ? new Date(ms).toLocaleDateString(imp.lingua === 'pt' ? 'pt-PT' : 'it-IT', {day:'numeric', month:'short'}) : '';
+  // ultimi 14 giorni
+  const g14 = [];
+  for(let i = 13; i >= 0; i--){ const d = new Date(Date.now() - i*86400000); const k = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); g14.push([d.toLocaleDateString(imp.lingua === 'pt' ? 'pt-PT' : 'it-IT', {weekday:'short', day:'numeric'}), st.g[k] || 0]); }
+  const sez = Object.entries(st.s).sort((a,b) => b[1]-a[1]).map(([k,n]) => [T('c_'+k) !== 'c_'+k ? T('c_'+k) : k, n]);
+  const frasi = Object.values(st.f).sort((a,b) => b.n - a.n || (b.u||0) - (a.u||0)).slice(0, 25).map(r => [r.t, r.n, dataBreve(r.u)]);
+  const parole = Object.entries(st.p).sort((a,b) => b[1]-a[1]).slice(0, 30);
+  const fasce = [[T('stMattina'), 5, 12], [T('stPomeriggio'), 12, 18], [T('stSera'), 18, 23], [T('stNotte'), 23, 29]].map(([l,a,b]) => { let n = 0; for(let h = a; h < b; h++) n += st.o[h % 24] || 0; return [l, n]; });
+  // frasi pronte mai dette: candidate da spostare in fondo o togliere
+  const dette = new Set(Object.keys(st.f));
+  const mai = [];
+  CATEGORIE.filter(c => c.tipo === 'frase' && c.id !== 'mie').forEach(c => {
+    const el = (L()[c.id] || []).map(x => { let t = x === '@saluto' ? null : x.replace(/^[PW]:/, ''); if(t && t.includes('|')) t = t.split('|')[0]; return t ? adattaGenere(t) : null; }).filter(Boolean);
+    const no = el.filter(t => !dette.has(t.toLowerCase()) && !t.includes('…'));
+    if(no.length) mai.push([c.id, no, el.length]);
+  });
+  const max = a => Math.max(1, ...a.map(x => x[1]));
+  apriModale(`<h2>${esc(T('stTitolo'))}</h2>
+    <p>${esc(T('stNota', {n: tot, g: giorni + ' ' + (imp.lingua === 'pt' ? (giorni === 1 ? 'dia' : 'dias') : (giorni === 1 ? 'giorno' : 'giorni')), m: (tot / giorni).toFixed(1), d: dataBreve(st.inizio)}))}</p>
+    ${tot ? `<div class="stat">
+      <section><h3>${esc(T('stGiorni'))}</h3>${barre(g14, max(g14), '#2563eb')}</section>
+      <section><h3>${esc(T('stSezioni'))}</h3>${barre(sez, max(sez), '#9333ea')}<h3>${esc(T('stOre'))}</h3>${barre(fasce, max(fasce), '#0e7490')}</section>
+      <section class="largo"><h3>${esc(T('stFrasi'))}</h3>${barre(frasi, max(frasi), '#16a34a')}</section>
+      <section class="largo"><h3>${esc(T('stParole'))}</h3>${parole.length ? `<div class="snuvola">${parole.map(([w,n]) => `<span style="font-size:${14 + Math.round(n / parole[0][1] * 16)}px">${esc(w)} <small>${n}</small></span>`).join('')}</div>` : `<p>${esc(T('stParoleNo'))}</p>`}</section>
+      <section class="largo"><h3>${esc(T('stMai'))}</h3><p>${esc(T('stMaiNota'))}</p>${mai.map(([id, no, n]) => `<details><summary>${esc(T('c_'+id))}: ${no.length} / ${n}</summary><p>${no.map(esc).join(' · ')}</p></details>`).join('')}</section>
+    </div>` : `<p><b>${esc(T('stVuoto'))}</b></p>`}
+    <div class="azioni"><button class="tile" data-act="stat-csv">${esc(T('stCsv'))}</button><button class="tile" data-act="stat-azzera">${esc(T('stAzzera'))}</button><button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button></div>`);
+}
+function confirmaAzzera(){ return window.confirm(T('stAzzeraChiedi')); }
+function statCsv(){
+  const righe = [['frase','volte','sezione','ultima volta']].concat(Object.values(st.f).sort((a,b) => b.n - a.n).map(r => [r.t, r.n, r.c ? T('c_'+r.c) : '', r.u ? new Date(r.u).toLocaleString('it-IT') : '']));
+  const csv = '\ufeff' + righe.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); l.download = 'statistiche-comsla-' + oggiStat() + '.csv'; l.click();
 }
 
 /* ================= AZIONI ================= */
@@ -1585,12 +1663,12 @@ document.addEventListener('click', e => {
       salva(); renderNav(); render(); modaleSezioni(); break; }
     case 'cat': if(el.dataset.id === 'componi' && catAtt !== 'componi') ordCache = {}; catAtt = el.dataset.id; pagina = 0; eliminaModo = false; renderNav(); render(); break;
     case 'pag': pagina += +el.dataset.d; render(); break;
-    case 'frase': msg = t; mostraMsg(); parla(t); break;
+    case 'frase': msg = t; mostraMsg(); parla(t); statFrase(t, catAtt); break;
     case 'modello': msg = t; mostraMsg(); catAtt = el.dataset.dest || 'parole'; pagina = 0; renderNav(); render(); break;
     case 'parola': case 'sugg-parola': aggiungiParola(t); if(a === 'sugg-parola' || imp.ogniParola) render(); else render(); break;
     case 'parla':
       if(msg.includes('…')){ msg = msg.replace(/\s*…\s*/g, ' ').replace(/\s+([?,])/g, '$1').trim(); mostraMsg(); }
-      parla(msg);
+      parla(msg); statFrase(msg, catAtt);
       if(catAtt === 'componi' && msg && msg === fraseComposta()) imparaFrase();
       // dopo aver parlato, i clic con lo sguardo vanno in pausa (il puntatore resta attivo)
       if(imp.pausaDopoParla !== false && stream && !inPausa){ if(parlando) pausaDopo = true; else impostaPausa(true); }
@@ -1631,7 +1709,7 @@ document.addEventListener('click', e => {
     case 'c-ricomincia': comp = nuovaFrase(); msg = ''; mostraMsg(); render(); break;
     case 'c-tempo': comp.tempo = comp.tempo === 'ora' ? 'prima' : comp.tempo === 'prima' ? 'dopo' : 'ora'; render(); aggiornaComposta(); break;
     case 'c-layout': imp.compLayout = imp.compLayout === 'colonne' ? 'righe' : 'colonne'; salva(); render(); break;
-    case 'sos': sos(); break;
+    case 'sos': sos(); statFrase(T('c_aiuto'), 'aiuto'); break;
     case 'pausa': impostaPausa(!inPausa); break;
     case 'tasto': msg += (msg===''||msg.endsWith(' ')) && t!==' ' ? t : t.toLowerCase(); mostraMsg(); render(); break;
     case 'lettera-canc': msg = msg.slice(0,-1); mostraMsg(); render(); break;
@@ -1680,6 +1758,9 @@ document.addEventListener('click', e => {
     case 'info': apriModale(`<h2>${esc(T('infoTitolo'))}</h2><div class="comunita">${T('comunita').split('{url}').join(URL_PROGETTO)}</div><p>${esc(T('infoTesto'))}</p>
       <div class="azioni"><button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button></div>`); break;
     case 'sito': apriSito(el.dataset.u); break;
+    case 'statistiche': modaleStatistiche(); break;
+    case 'stat-csv': statCsv(); break;
+    case 'stat-azzera': if(confirmaAzzera()){ st = statVuote(); salvaStat(); modaleStatistiche(); } break;
     case 'aggSito': apriModale(`<h2>${esc(T('aggSito').replace('+ ',''))}</h2>
       <label>${esc(T('nomeSito'))}<input class="campo" id="sito-nome"></label>
       <label>${esc(T('indirizzo'))}<input class="campo" id="sito-url" inputmode="url" placeholder="https://"></label>
