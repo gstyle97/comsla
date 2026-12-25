@@ -64,6 +64,15 @@ nav{display:flex;flex-direction:column;gap:6px;min-height:0}
 .snuvola{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}.snuvola small{color:#6b7280;font-size:12px}
 .stat details{margin:4px 0}.stat summary{cursor:pointer;font-weight:600}
 @media (max-width:800px){.stat{grid-template-columns:1fr}}
+.lab-palco{background:#0f172a;color:#fff;border-radius:16px;padding:22px;text-align:center;margin:10px 0}
+.lab-parola{font-size:64px;font-weight:800;line-height:1.1}
+.lab-stato{font-size:20px;margin-top:8px;min-height:28px}
+.lab-lista{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.lab-lista span{padding:4px 10px;border-radius:999px;background:#eef2f7;font-size:14px}
+.lab-lista span.meta{background:#fef3c7}.lab-lista span.ok{background:#dcfce7}
+.lab-lista small{color:#6b7280}
+.avviso-lab{background:#fef3c7;padding:10px 14px;border-radius:10px}
+.tile.lab-grande{font-size:2.2em}
 .tile .due{display:flex;flex-direction:column;align-items:center;gap:2px}
 .tile .due small{font-size:.52em;font-weight:500;opacity:.75;line-height:1.1}
 .tile.speciale{background:#e7f0ff;border-color:var(--blue);color:var(--blue)}
@@ -304,7 +313,7 @@ const TESTI = {
   erCamNessuna:'Non trovo nessuna webcam. Controlla che sia collegata, che sul portatile non sia spenta con un tasto o coperta da uno sportellino, e che Windows la veda (app Fotocamera). Se ce ne sono più di una, scegli quella giusta in Impostazioni › Webcam da usare.',
   erCamOccupata:'La webcam è usata da un altro programma (Teams, Zoom, Skype, WhatsApp, Gameface, app Fotocamera…). Chiudi gli altri programmi e premi Riprova. Se non basta, riavvia il computer.',
   erCamBrowser:'Qui il browser non dà accesso alla webcam. Apri https://gstyle97.github.io/comsla con Google Chrome o Microsoft Edge (non da un file sul computer e non dall\'anteprima della chat).', installa:'Installa come app', salvAuto:'Le impostazioni e le frasi si salvano da sole su questo computer.',
-  c_tabella:'Tabella', stTitolo:'Statistiche d\'uso', stNota:'{n} frasi dette in {g} (in media {m} al giorno), dal {d}. I conti restano solo su questo dispositivo.', stGiorni:'Ultimi 14 giorni', stSezioni:'Per sezione', stOre:'Momento della giornata', stMattina:'Mattina', stPomeriggio:'Pomeriggio', stSera:'Sera', stNotte:'Notte', stFrasi:'Le 25 frasi più dette', stParole:'Parole più usate nelle frasi composte', stParoleNo:'Ancora nessuna frase composta con Componi, Parole o Tastiera.', stMai:'Frasi pronte mai dette', stMaiNota:'Sono le candidate da spostare in fondo o da togliere.', stVuoto:'Ancora niente da mostrare: le statistiche partono dalla prima frase detta.', stCsv:'Scarica (Excel)', stAzzera:'Azzera', stAzzeraChiedi:'Cancellare tutte le statistiche?', c_aiuto:'AIUTO', c_cura:'Respiro e cura', c_modelli:'Domande e modelli', c_casa:'Casa e telefono', tmpOra:'ORA', tmpPrima:'PRIMA', tmpDopo:'DOPO', tmpLab:'tempo', s_layout:'Componi: disposizione', c_componi:'Componi', compScegliVerbo:'Scegli un\'azione qui sopra: qui compariranno le parole per completare la frase.', compAltri:'Altre ▶', compRicomincia:'Ricomincia', o_righe:'A righe', o_colonne:'A colonne', s_genere:'Chi usa ComSLA è', o_donna:'Donna', o_uomo:'Uomo', c_rapide:'Rapide', c_bisogni:'Bisogni', c_salute:'Salute', c_sentimenti:'Sentimenti', c_persone:'Persone', c_parole:'Parole', c_tastiera:'Tastiera', c_internet:'Internet', c_tv:'TV', c_mie:'Le mie frasi',
+  c_tabella:'Tabella', c_labiale:'Ascoltami', labTitolo:'Ascoltami: addestramento', stTitolo:'Statistiche d\'uso', stNota:'{n} frasi dette in {g} (in media {m} al giorno), dal {d}. I conti restano solo su questo dispositivo.', stGiorni:'Ultimi 14 giorni', stSezioni:'Per sezione', stOre:'Momento della giornata', stMattina:'Mattina', stPomeriggio:'Pomeriggio', stSera:'Sera', stNotte:'Notte', stFrasi:'Le 25 frasi più dette', stParole:'Parole più usate nelle frasi composte', stParoleNo:'Ancora nessuna frase composta con Componi, Parole o Tastiera.', stMai:'Frasi pronte mai dette', stMaiNota:'Sono le candidate da spostare in fondo o da togliere.', stVuoto:'Ancora niente da mostrare: le statistiche partono dalla prima frase detta.', stCsv:'Scarica (Excel)', stAzzera:'Azzera', stAzzeraChiedi:'Cancellare tutte le statistiche?', c_aiuto:'AIUTO', c_cura:'Respiro e cura', c_modelli:'Domande e modelli', c_casa:'Casa e telefono', tmpOra:'ORA', tmpPrima:'PRIMA', tmpDopo:'DOPO', tmpLab:'tempo', s_layout:'Componi: disposizione', c_componi:'Componi', compScegliVerbo:'Scegli un\'azione qui sopra: qui compariranno le parole per completare la frase.', compAltri:'Altre ▶', compRicomincia:'Ricomincia', o_righe:'A righe', o_colonne:'A colonne', s_genere:'Chi usa ComSLA è', o_donna:'Donna', o_uomo:'Uomo', c_rapide:'Rapide', c_bisogni:'Bisogni', c_salute:'Salute', c_sentimenti:'Sentimenti', c_persone:'Persone', c_parole:'Parole', c_tastiera:'Tastiera', c_internet:'Internet', c_tv:'TV', c_mie:'Le mie frasi',
   comunita:'<b>ComSLA è un progetto gratuito e senza scopo di lucro</b>, nato per una mamma con la SLA. Chiediamo l\'aiuto della comunità per <b>farlo conoscere</b> a chi ne ha bisogno e per <b>migliorarlo</b>: segnalazioni, idee, traduzioni e codice sono benvenuti su <a href="{url}" target="_blank" rel="noopener">{url}</a>.',
   info:'Informazioni', infoTitolo:'Informazioni su ComSLA',
   infoTesto:'ComSLA non è un dispositivo medico. Per usare tutto il computer con la testa (siti, social, video) si può affiancare un programma gratuito che muove il mouse con il viso, per esempio Project Gameface di Google: in quel caso ComSLA va usato con «Usa solo il mouse», perché la webcam può essere usata da un solo programma alla volta.',
@@ -361,7 +370,7 @@ const TESTI = {
   erCamNessuna:'Não encontro nenhuma webcam. Verifica que está ligada, que no portátil não está desligada por uma tecla ou tapada, e que o Windows a vê (aplicação Câmara). Se houver mais do que uma, escolhe a certa em Definições › Webcam a usar.',
   erCamOccupata:'A webcam está a ser usada por outro programa (Teams, Zoom, Skype, WhatsApp, Gameface, aplicação Câmara…). Fecha os outros programas e carrega em Tentar de novo. Se não chegar, reinicia o computador.',
   erCamBrowser:'Aqui o navegador não dá acesso à webcam. Abre https://gstyle97.github.io/comsla no Google Chrome ou Microsoft Edge (não a partir de um ficheiro no computador nem da pré-visualização do chat).', installa:'Instalar como app', salvAuto:'As definições e as frases guardam-se sozinhas neste computador.',
-  c_tabella:'Tabela', stTitolo:'Estatísticas de uso', stNota:'{n} frases ditas em {g} (em média {m} por dia), desde {d}. Os dados ficam só neste dispositivo.', stGiorni:'Últimos 14 dias', stSezioni:'Por secção', stOre:'Altura do dia', stMattina:'Manhã', stPomeriggio:'Tarde', stSera:'Noite', stNotte:'Madrugada', stFrasi:'As 25 frases mais ditas', stParole:'Palavras mais usadas nas frases compostas', stParoleNo:'Ainda nenhuma frase composta com Compor, Palavras ou Teclado.', stMai:'Frases prontas nunca ditas', stMaiNota:'São as candidatas a passar para o fim ou a retirar.', stVuoto:'Ainda nada para mostrar: as estatísticas começam na primeira frase dita.', stCsv:'Descarregar (Excel)', stAzzera:'Apagar', stAzzeraChiedi:'Apagar todas as estatísticas?', c_aiuto:'AJUDA', c_cura:'Respiração e cuidados', c_modelli:'Perguntas e modelos', c_casa:'Casa e telefone', tmpOra:'AGORA', tmpPrima:'ANTES', tmpDopo:'DEPOIS', tmpLab:'tempo', s_layout:'Compor: disposição', c_componi:'Compor', compScegliVerbo:'Escolhe uma ação aqui em cima: aqui aparecem as palavras para completar a frase.', compAltri:'Mais ▶', compRicomincia:'Recomeçar', o_righe:'Em linhas', o_colonne:'Em colunas', s_genere:'Quem usa o ComSLA é', o_donna:'Mulher', o_uomo:'Homem', c_rapide:'Rápidas', c_bisogni:'Necessidades', c_salute:'Saúde', c_sentimenti:'Sentimentos', c_persone:'Pessoas', c_parole:'Palavras', c_tastiera:'Teclado', c_internet:'Internet', c_tv:'TV', c_mie:'As minhas frases',
+  c_tabella:'Tabela', c_labiale:'Ouve-me', labTitolo:'Ouve-me: treino', stTitolo:'Estatísticas de uso', stNota:'{n} frases ditas em {g} (em média {m} por dia), desde {d}. Os dados ficam só neste dispositivo.', stGiorni:'Últimos 14 dias', stSezioni:'Por secção', stOre:'Altura do dia', stMattina:'Manhã', stPomeriggio:'Tarde', stSera:'Noite', stNotte:'Madrugada', stFrasi:'As 25 frases mais ditas', stParole:'Palavras mais usadas nas frases compostas', stParoleNo:'Ainda nenhuma frase composta com Compor, Palavras ou Teclado.', stMai:'Frases prontas nunca ditas', stMaiNota:'São as candidatas a passar para o fim ou a retirar.', stVuoto:'Ainda nada para mostrar: as estatísticas começam na primeira frase dita.', stCsv:'Descarregar (Excel)', stAzzera:'Apagar', stAzzeraChiedi:'Apagar todas as estatísticas?', c_aiuto:'AJUDA', c_cura:'Respiração e cuidados', c_modelli:'Perguntas e modelos', c_casa:'Casa e telefone', tmpOra:'AGORA', tmpPrima:'ANTES', tmpDopo:'DEPOIS', tmpLab:'tempo', s_layout:'Compor: disposição', c_componi:'Compor', compScegliVerbo:'Escolhe uma ação aqui em cima: aqui aparecem as palavras para completar a frase.', compAltri:'Mais ▶', compRicomincia:'Recomeçar', o_righe:'Em linhas', o_colonne:'Em colunas', s_genere:'Quem usa o ComSLA é', o_donna:'Mulher', o_uomo:'Homem', c_rapide:'Rápidas', c_bisogni:'Necessidades', c_salute:'Saúde', c_sentimenti:'Sentimentos', c_persone:'Pessoas', c_parole:'Palavras', c_tastiera:'Teclado', c_internet:'Internet', c_tv:'TV', c_mie:'As minhas frases',
   comunita:'<b>O ComSLA é um projeto gratuito e sem fins lucrativos</b>, nascido para uma mãe com ELA. Pedimos a ajuda da comunidade para o <b>dar a conhecer</b> a quem precisa e para o <b>melhorar</b>: sugestões, ideias, traduções e código são bem-vindos em <a href="{url}" target="_blank" rel="noopener">{url}</a>.',
   info:'Informações', infoTitolo:'Sobre o ComSLA',
   infoTesto:'O ComSLA não é um dispositivo médico. Para usar todo o computador com a cabeça (sites, redes sociais, vídeos) pode-se juntar um programa gratuito que move o rato com o rosto, por exemplo o Project Gameface da Google: nesse caso o ComSLA deve ser usado com «Usar só o rato», porque a webcam só pode ser usada por um programa de cada vez.',
@@ -381,6 +390,7 @@ const TESTI = {
 const CATEGORIE = [
   {id:'tabella', c:'#d6336c', tipo:'frase', cols:5, rows:5},
   {id:'cura', c:'#0e7490', tipo:'frase'},
+  {id:'labiale', c:'#be185d', tipo:'labiale'},
   {id:'componi', c:'#ca8a04', tipo:'componi'},
   {id:'modelli', c:'#a16207', tipo:'frase'},
   {id:'rapide', c:'#1f8a4c', tipo:'frase'},
@@ -627,7 +637,7 @@ function sbloccaVoce(){
 }
 ['pointerdown','touchend','keydown'].forEach(ev => document.addEventListener(ev, sbloccaVoce, {capture:true, passive:true}));
 // Controllo della voce: mostra cosa succede davvero sul dispositivo (da fotografare e inviare se non funziona)
-const VERSIONE_APP = '2026-12-18 statistiche';
+const VERSIONE_APP = '2026-12-25 ascoltami';
 function diagnosiVoce(){
   const ss = window.speechSynthesis;
   const tutte = ss ? ss.getVoices() : [];
@@ -747,6 +757,7 @@ function render(){
   if(cat.tipo === 'tv'){ renderTv(cat); return; }
   if(cat.tipo === 'componi'){ renderComponi(cat); return; }
   if(cat.tipo === 'siti'){ renderSiti(cat); return; }
+  if(cat.tipo === 'labiale'){ renderLabiale(cat); return; }
   const elenco = vociCategoria(cat);
   const speciali = [];
   if(cat.id === 'mie'){
@@ -1558,6 +1569,7 @@ function modaleImp(){
       <button class="tile" data-act="voce-diagnosi">${esc(T('provaVoce'))}</button>
       <button class="tile" data-act="sezioni">${esc(T('sezioni'))}</button>
       <button class="tile" data-act="statistiche">${esc(T('stTitolo'))}</button>
+      <button class="tile" data-act="labiale">${esc(T('labTitolo'))}</button>
       <button class="tile" data-act="info">${esc(T('info'))}</button>
       <button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button>
     </div>`);
@@ -1628,6 +1640,256 @@ function statCsv(){
   const righe = [['frase','volte','sezione','ultima volta']].concat(Object.values(st.f).sort((a,b) => b.n - a.n).map(r => [r.t, r.n, r.c ? T('c_'+r.c) : '', r.u ? new Date(r.u).toLocaleString('it-IT') : '']));
   const csv = '\ufeff' + righe.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\r\n');
   const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); l.download = 'statistiche-comsla-' + oggiStat() + '.csv'; l.click();
+}
+
+
+/* ================= ASCOLTAMI: labiale + voce, addestrato sulla persona =================
+   Ogni parola si registra 3 volte: ComSLA salva il movimento della bocca (dalla webcam, già accesa)
+   e, se c'è internet, quello che il riconoscimento vocale di Chrome ha capito. Per riconoscere una
+   parola confronta il nuovo movimento con quelli registrati e propone le 3 più probabili. */
+const LT = (it, pt) => imp.lingua === 'pt' ? pt : it;
+const LAB_BS = ['jawOpen','jawLeft','jawRight','jawForward','mouthClose','mouthFunnel','mouthPucker','mouthLeft','mouthRight',
+  'mouthSmileLeft','mouthSmileRight','mouthFrownLeft','mouthFrownRight','mouthDimpleLeft','mouthDimpleRight','mouthStretchLeft',
+  'mouthStretchRight','mouthRollLower','mouthRollUpper','mouthShrugLower','mouthShrugUpper','mouthPressLeft','mouthPressRight',
+  'mouthLowerDownLeft','mouthLowerDownRight','mouthUpperUpLeft','mouthUpperUpRight','cheekPuff'];
+const LAB_PAROLE = {
+ it: ['Sì|Sì','No|No','Acqua|Voglio l\'acqua','Bere|Voglio bere','Bagno|Devo andare in bagno','Fame|Ho fame','Sete|Ho sete',
+  'Freddo|Ho freddo','Caldo|Ho caldo','Dolore|Ho dolore','Aiuto|Aiuto!','Grazie|Grazie','Basta|Basta','Ancora|Ancora','Aspetta|Aspetta',
+  'Letto|Voglio andare a letto','Alzare|Mi voglio alzare','Sedere|Mi voglio sedere','Sdraiare|Mi voglio sdraiare','Girami|Girami',
+  'Coperta|Mi metti la coperta','Cuscino|Sistemami il cuscino','Maschera|Sistemami la maschera','Saliva|Ho la saliva in bocca',
+  'Tosse|Ho la tosse','Occhiali|Mi dai gli occhiali','Telefono|Mi accendi il telefono','Televisione|Accendi la televisione',
+  'Luce|Accendi la luce','Finestra|Apri la finestra','Medicine|Mi dai le medicine','Sciroppo|Mi dai lo sciroppo',
+  'Dottore|Chiama il dottore','Enzo|Chiama Enzo','Marta|Chiama Marta','Mattia|Dov\'è Mattia?','Antonio|Chiama Antonio',
+  'Mangiare|Voglio mangiare','Pastina|Voglio mangiare la pastina','Frutta|Voglio la frutta','Yogurt|Voglio lo yogurt',
+  'Naso|Toccami il naso','Viso|Toccami il viso','Gambe|Sistemami le gambe','Piedi|Ho i piedi freddi','Testa|Sistemami la testa',
+  'Schiena|Grattami la schiena','Sudore|Sto sudando, asciugami il sudore','Dormire|Voglio dormire','Ti voglio bene|Ti voglio bene'],
+ pt: ['Sim|Sim','Não|Não','Água|Quero água','Beber|Quero beber','Casa de banho|Tenho de ir à casa de banho','Fome|Tenho fome',
+  'Sede|Tenho sede','Frio|Tenho frio','Calor|Tenho calor','Dor|Tenho dores','Ajuda|Ajuda!','Obrigada|Obrigada','Chega|Chega',
+  'Mais|Mais','Espera|Espera','Cama|Quero ir para a cama','Levantar|Quero levantar-me','Sentar|Quero sentar-me',
+  'Deitar|Quero deitar-me','Vira-me|Vira-me','Cobertor|Põe-me o cobertor','Almofada|Ajeita-me a almofada',
+  'Máscara|Ajeita-me a máscara','Saliva|Tenho saliva na boca','Tosse|Tenho tosse','Óculos|Dás-me os óculos',
+  'Telefone|Ligas-me o telefone','Televisão|Liga a televisão','Luz|Acende a luz','Janela|Abre a janela',
+  'Medicamentos|Dás-me os medicamentos','Xarope|Dás-me o xarope','Médico|Chama o médico','Enzo|Chama o Enzo',
+  'Marta|Chama a Marta','Mattia|Onde está o Mattia?','Antonio|Chama o Antonio','Comer|Quero comer','Massinha|Quero comer massinha',
+  'Fruta|Quero fruta','Iogurte|Quero um iogurte','Nariz|Toca-me no nariz','Cara|Toca-me na cara','Pernas|Ajeita-me as pernas',
+  'Pés|Tenho os pés frios','Cabeça|Ajeita-me a cabeça','Costas|Coça-me as costas','Suor|Estou a suar, seca-me o suor',
+  'Dormir|Quero dormir','Gosto muito de ti|Gosto muito de ti']
+};
+const LAB_N = 3, LAB_MAX = 8, LAB_DUR = 2200;
+let lab = null;
+try{ lab = JSON.parse(localStorage.getItem('comsla_labbra') || 'null'); }catch(e){}
+function labNuovo(voci){ return {v:1, lingua:imp.lingua, voci: voci.map((x,i) => { const [p,f] = x.split('|'); return {id:'w'+i+'_'+Date.now().toString(36), p, f: f || p, c:[]}; })}; }
+if(!lab || !lab.voci) lab = labNuovo(LAB_PAROLE[imp.lingua] || LAB_PAROLE.it);
+function labSalva(){ try{ localStorage.setItem('comsla_labbra', JSON.stringify(lab)); }catch(e){ avviso(LT('Memoria piena: cancella qualche registrazione.', 'Memória cheia: apaga algumas gravações.')); } }
+const labPronte = () => lab.voci.filter(v => v.c.length >= 2);
+
+// ---- registrazione di un campione (bocca + voce) ----
+const REC = {on:false, frames:[], t0:0, ultimo:0};
+function labFrame(bs){
+  const ora = performance.now();
+  if(ora - REC.ultimo < 45) return;
+  REC.ultimo = ora;
+  const m = {}; bs.forEach(c => m[c.categoryName] = c.score);
+  REC.frames.push(LAB_BS.map(n => String.fromCharCode(48 + Math.round(Math.min(1, m[n] || 0) * 60))).join(''));
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function labRegistra(){
+  return new Promise(ok => {
+    if(!landmarker || !stream){ ok(null); return; }
+    let alt = [], fine = false, rec = null;
+    if(SR && navigator.onLine){
+      try{ rec = new SR(); rec.lang = VOCE_LANG[imp.lingua]; rec.interimResults = false; rec.maxAlternatives = 5; rec.continuous = false;
+        rec.onresult = e => { for(const r of e.results) for(let i = 0; i < r.length; i++) alt.push(r[i].transcript); };
+        rec.onerror = () => {}; rec.start(); }catch(e){ rec = null; }
+    }
+    bip(988, 0.07, 0.12);
+    REC.frames = []; REC.ultimo = 0; REC.on = true;
+    setTimeout(() => {
+      REC.on = false; bip(660, 0.06, 0.1);
+      const frames = REC.frames.slice();
+      const chiudi = () => { if(fine) return; fine = true; ok({f: frames.join('.'), a: alt.slice(0, 5)}); };
+      if(rec){ try{ rec.stop(); }catch(e){} setTimeout(chiudi, 1200); rec.onend = () => setTimeout(chiudi, 50); } else chiudi();
+    }, LAB_DUR);
+  });
+}
+
+// ---- confronto ----
+function labDecodifica(s){
+  const fr = s.split('.').filter(Boolean).map(x => Array.from(x, ch => (ch.charCodeAt(0) - 48) / 60));
+  if(fr.length < 3) return [];
+  // tiene solo il tratto in cui la bocca si muove davvero
+  const en = fr.map((f, i) => i ? f.reduce((a, v, k) => a + Math.abs(v - fr[i-1][k]), 0) : 0);
+  const mx = Math.max(...en), soglia = mx * 0.18;
+  let a = en.findIndex(e => e > soglia), b = en.length - 1 - [...en].reverse().findIndex(e => e > soglia);
+  if(a < 0){ a = 0; b = fr.length - 1; }
+  a = Math.max(0, a - 2); b = Math.min(fr.length - 1, b + 2);
+  let seq = fr.slice(a, b + 1);
+  // toglie la posizione di riposo della bocca (che con la malattia cambia) e dimezza i fotogrammi
+  const media = LAB_BS.map((_, k) => seq.reduce((s, f) => s + f[k], 0) / seq.length);
+  seq = seq.filter((_, i) => i % 2 === 0).map(f => f.map((v, k) => v - media[k]));
+  return seq;
+}
+function dtw(A, B){
+  const n = A.length, m = B.length; if(!n || !m) return Infinity;
+  const w = Math.max(6, Math.abs(n - m) + 4);
+  let prev = new Float64Array(m + 1).fill(Infinity), cur = new Float64Array(m + 1);
+  prev[0] = 0;
+  for(let i = 1; i <= n; i++){
+    cur.fill(Infinity);
+    const j0 = Math.max(1, Math.round(i * m / n) - w), j1 = Math.min(m, Math.round(i * m / n) + w);
+    for(let j = j0; j <= j1; j++){
+      let d = 0; const x = A[i-1], y = B[j-1];
+      for(let k = 0; k < x.length; k++){ const t = x[k] - y[k]; d += t * t; }
+      cur[j] = Math.sqrt(d) + Math.min(prev[j], prev[j-1], cur[j-1]);
+    }
+    [prev, cur] = [cur, prev];
+  }
+  return prev[m] / (n + m);
+}
+const normTesto = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+function somiglia(a, b){
+  a = normTesto(a); b = normTesto(b); if(!a || !b) return 0;
+  if(a === b) return 1;
+  if((' ' + a + ' ').includes(' ' + b + ' ') || (' ' + b + ' ').includes(' ' + a + ' ')) return 0.9;
+  const n = a.length, m = b.length, d = Array.from({length: n + 1}, (_, i) => [i]);
+  for(let j = 1; j <= m; j++) d[0][j] = j;
+  for(let i = 1; i <= n; i++) for(let j = 1; j <= m; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return Math.max(0, 1 - d[n][m] / Math.max(n, m));
+}
+// restituisce le parole ordinate dalla più probabile; esclude un campione (per la stima della precisione)
+function labRiconosci(camp, escludi, soloBocca){
+  const q = labDecodifica(camp.f);
+  const voci = labPronte();
+  if(!voci.length) return [];
+  const dist = voci.map(v => { let best = Infinity; v.c.forEach(c => { if(c === escludi) return; if(!c._s) c._s = labDecodifica(c.f); best = Math.min(best, dtw(q, c._s)); }); return best; });
+  const dmin = Math.min(...dist.filter(isFinite));
+  const alt = soloBocca ? [] : (camp.a || []);
+  return voci.map((v, i) => {
+    const bocca = isFinite(dist[i]) && q.length ? Math.exp(-(dist[i] - dmin) / (dmin * 0.35 + 1e-6)) : 0;
+    let voce = 0;
+    if(alt.length){
+      const rif = [v.p, v.f].concat(...v.c.filter(c => c !== escludi).map(c => c.a || []));
+      alt.forEach((x, r) => rif.forEach(y => { voce = Math.max(voce, somiglia(x, y) * (1 - r * 0.08)); }));
+    }
+    const tot = alt.length ? (q.length ? 0.5 * bocca + 0.5 * voce : voce) : bocca;
+    return {v, tot, bocca, voce};
+  }).sort((a, b) => b.tot - a.tot);
+}
+function labStima(){
+  let n = 0, t1 = 0, t3 = 0, b1 = 0;
+  labPronte().forEach(v => v.c.forEach(c => {
+    const r = labRiconosci(c, c); if(!r.length) return;
+    n++; const pos = r.findIndex(x => x.v === v);
+    if(pos === 0) t1++; if(pos >= 0 && pos < 3) t3++;
+    const rb = labRiconosci(c, c, true); if(rb[0] && rb[0].v === v) b1++;
+  }));
+  return {n, t1, t3, b1};
+}
+
+// ---- finestra di addestramento (si usa con il mouse) ----
+let labSess = null;
+function modaleLabiale(msgExtra){
+  const pronte = lab.voci.filter(v => v.c.length >= LAB_N).length, tot = lab.voci.length;
+  const mancano = lab.voci.reduce((s, v) => s + Math.max(0, LAB_N - v.c.length), 0);
+  apriModale(`<h2>${LT('Ascoltami: addestramento', 'Ouve-me: treino')}</h2>
+    <p>${LT(`Tua madre ripete ogni parola ${LAB_N} volte, quando sente il bip. ComSLA impara il movimento delle sue labbra e, se c'è internet, anche il suono. <b>${pronte} parole su ${tot} pronte</b>, mancano ${mancano} registrazioni (circa ${Math.ceil(mancano * 4.5 / 60)} minuti).`,
+      `A pessoa repete cada palavra ${LAB_N} vezes, quando ouve o bip. O ComSLA aprende o movimento dos lábios e, com internet, também o som. <b>${pronte} de ${tot} palavras prontas</b>, faltam ${mancano} gravações (cerca de ${Math.ceil(mancano * 4.5 / 60)} minutos).`)}</p>
+    ${(!landmarker || !stream) ? `<p class="avviso-lab">${LT('Prima avvia ComSLA con la webcam: senza webcam non può vedere le labbra.', 'Primeiro inicia o ComSLA com a webcam.')}</p>` : ''}
+    ${msgExtra ? `<p class="avviso-lab">${msgExtra}</p>` : ''}
+    <div class="lab-palco" id="lab-palco"><div class="lab-parola" id="lab-parola">${LT('Pronto', 'Pronto')}</div><div class="lab-stato" id="lab-stato">${LT('Premi «Inizia» e metti tua madre davanti alla webcam.', 'Carrega em «Começar».')}</div></div>
+    <div class="lab-lista">${lab.voci.map(v => `<span class="${v.c.length >= LAB_N ? 'ok' : v.c.length ? 'meta' : ''}" title="${esc(v.f)}">${esc(v.p)} <small>${v.c.length}</small></span>`).join('')}</div>
+    <div class="azioni">
+      <button class="tile speciale" data-act="lab-inizia">${LT('Inizia / continua', 'Começar / continuar')}</button>
+      <button class="tile" data-act="lab-pausa">${LT('Pausa', 'Pausa')}</button>
+      <button class="tile" data-act="lab-verifica">${LT('Test (10 parole)', 'Teste (10 palavras)')}</button>
+      <button class="tile" data-act="lab-stima">${LT('Precisione stimata', 'Precisão estimada')}</button>
+      <button class="tile" data-act="lab-piuusate">${LT('Usa le 50 frasi più dette', 'Usar as 50 frases mais ditas')}</button>
+      <button class="tile" data-act="lab-cancella">${LT('Cancella tutto', 'Apagar tudo')}</button>
+      <button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button>
+    </div>`);
+}
+const labUI = (parola, stato) => { const p = $('lab-parola'), s = $('lab-stato'); if(p && parola !== null) p.textContent = parola; if(s && stato !== null) s.innerHTML = stato; };
+async function labSessione(){
+  if(!landmarker || !stream){ modaleLabiale(); return; }
+  if(labSess) return;
+  labSess = {stop:false};
+  // un giro alla volta su tutte le parole: così le 3 ripetizioni vengono in momenti diversi
+  for(let giro = 0; giro < LAB_N && !labSess.stop; giro++){
+    for(const v of lab.voci){
+      if(labSess.stop) break;
+      if(v.c.length > giro) continue;
+      labUI(v.p, LT(`Leggi la parola. Dilla al bip. <small>(${v.c.length + 1}ª volta)</small>`, `Diz a palavra ao bip. <small>(${v.c.length + 1}.ª vez)</small>`));
+      await new Promise(r => setTimeout(r, 1300));
+      if(labSess.stop) break;
+      labUI(null, LT('<b>Ora!</b>', '<b>Agora!</b>'));
+      const c = await labRegistra();
+      if(!c || c.f.split('.').length < 10){ labUI(null, LT('Il viso non si vede bene: riprovo.', 'Não vejo bem a cara.')); await new Promise(r => setTimeout(r, 1200)); continue; }
+      v.c.push(c); labSalva();
+      labUI(null, '✓' + (c.a.length ? ` <small>${LT('ho sentito', 'ouvi')}: «${esc(c.a[0])}»</small>` : ''));
+      await new Promise(r => setTimeout(r, 700));
+    }
+  }
+  const finito = !labSess.stop; labSess = null;
+  modaleLabiale(finito ? LT('Addestramento completo. Ora fai il Test.', 'Treino completo. Agora faz o Teste.') : '');
+}
+async function labVerifica(){
+  if(!landmarker || !stream){ modaleLabiale(); return; }
+  const pronte = labPronte(); if(pronte.length < 3){ modaleLabiale(LT('Prima registra almeno qualche parola.', 'Primeiro grava algumas palavras.')); return; }
+  if(labSess) return; labSess = {stop:false};
+  const scelte = pronte.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+  let t1 = 0, t3 = 0, n = 0; const righe = [];
+  for(const v of scelte){
+    if(labSess.stop) break;
+    labUI(v.p, LT('Test: dilla al bip.', 'Teste: diz ao bip.'));
+    await new Promise(r => setTimeout(r, 1300));
+    const c = await labRegistra(); if(!c) break;
+    const r = labRiconosci(c); const pos = r.findIndex(x => x.v === v);
+    n++; if(pos === 0) t1++; if(pos >= 0 && pos < 3) t3++;
+    righe.push(`${esc(v.p)} → ${r.slice(0, 3).map(x => esc(x.v.p)).join(', ')} ${pos === 0 ? '✓' : pos > 0 && pos < 3 ? '≈' : '✗'}`);
+    labUI(null, righe[righe.length - 1]);
+    // la registrazione del test diventa un campione in più: ComSLA impara anche dalle prove
+    if(v.c.length < LAB_MAX){ v.c.push(c); labSalva(); }
+    await new Promise(r => setTimeout(r, 900));
+  }
+  labSess = null;
+  modaleLabiale(LT(`Test: <b>${t1} su ${n}</b> indovinate al primo colpo, <b>${t3} su ${n}</b> tra le prime 3.<br><small>${righe.join('<br>')}</small>`,
+    `Teste: <b>${t1} de ${n}</b> à primeira, <b>${t3} de ${n}</b> entre as 3 primeiras.<br><small>${righe.join('<br>')}</small>`));
+}
+
+// ---- uso quotidiano: sezione «Ascoltami» ----
+let labProposte = [], labUltimo = null, labAscolta = false;
+function renderLabiale(cat){
+  const g = $('griglia');
+  g.style.gridTemplateColumns = 'repeat(4,minmax(0,1fr))';
+  g.style.gridTemplateRows = 'repeat(2,minmax(0,1fr))';
+  const pronte = labPronte().length;
+  let html = `<button class="tile speciale lab-grande" data-act="lab-parlo" style="grid-column:span 2;--c:${cat.c}">${labAscolta ? LT('Ti ascolto…', 'Estou a ouvir…') : pronte ? LT('Ora parlo', 'Agora falo') : LT('Prima serve l\'addestramento (Impostazioni)', 'Primeiro é preciso o treino (Definições)')}</button>`;
+  for(let i = 0; i < 3; i++){
+    const x = labProposte[i];
+    html += x ? `<button class="tile" style="--c:${cat.c}" data-act="lab-scegli" data-i="${i}"><span class="due"><small>${esc(adattaGenere(x.v.f))}</small><span>${esc(x.v.p)}</span></span></button>` : '<div class="tile vuota"></div>';
+  }
+  html += labProposte.length ? `<button class="tile" data-act="lab-nessuna">${LT('Nessuna di queste', 'Nenhuma destas')}</button>` : '<div class="tile vuota"></div>';
+  html += '<div class="tile vuota"></div>';
+  g.innerHTML = html;
+  $('pagine').innerHTML = `<div class="info">${LT(`${pronte} parole imparate`, `${pronte} palavras aprendidas`)}</div>`;
+}
+async function labParlo(){
+  if(labAscolta || !labPronte().length) return;
+  if(!landmarker || !stream){ avviso(LT('Serve la webcam accesa.', 'É preciso a webcam ligada.')); return; }
+  labAscolta = true; labProposte = []; render();
+  await new Promise(r => setTimeout(r, 500));
+  const c = await labRegistra();
+  labAscolta = false;
+  if(!c){ render(); return; }
+  labUltimo = c; labProposte = labRiconosci(c).slice(0, 3); render();
+}
+function labScegli(i){
+  const x = labProposte[i]; if(!x) return;
+  const t = adattaGenere(x.v.f);
+  msg = t; mostraMsg(); parla(t); statFrase(t, 'labiale');
+  // la scelta confermata insegna a ComSLA: il campione va alla parola giusta
+  if(labUltimo){ x.v.c.push(labUltimo); if(x.v.c.length > LAB_MAX) x.v.c.splice(LAB_N, 1); labSalva(); }
+  labUltimo = null; labProposte = []; render();
 }
 
 /* ================= AZIONI ================= */
@@ -1759,6 +2021,22 @@ document.addEventListener('click', e => {
       <div class="azioni"><button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button></div>`); break;
     case 'sito': apriSito(el.dataset.u); break;
     case 'statistiche': modaleStatistiche(); break;
+    case 'labiale': modaleLabiale(); break;
+    case 'lab-inizia': labSessione(); break;
+    case 'lab-pausa': if(labSess){ labSess.stop = true; labUI(null, LT('In pausa', 'Em pausa')); } break;
+    case 'lab-verifica': labVerifica(); break;
+    case 'lab-stima': { labUI(LT('Calcolo…', 'A calcular…'), ''); setTimeout(() => { const r = labStima(); labUI(r.n ? `${Math.round(r.t1/r.n*100)}%` : '–', r.n ? LT(`Su ${r.n} registrazioni: <b>${Math.round(r.t1/r.n*100)}%</b> indovinate al primo colpo, <b>${Math.round(r.t3/r.n*100)}%</b> tra le prime 3. Solo con le labbra: ${Math.round(r.b1/r.n*100)}%.`, `Em ${r.n} gravações: <b>${Math.round(r.t1/r.n*100)}%</b> à primeira, <b>${Math.round(r.t3/r.n*100)}%</b> entre as 3 primeiras. Só com os lábios: ${Math.round(r.b1/r.n*100)}%.`) : LT('Servono almeno 2 registrazioni per parola.', 'São precisas pelo menos 2 gravações por palavra.')); }, 50); break; }
+    case 'lab-piuusate': {
+      const top = Object.values(st.f).filter(r => r.c !== 'labiale' && r.t.split(' ').length <= 5).sort((a,b) => b.n - a.n).slice(0, 50);
+      if(top.length < 20){ modaleLabiale(LT(`Le statistiche hanno solo ${top.length} frasi: per ora resta l'elenco di base. Riprova fra qualche settimana.`, `As estatísticas só têm ${top.length} frases.`)); break; }
+      if(!window.confirm(LT('Sostituire l\'elenco con le 50 frasi più dette? Le registrazioni delle parole che restano si tengono.', 'Substituir a lista pelas 50 frases mais ditas?'))) break;
+      const vecchie = new Map(lab.voci.map(v => [normTesto(v.f), v]));
+      lab.voci = top.map((r, i) => vecchie.get(normTesto(r.t)) || {id:'s'+i+'_'+Date.now().toString(36), p:r.t, f:r.t, c:[]});
+      labSalva(); modaleLabiale(); break; }
+    case 'lab-cancella': if(window.confirm(LT('Cancellare tutte le registrazioni?', 'Apagar todas as gravações?'))){ lab = labNuovo(LAB_PAROLE[imp.lingua] || LAB_PAROLE.it); labSalva(); modaleLabiale(); } break;
+    case 'lab-parlo': labParlo(); break;
+    case 'lab-scegli': labScegli(+el.dataset.i); break;
+    case 'lab-nessuna': labProposte = []; labUltimo = null; render(); break;
     case 'stat-csv': statCsv(); break;
     case 'stat-azzera': if(confirmaAzzera()){ st = statVuote(); salvaStat(); modaleStatistiche(); } break;
     case 'aggSito': apriModale(`<h2>${esc(T('aggSito').replace('+ ',''))}</h2>
@@ -2131,6 +2409,8 @@ function ciclo(){
   // occhi
   const bs = r.faceBlendshapes && r.faceBlendshapes[0] ? r.faceBlendshapes[0].categories : [];
   const val = n => (bs.find(c=>c.categoryName===n)||{score:0}).score;
+  if(REC.on) labFrame(bs);
+  if(REC.on || labSess){ chiusiDa = 0; aggiornaAnello(0); stato('visoOk'); return; }
   const l = val('eyeBlinkLeft'), d = val('eyeBlinkRight');
   const chiusi = imp.unOcchio ? Math.max(l,d) > imp.soglia : Math.min(l,d) > imp.soglia;
   stato(chiusi ? 'occhiChiusi' : 'visoOk');
