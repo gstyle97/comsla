@@ -442,7 +442,7 @@ const VOCI = {
     'Puliscimi il naso','Puliscimi la faccia','Puliscimi la bocca','Sistemami le gambe','Sistemami la maglietta','Sistemami i pantaloni',
     'Girami sul fianco destro','Girami sul fianco sinistro','Tirami su nel letto','Sistemami la testa','Sistemami il braccio','Sistemami la gamba','Ho il braccio addormentato','Ho un crampo','Massaggiami le gambe','Mi bruciano gli occhi','Mettimi le gocce negli occhi','Spostami i capelli dal viso','Piano, mi fai male',
     'Voglio acqua','Alzami le gambe','Alzami la testa','Grattami la fronte','Grattami gli occhi','Sistemami le mani','Aprimi le mani','Aprimi le gambe','Chiudimi le gambe','Sistemami i calzini','Mi fa caldo, toglimi i calzini','Ho freddo, sistemami le coperte',
-    'Voglio le cicche','Voglio che mi asciughi il sudore','Asciugami le labbra','Massaggiami','Mi dà fastidio'],
+    'Voglio le gocce','Voglio che mi asciughi il sudore','Asciugami le labbra','Massaggiami','Mi dà fastidio'],
   salute:['Ho dolore','Mi fa male qui','Mi manca il respiro','Controlla la maschera','Controlla il ventilatore','Ho la nausea',
     'Mi gira la testa','Sono stanca','Voglio la medicina','Chiama il dottore','Chiama l\'infermiera','Sto bene',
     'Non sto bene','Ho mal di testa','Mi fa male la schiena','Mi fanno male le gambe','Ho la bocca secca','Ho bisogno di tossire',
@@ -490,7 +490,7 @@ const VOCI = {
     'Limpa-me o nariz','Limpa-me a cara','Limpa-me a boca','Ajeita-me as pernas','Ajeita-me a camisola','Ajeita-me as calças',
     'Vira-me para o lado direito','Vira-me para o lado esquerdo','Puxa-me para cima na cama','Ajeita-me a cabeça','Ajeita-me o braço','Ajeita-me a perna','Tenho o braço dormente','Tenho uma cãibra','Massaja-me as pernas','Ardem-me os olhos','Põe-me as gotas nos olhos','Tira-me o cabelo da cara','Devagar, estás a magoar-me',
     'Quero água','Levanta-me as pernas','Levanta-me a cabeça','Coça-me a testa','Coça-me os olhos','Ajeita-me as mãos','Abre-me as mãos','Abre-me as pernas','Fecha-me as pernas','Ajeita-me as meias','Tenho calor, tira-me as meias','Tenho frio, ajeita-me os cobertores',
-    'Quero as pastilhas','Quero que me seques o suor','Seca-me os lábios','Faz-me uma massagem','Está a incomodar-me'],
+    'Quero as gotas','Quero que me seques o suor','Seca-me os lábios','Faz-me uma massagem','Está a incomodar-me'],
   salute:['Tenho dores','Dói-me aqui','Falta-me o ar','Verifica a máscara','Verifica o ventilador','Tenho náuseas',
     'Estou tonta','Estou cansada','Quero o medicamento','Chama o médico','Chama a enfermeira','Estou bem',
     'Não estou bem','Tenho dor de cabeça','Doem-me as costas','Doem-me as pernas','Tenho a boca seca','Preciso de tossir',
@@ -651,7 +651,7 @@ function sbloccaVoce(){
 }
 ['pointerdown','touchend','keydown'].forEach(ev => document.addEventListener(ev, sbloccaVoce, {capture:true, passive:true}));
 // Controllo della voce: mostra cosa succede davvero sul dispositivo (da fotografare e inviare se non funziona)
-const VERSIONE_APP = '2026-12-29 ascolto';
+const VERSIONE_APP = '2026-12-29 gocce';
 function diagnosiVoce(){
   const ss = window.speechSynthesis;
   const tutte = ss ? ss.getVoices() : [];
@@ -1956,11 +1956,11 @@ const LAB_SUE = {
  it: ['Acqua|Voglio acqua','Sì|Sì','No|No','Alzami le gambe','Alzami la testa','Sudore|Sto sudando','Asciugami il sudore|Voglio che mi asciughi il sudore',
   'Grattami la fronte','Grattami il naso','Grattami gli occhi','Gambe|Sistemami le gambe','Mani|Sistemami le mani','Aprimi le mani','Aprimi le gambe',
   'Chiudimi le gambe','Calzini|Sistemami i calzini','Via i calzini|Mi fa caldo, toglimi i calzini','Freddo|Ho freddo, sistemami le coperte',
-  'Cicche|Voglio le cicche','Asciugami le labbra','Massaggiami','Spegni la luce','Luce|Accendi la luce','Mi dà fastidio'],
+  'Cicche|Voglio le gocce','Asciugami le labbra','Massaggiami','Spegni la luce','Luce|Accendi la luce','Mi dà fastidio'],
  pt: ['Água|Quero água','Sim|Sim','Não|Não','Levanta-me as pernas','Levanta-me a cabeça','Suor|Estou a suar','Seca-me o suor|Quero que me seques o suor',
   'Coça-me a testa','Coça-me o nariz','Coça-me os olhos','Pernas|Ajeita-me as pernas','Mãos|Ajeita-me as mãos','Abre-me as mãos','Abre-me as pernas',
   'Fecha-me as pernas','Meias|Ajeita-me as meias','Tira as meias|Tenho calor, tira-me as meias','Frio|Tenho frio, ajeita-me os cobertores',
-  'Pastilhas|Quero as pastilhas','Seca-me os lábios','Faz-me uma massagem','Apaga a luz','Luz|Acende a luz','Está a incomodar-me']
+  'Gotas|Quero as gotas','Seca-me os lábios','Faz-me uma massagem','Apaga a luz','Luz|Acende a luz','Está a incomodar-me']
 };
 const LAB_TRAD = new Map();
 [LAB_PAROLE, LAB_SUE].forEach(src => src.it.forEach((x, i) => {
@@ -1983,6 +1983,10 @@ function labMettiSue(){
   lab.voci = prime.concat(lab.voci); lab.sue = 1; labSalva();
 }
 labMettiSue();
+// «cicche» sono le gocce: chi aveva già la frase di prima la ritrova corretta, con le sue registrazioni
+const LAB_CORR = {'voglio le cicche':'Voglio le gocce', 'quero as pastilhas':'Quero as gotas'};
+lab.voci.forEach(v => { const f = LAB_CORR[normTesto(v.f)]; if(f){ v.f = f; if(normTesto(v.p) === 'pastilhas') v.p = 'Gotas'; } });
+labSalva();
 
 /* ================= ASCOLTO PROLUNGATO: la voce vera, poi i significati =================
    Il microfono resta acceso per qualche ora; si salvano solo i momenti in cui c'è una voce (in IndexedDB,
@@ -2006,7 +2010,7 @@ VOX.pronto = new Promise(ok => {
     };
   }catch(e){ ok(false); }
 });
-function voxInMemoria(x){ const y = Object.assign({}, x, {audio: !!x.pcm}); delete y.pcm; y.nk = normTesto(y.f); VOX.clips.push(y); VOX.map.set(y.id, y); return y; }
+function voxInMemoria(x){ const y = Object.assign({}, x, {audio: !!x.pcm}); delete y.pcm; y.f = LAB_CORR[normTesto(y.f)] || y.f; y.nk = normTesto(y.f); VOX.clips.push(y); VOX.map.set(y.id, y); return y; }
 function voxTx(modo, fn){ return new Promise((ok, no) => { if(!VOX.db){ no(new Error('db')); return; } const t = VOX.db.transaction('clip', modo), r = fn(t.objectStore('clip')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error); }); }
 async function voxAggiungi(x){ const id = await voxTx('readwrite', s => s.add(x)); return voxInMemoria(Object.assign({id}, x)); }
 async function voxCambia(id, dati, viaAudio){
