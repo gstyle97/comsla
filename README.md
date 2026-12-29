@@ -29,6 +29,7 @@ Chiediamo l'aiuto della comunità per **farlo conoscere** a chi ne ha bisogno e 
 - **Telecomando TV Samsung** (Tizen, dal 2016): volume, canali, numeri, frecce, OK, spegnimento.
 - **Italiano e portoghese**.
 - **App installabile** e **funziona senza internet** dopo il primo avvio.
+- **Ascoltami e Ascolto prolungato**: ComSLA registra per qualche ora solo i momenti con una voce; chi conosce la persona scrive cosa voleva dire e da quegli esempi ComSLA impara a proporre la frase giusta, in italiano o portoghese. Le registrazioni dell'ascolto prolungato restano sul dispositivo.
 - **Privacy**: le immagini della webcam vengono elaborate solo sul computer e non vengono inviate da nessuna parte. Impostazioni e frasi restano nel browser.
 
 ## Come si usa

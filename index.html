@@ -73,6 +73,15 @@ nav{display:flex;flex-direction:column;gap:6px;min-height:0}
 .lab-lista small{color:#6b7280}
 .avviso-lab{background:#fef3c7;padding:10px 14px;border-radius:10px}
 .tile.lab-grande{font-size:2.2em}
+.vox-barra{height:12px;background:#334155;border-radius:6px;overflow:hidden;margin:10px 0}.vox-barra i{display:block;height:100%;width:2%;background:#22c55e}
+.vox-suoni,.vox-frasi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.vox-suoni .tile{height:60px;padding:0 22px;font-size:20px}
+.vox-suoni span{display:inline-flex;border-radius:999px;background:#eef2f7;overflow:hidden}
+.vox-suoni span button{border:0;background:none;font:inherit;font-size:17px;min-height:46px;min-width:46px;padding:0 12px;cursor:pointer}
+.vox-frase{font:inherit;font-size:18px;min-height:48px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.vox-frase.forse{border-color:var(--blue);background:#e7f0ff;font-weight:700}
+#vox-segnale{display:none;position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:700;background:#b91c1c;color:#fff;padding:4px 14px;border-radius:999px;font-size:15px;font-weight:700;pointer-events:none}
+#vox-segnale.vis{display:block}
 .tile .due{display:flex;flex-direction:column;align-items:center;gap:2px}
 .tile .due small{font-size:.52em;font-weight:500;opacity:.75;line-height:1.1}
 .tile.speciale{background:#e7f0ff;border-color:var(--blue);color:var(--blue)}
@@ -107,7 +116,7 @@ body.in-pausa #cur .dot{fill:rgba(156,163,175,.35);stroke-dasharray:6 5}
 .riga .val{font-size:22px;text-align:center;font-weight:700}
 .riga .tile{height:54px;font-size:28px;border-top-width:3px;padding:4px}
 .azioni{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
-.azioni .tile{flex:1;min-width:150px;height:72px;font-size:21px;border-top-width:3px}
+.azioni .tile{flex:1;min-width:150px;height:auto;min-height:72px;padding-top:6px;padding-bottom:6px;font-size:21px;border-top-width:3px}
 textarea{width:100%;font:inherit;font-size:26px;padding:12px;border-radius:12px;border:3px solid var(--line);min-height:110px}
 #avvio .finestra{max-width:900px}
 #avvio ol{font-size:20px;line-height:1.5}
@@ -265,6 +274,7 @@ body.parlando #cur{opacity:.4}
 </div></div>
 
 <input type="file" id="file-import" accept=".json,application/json" style="display:none">
+<input type="file" id="file-voce" accept="audio/*,video/mp4,.m4a,.ogg,.opus,.amr,.aac" multiple style="display:none">
 
 <script>
 {
@@ -430,7 +440,9 @@ const VOCI = {
     'Cambia canale','Alza il volume','Abbassa il volume','Passami il telefono',
     'Voglio mangiare','Sto sudando, asciugami il sudore','Grattami il naso','Grattami il viso','Grattami la testa','Grattami la schiena',
     'Puliscimi il naso','Puliscimi la faccia','Puliscimi la bocca','Sistemami le gambe','Sistemami la maglietta','Sistemami i pantaloni',
-    'Girami sul fianco destro','Girami sul fianco sinistro','Tirami su nel letto','Sistemami la testa','Sistemami il braccio','Sistemami la gamba','Ho il braccio addormentato','Ho un crampo','Massaggiami le gambe','Mi bruciano gli occhi','Mettimi le gocce negli occhi','Spostami i capelli dal viso','Piano, mi fai male'],
+    'Girami sul fianco destro','Girami sul fianco sinistro','Tirami su nel letto','Sistemami la testa','Sistemami il braccio','Sistemami la gamba','Ho il braccio addormentato','Ho un crampo','Massaggiami le gambe','Mi bruciano gli occhi','Mettimi le gocce negli occhi','Spostami i capelli dal viso','Piano, mi fai male',
+    'Voglio acqua','Alzami le gambe','Alzami la testa','Grattami la fronte','Grattami gli occhi','Sistemami le mani','Aprimi le mani','Aprimi le gambe','Chiudimi le gambe','Sistemami i calzini','Mi fa caldo, toglimi i calzini','Ho freddo, sistemami le coperte',
+    'Voglio le cicche','Voglio che mi asciughi il sudore','Asciugami le labbra','Massaggiami','Mi dà fastidio'],
   salute:['Ho dolore','Mi fa male qui','Mi manca il respiro','Controlla la maschera','Controlla il ventilatore','Ho la nausea',
     'Mi gira la testa','Sono stanca','Voglio la medicina','Chiama il dottore','Chiama l\'infermiera','Sto bene',
     'Non sto bene','Ho mal di testa','Mi fa male la schiena','Mi fanno male le gambe','Ho la bocca secca','Ho bisogno di tossire',
@@ -476,7 +488,9 @@ const VOCI = {
     'Muda de canal','Aumenta o volume','Baixa o volume','Dá-me o telefone',
     'Quero comer','Estou a suar, seca-me o suor','Coça-me o nariz','Coça-me a cara','Coça-me a cabeça','Coça-me as costas',
     'Limpa-me o nariz','Limpa-me a cara','Limpa-me a boca','Ajeita-me as pernas','Ajeita-me a camisola','Ajeita-me as calças',
-    'Vira-me para o lado direito','Vira-me para o lado esquerdo','Puxa-me para cima na cama','Ajeita-me a cabeça','Ajeita-me o braço','Ajeita-me a perna','Tenho o braço dormente','Tenho uma cãibra','Massaja-me as pernas','Ardem-me os olhos','Põe-me as gotas nos olhos','Tira-me o cabelo da cara','Devagar, estás a magoar-me'],
+    'Vira-me para o lado direito','Vira-me para o lado esquerdo','Puxa-me para cima na cama','Ajeita-me a cabeça','Ajeita-me o braço','Ajeita-me a perna','Tenho o braço dormente','Tenho uma cãibra','Massaja-me as pernas','Ardem-me os olhos','Põe-me as gotas nos olhos','Tira-me o cabelo da cara','Devagar, estás a magoar-me',
+    'Quero água','Levanta-me as pernas','Levanta-me a cabeça','Coça-me a testa','Coça-me os olhos','Ajeita-me as mãos','Abre-me as mãos','Abre-me as pernas','Fecha-me as pernas','Ajeita-me as meias','Tenho calor, tira-me as meias','Tenho frio, ajeita-me os cobertores',
+    'Quero as pastilhas','Quero que me seques o suor','Seca-me os lábios','Faz-me uma massagem','Está a incomodar-me'],
   salute:['Tenho dores','Dói-me aqui','Falta-me o ar','Verifica a máscara','Verifica o ventilador','Tenho náuseas',
     'Estou tonta','Estou cansada','Quero o medicamento','Chama o médico','Chama a enfermeira','Estou bem',
     'Não estou bem','Tenho dor de cabeça','Doem-me as costas','Doem-me as pernas','Tenho a boca seca','Preciso de tossir',
@@ -519,7 +533,7 @@ const TASTI_TV = [ // griglia 6x5 del telecomando: [etichetta, tasto Samsung]; n
 
 /* ================= STATO ================= */
 const PREDEF = {lingua:'it', gain:1.8, gainV:2.0, smooth:0.7, closeMs:700, soglia:0.5, modo:'occhi', dwellMs:1500, rate:0.95,
-  voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', sensPausa:'bassa', pausaDopoParla:true, smart:false, compExtra:{}, persExtra:{}, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:false, nascoste:['internet'], unOcchio:false, suono:true, avvioAuto:true, ultimoAvvio:'', ver:5};
+  voxSens:'media', voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', sensPausa:'bassa', pausaDopoParla:true, smart:false, compExtra:{}, persExtra:{}, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:false, nascoste:['internet'], unOcchio:false, suono:true, avvioAuto:true, ultimoAvvio:'', ver:5};
 let imp = JSON.parse(JSON.stringify(PREDEF));
 let mie = [];          // {testo, cat, tipo, lingua}
 let calSalvata = null; // ampiezze dei movimenti della testa
@@ -637,7 +651,7 @@ function sbloccaVoce(){
 }
 ['pointerdown','touchend','keydown'].forEach(ev => document.addEventListener(ev, sbloccaVoce, {capture:true, passive:true}));
 // Controllo della voce: mostra cosa succede davvero sul dispositivo (da fotografare e inviare se non funziona)
-const VERSIONE_APP = '2026-12-25 copia';
+const VERSIONE_APP = '2026-12-29 ascolto';
 function diagnosiVoce(){
   const ss = window.speechSynthesis;
   const tutte = ss ? ss.getVoices() : [];
@@ -696,6 +710,7 @@ function fineParla(){
 let actx = null;
 function bip(f=880, d=0.08, vol=0.15){
   try{
+    VOX.muto = Math.max(VOX.muto, Date.now() + d * 1000 + 300);
     actx = actx || new (window.AudioContext||window.webkitAudioContext)();
     const o = actx.createOscillator(), g = actx.createGain();
     o.frequency.value = f; g.gain.value = vol; o.connect(g); g.connect(actx.destination);
@@ -1503,7 +1518,7 @@ function ridisegnaTutto(){ caricaVoci(); applicaTesti(); renderNav(); render(); 
 
 /* ================= FINESTRE ================= */
 function apriModale(html){ $('modale-corpo').innerHTML = html; $('modale').classList.add('aperto'); }
-function chiudiModale(){ $('modale').classList.remove('aperto'); }
+function chiudiModale(){ voxZitto(); $('modale').classList.remove('aperto'); }
 let catNuova = 'mie', tipoNuova = 'frase';
 function modaleNuova(testo=''){
   apriModale(`<h2>${esc(T('nuovaTitolo'))}</h2>
@@ -1570,6 +1585,7 @@ function modaleImp(){
       <button class="tile" data-act="sezioni">${esc(T('sezioni'))}</button>
       <button class="tile" data-act="statistiche">${esc(T('stTitolo'))}</button>
       <button class="tile" data-act="labiale">${esc(T('labTitolo'))}</button>
+      <button class="tile" data-act="vox">${LT('Ascolto prolungato', 'Escuta prolongada')}</button>
       <button class="tile" data-act="info">${esc(T('info'))}</button>
       <button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button>
     </div>`);
@@ -1694,8 +1710,8 @@ let lab = null;
 try{ lab = JSON.parse(localStorage.getItem('comsla_labbra') || 'null'); }catch(e){}
 function labNuovo(voci){ return {v:1, lingua:imp.lingua, voci: voci.map((x,i) => { const [p,f] = x.split('|'); return {id:'w'+i+'_'+Date.now().toString(36), p, f: f || p, c:[]}; })}; }
 if(!lab || !lab.voci) lab = labNuovo(LAB_PAROLE[imp.lingua] || LAB_PAROLE.it);
-function labSalva(){ try{ localStorage.setItem('comsla_labbra', JSON.stringify(lab)); }catch(e){ avviso(LT('Memoria piena: cancella qualche registrazione.', 'Memória cheia: apaga algumas gravações.')); } }
-const labPronte = () => lab.voci.filter(v => v.c.length >= 2);
+function labSalva(){ try{ localStorage.setItem('comsla_labbra', JSON.stringify(lab, (k, x) => k === '_s' ? undefined : x)); }catch(e){ avviso(LT('Memoria piena: cancella qualche registrazione.', 'Memória cheia: apaga algumas gravações.')); } }
+const labPronte = () => lab.voci.filter(v => labConta(v) >= 2);
 
 // ---- registrazione di un campione (bocca + voce) ----
 const REC = {on:false, frames:[], t0:0, ultimo:0};
@@ -1707,23 +1723,36 @@ function labFrame(bs){
   REC.frames.push(LAB_BS.map(n => String.fromCharCode(48 + Math.round(Math.min(1, m[n] || 0) * 60))).join(''));
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-function labRegistra(){
+async function labRegistra(){
+  const mic = await voxPresaInizia(), occhi = !!(landmarker && stream);
+  if(!mic && !occhi) return null;
+  const c = await labRegistra_(mic && /Android/.test(navigator.userAgent));
+  if(mic){ const k = await voxPresaFine(); if(k) c.k = k; }
+  return c;
+}
+// su Android il microfono può servire una cosa sola alla volta: lì si usa solo il confronto dei suoni
+function labRegistra_(senzaSR){
   return new Promise(ok => {
-    if(!landmarker || !stream){ ok(null); return; }
     let alt = [], fine = false, rec = null;
-    if(SR && navigator.onLine){
+    if(SR && navigator.onLine && !senzaSR){
       try{ rec = new SR(); rec.lang = VOCE_LANG[imp.lingua]; rec.interimResults = false; rec.maxAlternatives = 5; rec.continuous = false;
         rec.onresult = e => { for(const r of e.results) for(let i = 0; i < r.length; i++) alt.push(r[i].transcript); };
         rec.onerror = () => {}; rec.start(); }catch(e){ rec = null; }
     }
     bip(988, 0.07, 0.12);
     REC.frames = []; REC.ultimo = 0; REC.on = true;
-    setTimeout(() => {
-      REC.on = false; bip(660, 0.06, 0.1);
+    setTimeout(() => { if(VOX.presa) VOX.presa.length = 0; }, 240); // via il bip dalla registrazione
+    const t0 = performance.now();
+    const fineRec = () => {
+      // con il microfono si aspetta che finisca la frase (chi parla piano ha bisogno di tempo), al massimo 7 secondi
+      const dt = performance.now() - t0;
+      if(VOX.presa && dt < 7000 && voxStaParlando(dt)){ setTimeout(fineRec, 120); return; }
+      REC.on = false; if(VOX.presa) VOX.presa.push = () => 0; bip(660, 0.06, 0.1);
       const frames = REC.frames.slice();
       const chiudi = () => { if(fine) return; fine = true; ok({f: frames.join('.'), a: alt.slice(0, 5)}); };
-      if(rec){ try{ rec.stop(); }catch(e){} setTimeout(chiudi, 1200); rec.onend = () => setTimeout(chiudi, 50); } else chiudi();
-    }, LAB_DUR);
+      if(rec){ try{ rec.stop(); }catch(e){} setTimeout(chiudi, 1200); if(rec) rec.onend = () => setTimeout(chiudi, 50); } else chiudi();
+    };
+    setTimeout(fineRec, LAB_DUR);
   });
 }
 
@@ -1772,73 +1801,88 @@ function somiglia(a, b){
 }
 // restituisce le parole ordinate dalla più probabile; esclude un campione (per la stima della precisione)
 function labRiconosci(camp, escludi, soloBocca){
-  const q = labDecodifica(camp.f);
+  const q = labDecodifica(camp.f || '');
   const voci = labPronte();
   if(!voci.length) return [];
-  const dist = voci.map(v => { let best = Infinity; v.c.forEach(c => { if(c === escludi) return; if(!c._s) c._s = labDecodifica(c.f); best = Math.min(best, dtw(q, c._s)); }); return best; });
-  const dmin = Math.min(...dist.filter(isFinite));
+  const dist = voci.map(v => { let best = Infinity; if(q.length) v.c.forEach(c => { if(c === escludi) return; if(!c._s) c._s = labDecodifica(c.f); best = Math.min(best, dtw(q, c._s)); }); return best; });
+  const dmin = Math.min(...dist);
   const alt = soloBocca ? [] : (camp.a || []);
+  // confronto dei suoni registrati (vedi «Ascolto prolungato»)
+  const suono = !soloBocca && VOX.map.get(camp.k), ds = suono && suono.m ? voxDistanze(suono.m, camp.k) : new Map();
+  const dv = voci.map(v => { const d = ds.get(normTesto(v.f)); return d === undefined ? Infinity : d; }), vmin = Math.min(...dv);
   return voci.map((v, i) => {
-    const bocca = isFinite(dist[i]) && q.length ? Math.exp(-(dist[i] - dmin) / (dmin * 0.35 + 1e-6)) : 0;
+    const bocca = isFinite(dist[i]) ? Math.exp(-(dist[i] - dmin) / (dmin * 0.35 + 1e-6)) : 0;
+    const son = isFinite(dv[i]) ? Math.exp(-(dv[i] - vmin) / (vmin * 0.25 + 1e-6)) : 0;
     let voce = 0;
     if(alt.length){
       const rif = [v.p, v.f].concat(...v.c.filter(c => c !== escludi).map(c => c.a || []));
       alt.forEach((x, r) => rif.forEach(y => { voce = Math.max(voce, somiglia(x, y) * (1 - r * 0.08)); }));
     }
-    const tot = alt.length ? (q.length ? 0.5 * bocca + 0.5 * voce : voce) : bocca;
-    return {v, tot, bocca, voce};
-  }).sort((a, b) => b.tot - a.tot);
+    // ogni segnale pesa solo se c'è: suono 5, labbra 3, trascrizione 3
+    const pb = isFinite(dmin) ? 3 : 0, ps = isFinite(vmin) ? 5 : 0, pt = alt.length ? 3 : 0, tutti = pb + ps + pt;
+    return {v, tot: tutti ? (pb * bocca + ps * son + pt * voce) / tutti : 0, bocca, voce, son};
+  }).filter(x => x.tot > 0).sort((a, b) => b.tot - a.tot);
 }
 function labStima(){
-  let n = 0, t1 = 0, t3 = 0, b1 = 0;
-  labPronte().forEach(v => v.c.forEach(c => {
-    const r = labRiconosci(c, c); if(!r.length) return;
-    n++; const pos = r.findIndex(x => x.v === v);
-    if(pos === 0) t1++; if(pos >= 0 && pos < 3) t3++;
-    const rb = labRiconosci(c, c, true); if(rb[0] && rb[0].v === v) b1++;
-  }));
-  return {n, t1, t3, b1};
+  let n = 0, t1 = 0, t3 = 0, b1 = 0, nb = 0;
+  labPronte().forEach(v => {
+    const usati = new Set(v.c.map(c => c.k));
+    v.c.concat(voxDi(v).filter(c => !usati.has(c.id)).map(c => ({f:'', a:[], k:c.id}))).forEach(c => {
+      const r = labRiconosci(c, c); if(!r.length) return;
+      n++; const pos = r.findIndex(x => x.v === v);
+      if(pos === 0) t1++; if(pos >= 0 && pos < 3) t3++;
+      if(c.f){ nb++; const rb = labRiconosci(c, c, true); if(rb[0] && rb[0].v === v) b1++; }
+    });
+  });
+  return {n, t1, t3, b1, nb};
 }
 
 // ---- finestra di addestramento (si usa con il mouse) ----
 let labSess = null;
 function modaleLabiale(msgExtra){
-  const pronte = lab.voci.filter(v => v.c.length >= LAB_N).length, tot = lab.voci.length;
-  const mancano = lab.voci.reduce((s, v) => s + Math.max(0, LAB_N - v.c.length), 0);
+  const pronte = lab.voci.filter(v => labConta(v) >= LAB_N).length, tot = lab.voci.length;
+  const mancano = lab.voci.reduce((s, v) => s + Math.max(0, LAB_N - labConta(v)), 0);
   apriModale(`<h2>${LT('Ascoltami: addestramento', 'Ouve-me: treino')}</h2>
-    <p>${LT(`Tua madre ripete ogni parola ${LAB_N} volte, quando sente il bip. ComSLA impara il movimento delle sue labbra e, se c'è internet, anche il suono. <b>${pronte} parole su ${tot} pronte</b>, mancano ${mancano} registrazioni (circa ${Math.ceil(mancano * 4.5 / 60)} minuti).`,
-      `A pessoa repete cada palavra ${LAB_N} vezes, quando ouve o bip. O ComSLA aprende o movimento dos lábios e, com internet, também o som. <b>${pronte} de ${tot} palavras prontas</b>, faltam ${mancano} gravações (cerca de ${Math.ceil(mancano * 4.5 / 60)} minutos).`)}</p>
-    ${(!landmarker || !stream) ? `<p class="avviso-lab">${LT('Prima avvia ComSLA con la webcam: senza webcam non può vedere le labbra.', 'Primeiro inicia o ComSLA com a webcam.')}</p>` : ''}
+    <p>${LT(`Tua madre ripete ogni parola ${LAB_N} volte, quando sente il bip. ComSLA impara il movimento delle sue labbra e il suono della sua voce. <b>${pronte} parole su ${tot} pronte</b>, mancano ${mancano} registrazioni (circa ${Math.ceil(mancano * 4.5 / 60)} minuti).`,
+      `A pessoa repete cada palavra ${LAB_N} vezes, quando ouve o bip. O ComSLA aprende o movimento dos lábios e o som da voz. <b>${pronte} de ${tot} palavras prontas</b>, faltam ${mancano} gravações (cerca de ${Math.ceil(mancano * 4.5 / 60)} minutos).`)}</p>
+    ${(!landmarker || !stream) ? `<p class="avviso-lab">${LT('Senza la webcam avviata ComSLA impara solo dalla voce: per usare anche le labbra, prima avvia ComSLA con la webcam.', 'Sem a webcam ligada o ComSLA aprende só com a voz.')}</p>` : ''}
     ${msgExtra ? `<p class="avviso-lab">${msgExtra}</p>` : ''}
     <div class="lab-palco" id="lab-palco"><div class="lab-parola" id="lab-parola">${LT('Pronto', 'Pronto')}</div><div class="lab-stato" id="lab-stato">${LT('Premi «Inizia» e metti tua madre davanti alla webcam.', 'Carrega em «Começar».')}</div></div>
-    <div class="lab-lista">${lab.voci.map(v => `<span class="${v.c.length >= LAB_N ? 'ok' : v.c.length ? 'meta' : ''}" title="${esc(v.f)}">${esc(v.p)} <small>${v.c.length}</small></span>`).join('')}</div>
+    <div class="lab-lista">${lab.voci.map(v => `<span class="${labConta(v) >= LAB_N ? 'ok' : labConta(v) ? 'meta' : ''}" title="${esc(labF(v))}">${esc(labP(v))} <small>${labConta(v)}</small></span>`).join('')}</div>
     <div class="azioni">
       <button class="tile speciale" data-act="lab-inizia">${LT('Inizia / continua', 'Começar / continuar')}</button>
       <button class="tile" data-act="lab-pausa">${LT('Pausa', 'Pausa')}</button>
       <button class="tile" data-act="lab-verifica">${LT('Test (10 parole)', 'Teste (10 palavras)')}</button>
       <button class="tile" data-act="lab-stima">${LT('Precisione stimata', 'Precisão estimada')}</button>
+      <button class="tile speciale" data-act="vox">${LT('Ascolto prolungato', 'Escuta prolongada')}</button>
       <button class="tile" data-act="lab-piuusate">${LT('Usa le 50 frasi più dette', 'Usar as 50 frases mais ditas')}</button>
       <button class="tile" data-act="lab-cancella">${LT('Cancella tutto', 'Apagar tudo')}</button>
       <button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button>
     </div>`);
 }
 const labUI = (parola, stato) => { const p = $('lab-parola'), s = $('lab-stato'); if(p && parola !== null) p.textContent = parola; if(s && stato !== null) s.innerHTML = stato; };
+// il campione va alla parola giusta: le labbra nell'elenco, il suono nell'archivio delle registrazioni
+function labImpara(v, c){
+  const bocca = (c.f || '').split('.').length >= 10;
+  if(c.k && VOX.map.has(c.k)) voxCambia(c.k, {st:1, f:v.f}).catch(() => {});
+  if(bocca){ v.c.push(c); if(v.c.length > LAB_MAX) v.c.splice(LAB_N, 1); labSalva(); }
+  return bocca || !!c.k;
+}
 async function labSessione(){
-  if(!landmarker || !stream){ modaleLabiale(); return; }
   if(labSess) return;
   labSess = {stop:false};
   // un giro alla volta su tutte le parole: così le 3 ripetizioni vengono in momenti diversi
   for(let giro = 0; giro < LAB_N && !labSess.stop; giro++){
     for(const v of lab.voci){
       if(labSess.stop) break;
-      if(v.c.length > giro) continue;
-      labUI(v.p, LT(`Leggi la parola. Dilla al bip. <small>(${v.c.length + 1}ª volta)</small>`, `Diz a palavra ao bip. <small>(${v.c.length + 1}.ª vez)</small>`));
+      if(labConta(v) > giro) continue;
+      labUI(labP(v), LT(`Leggi la parola. Dilla al bip. <small>(${labConta(v) + 1}ª volta)</small>`, `Diz a palavra ao bip. <small>(${labConta(v) + 1}.ª vez)</small>`));
       await new Promise(r => setTimeout(r, 1300));
       if(labSess.stop) break;
       labUI(null, LT('<b>Ora!</b>', '<b>Agora!</b>'));
       const c = await labRegistra();
-      if(!c || c.f.split('.').length < 10){ labUI(null, LT('Il viso non si vede bene: riprovo.', 'Não vejo bem a cara.')); await new Promise(r => setTimeout(r, 1200)); continue; }
-      v.c.push(c); labSalva();
+      if(!c){ labSess = null; modaleLabiale(LT('Serve il microfono o la webcam: consenti l\'accesso e riprova.', 'É preciso o microfone ou a webcam.')); return; }
+      if(!labImpara(v, c)){ labUI(null, LT('Non ho sentito e il viso non si vede bene: riprovo dopo.', 'Não ouvi nem vejo bem a cara.')); await new Promise(r => setTimeout(r, 1200)); continue; }
       labUI(null, '✓' + (c.a.length ? ` <small>${LT('ho sentito', 'ouvi')}: «${esc(c.a[0])}»</small>` : ''));
       await new Promise(r => setTimeout(r, 700));
     }
@@ -1847,22 +1891,21 @@ async function labSessione(){
   modaleLabiale(finito ? LT('Addestramento completo. Ora fai il Test.', 'Treino completo. Agora faz o Teste.') : '');
 }
 async function labVerifica(){
-  if(!landmarker || !stream){ modaleLabiale(); return; }
   const pronte = labPronte(); if(pronte.length < 3){ modaleLabiale(LT('Prima registra almeno qualche parola.', 'Primeiro grava algumas palavras.')); return; }
   if(labSess) return; labSess = {stop:false};
   const scelte = pronte.slice().sort(() => Math.random() - 0.5).slice(0, 10);
   let t1 = 0, t3 = 0, n = 0; const righe = [];
   for(const v of scelte){
     if(labSess.stop) break;
-    labUI(v.p, LT('Test: dilla al bip.', 'Teste: diz ao bip.'));
+    labUI(labP(v), LT('Test: dilla al bip.', 'Teste: diz ao bip.'));
     await new Promise(r => setTimeout(r, 1300));
     const c = await labRegistra(); if(!c) break;
     const r = labRiconosci(c); const pos = r.findIndex(x => x.v === v);
     n++; if(pos === 0) t1++; if(pos >= 0 && pos < 3) t3++;
-    righe.push(`${esc(v.p)} → ${r.slice(0, 3).map(x => esc(x.v.p)).join(', ')} ${pos === 0 ? '✓' : pos > 0 && pos < 3 ? '≈' : '✗'}`);
+    righe.push(`${esc(labP(v))} → ${r.slice(0, 3).map(x => esc(labP(x.v))).join(', ')} ${pos === 0 ? '✓' : pos > 0 && pos < 3 ? '≈' : '✗'}`);
     labUI(null, righe[righe.length - 1]);
     // la registrazione del test diventa un campione in più: ComSLA impara anche dalle prove
-    if(v.c.length < LAB_MAX){ v.c.push(c); labSalva(); }
+    labImpara(v, c);
     await new Promise(r => setTimeout(r, 900));
   }
   labSess = null;
@@ -1880,31 +1923,470 @@ function renderLabiale(cat){
   let html = `<button class="tile speciale lab-grande" data-act="lab-parlo" style="grid-column:span 2;--c:${cat.c}">${labAscolta ? LT('Ti ascolto…', 'Estou a ouvir…') : pronte ? LT('Ora parlo', 'Agora falo') : LT('Prima serve l\'addestramento (Impostazioni)', 'Primeiro é preciso o treino (Definições)')}</button>`;
   for(let i = 0; i < 3; i++){
     const x = labProposte[i];
-    html += x ? `<button class="tile" style="--c:${cat.c}" data-act="lab-scegli" data-i="${i}"><span class="due"><small>${esc(adattaGenere(x.v.f))}</small><span>${esc(x.v.p)}</span></span></button>` : '<div class="tile vuota"></div>';
+    html += x ? `<button class="tile" style="--c:${cat.c}" data-act="lab-scegli" data-i="${i}"><span class="due"><small>${esc(adattaGenere(labF(x.v)))}</small><span>${esc(labP(x.v))}</span></span></button>` : '<div class="tile vuota"></div>';
   }
   html += labProposte.length ? `<button class="tile" data-act="lab-nessuna">${LT('Nessuna di queste', 'Nenhuma destas')}</button>` : '<div class="tile vuota"></div>';
-  html += '<div class="tile vuota"></div>';
+  html += `<button class="tile ${VOX.on ? 'elimina' : ''}" style="grid-column:span 2;--c:${cat.c}" data-act="${VOX.on ? 'vox-ferma' : 'vox-avvia'}" data-h="2">${VOX.on ? LT('Smetti di ascoltarmi', 'Deixa de me ouvir') : LT('Ascoltami sempre (2 ore)', 'Ouve-me sempre (2 horas)')}</button>`;
   g.innerHTML = html;
   $('pagine').innerHTML = `<div class="info">${LT(`${pronte} parole imparate`, `${pronte} palavras aprendidas`)}</div>`;
 }
 async function labParlo(){
   if(labAscolta || !labPronte().length) return;
-  if(!landmarker || !stream){ avviso(LT('Serve la webcam accesa.', 'É preciso a webcam ligada.')); return; }
   labAscolta = true; labProposte = []; render();
   await new Promise(r => setTimeout(r, 500));
   const c = await labRegistra();
   labAscolta = false;
-  if(!c){ render(); return; }
+  if(!c){ render(); avviso(LT('Serve il microfono o la webcam.', 'É preciso o microfone ou a webcam.')); return; }
   labUltimo = c; labProposte = labRiconosci(c).slice(0, 3); render();
+  if(!labProposte.length) avviso(LT('Non ho capito: riprova.', 'Não percebi: tenta de novo.'));
 }
 function labScegli(i){
   const x = labProposte[i]; if(!x) return;
-  const t = adattaGenere(x.v.f);
+  const t = adattaGenere(labF(x.v));
   msg = t; mostraMsg(); parla(t); statFrase(t, 'labiale');
   // la scelta confermata insegna a ComSLA: il campione va alla parola giusta
-  if(labUltimo){ x.v.c.push(labUltimo); if(x.v.c.length > LAB_MAX) x.v.c.splice(LAB_N, 1); labSalva(); }
+  if(labUltimo) labImpara(x.v, labUltimo);
   labUltimo = null; labProposte = []; render();
 }
+
+/* ================= FRASI SUE + TRADUZIONE =================
+   Le frasi che dice più spesso, con il significato in italiano e in portoghese: qualunque sia la lingua
+   in cui le pronuncia, ComSLA le dice nella lingua scelta. «parola grande|frase completa». */
+const LAB_SUE = {
+ it: ['Acqua|Voglio acqua','Sì|Sì','No|No','Alzami le gambe','Alzami la testa','Sudore|Sto sudando','Asciugami il sudore|Voglio che mi asciughi il sudore',
+  'Grattami la fronte','Grattami il naso','Grattami gli occhi','Gambe|Sistemami le gambe','Mani|Sistemami le mani','Aprimi le mani','Aprimi le gambe',
+  'Chiudimi le gambe','Calzini|Sistemami i calzini','Via i calzini|Mi fa caldo, toglimi i calzini','Freddo|Ho freddo, sistemami le coperte',
+  'Cicche|Voglio le cicche','Asciugami le labbra','Massaggiami','Spegni la luce','Luce|Accendi la luce','Mi dà fastidio'],
+ pt: ['Água|Quero água','Sim|Sim','Não|Não','Levanta-me as pernas','Levanta-me a cabeça','Suor|Estou a suar','Seca-me o suor|Quero que me seques o suor',
+  'Coça-me a testa','Coça-me o nariz','Coça-me os olhos','Pernas|Ajeita-me as pernas','Mãos|Ajeita-me as mãos','Abre-me as mãos','Abre-me as pernas',
+  'Fecha-me as pernas','Meias|Ajeita-me as meias','Tira as meias|Tenho calor, tira-me as meias','Frio|Tenho frio, ajeita-me os cobertores',
+  'Pastilhas|Quero as pastilhas','Seca-me os lábios','Faz-me uma massagem','Apaga a luz','Luz|Acende a luz','Está a incomodar-me']
+};
+const LAB_TRAD = new Map();
+[LAB_PAROLE, LAB_SUE].forEach(src => src.it.forEach((x, i) => {
+  const sp = s => { const [p, f] = s.split('|'); return {p, f: f || p}; };
+  const r = {it: sp(x), pt: sp(src.pt[i])};
+  LAB_TRAD.set(normTesto(r.it.f), r); LAB_TRAD.set(normTesto(r.pt.f), r);
+}));
+const labTr = v => (LAB_TRAD.get(normTesto(v.f)) || {})[imp.lingua] || v;
+const labP = v => labTr(v).p, labF = v => labTr(v).f;
+// mette le sue frasi in testa all'elenco (una volta sola) senza perdere le registrazioni già fatte
+function labMettiSue(){
+  if(lab.sue) return;
+  const l = lab.lingua === 'pt' ? 'pt' : 'it', prime = [];
+  LAB_SUE[l].forEach((x, i) => {
+    const [p, f0] = x.split('|'), f = f0 || p;
+    const j = lab.voci.findIndex(v => normTesto(v.f) === normTesto(f) || normTesto(v.p) === normTesto(p));
+    if(j >= 0){ const v = lab.voci.splice(j, 1)[0]; v.p = p; v.f = f; prime.push(v); }
+    else prime.push({id:'m' + i + '_' + Date.now().toString(36), p, f, c:[]});
+  });
+  lab.voci = prime.concat(lab.voci); lab.sue = 1; labSalva();
+}
+labMettiSue();
+
+/* ================= ASCOLTO PROLUNGATO: la voce vera, poi i significati =================
+   Il microfono resta acceso per qualche ora; si salvano solo i momenti in cui c'è una voce (in IndexedDB,
+   su questo dispositivo: niente va in rete). Poi chi la conosce scrive cosa voleva dire, e da quegli
+   esempi ComSLA riconosce la frase confrontando i suoni (coefficienti mel + allineamento nel tempo). */
+const VOX_SR = 16000, VOX_F = 320, VOX_NC = 26, VOX_MAXNUOVI = 800, VOX_MAXALTRI = 150;
+const VOX_GRUPPO = 3.1; // sotto questa distanza due suoni nuovi finiscono nello stesso gruppo
+const VOX = {on:false, clips:[], map:new Map(), db:null, stream:null, ctx:null, nodo:null, presa:null, muto:0, fine:0, liv:0, seg:null, gruppi:null, gi:0, pronto:null};
+
+// ---- archivio ----
+VOX.pronto = new Promise(ok => {
+  try{
+    const r = indexedDB.open('comsla_voce', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('clip', {keyPath:'id', autoIncrement:true});
+    r.onerror = () => ok(false);
+    r.onsuccess = () => {
+      VOX.db = r.result;
+      const c = VOX.db.transaction('clip').objectStore('clip').openCursor();
+      c.onsuccess = () => { const k = c.result; if(!k){ ok(true); return; } voxInMemoria(k.value); k.continue(); };
+      c.onerror = () => ok(false);
+    };
+  }catch(e){ ok(false); }
+});
+function voxInMemoria(x){ const y = Object.assign({}, x, {audio: !!x.pcm}); delete y.pcm; y.nk = normTesto(y.f); VOX.clips.push(y); VOX.map.set(y.id, y); return y; }
+function voxTx(modo, fn){ return new Promise((ok, no) => { if(!VOX.db){ no(new Error('db')); return; } const t = VOX.db.transaction('clip', modo), r = fn(t.objectStore('clip')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error); }); }
+async function voxAggiungi(x){ const id = await voxTx('readwrite', s => s.add(x)); return voxInMemoria(Object.assign({id}, x)); }
+async function voxCambia(id, dati, viaAudio){
+  const y = VOX.map.get(id); if(!y) return;
+  const x = await voxTx('readonly', s => s.get(id)); Object.assign(x, dati); if(viaAudio) delete x.pcm;
+  await voxTx('readwrite', s => s.put(x)); Object.assign(y, dati); y.nk = normTesto(y.f); if(viaAudio) y.audio = false;
+}
+async function voxElimina(ids){
+  await voxTx('readwrite', s => { ids.forEach(i => s.delete(i)); });
+  const via = new Set(ids); VOX.clips = VOX.clips.filter(c => !via.has(c.id)); ids.forEach(i => VOX.map.delete(i));
+}
+// st: 0 = da capire, 1 = ha un significato (f), 2 = altra persona (si tiene solo l'impronta, senza audio)
+const voxNuovi = () => VOX.clips.filter(c => c.st === 0);
+const voxDi = v => { const k = normTesto(v.f); return VOX.clips.filter(c => c.st === 1 && c.nk === k); };
+const labConta = v => Math.max(v.c.length, voxDi(v).length);
+
+// ---- impronta del suono ----
+const VOX_T = (() => {
+  const N = 512, fin = Float64Array.from({length:400}, (_, i) => 0.54 - 0.46 * Math.cos(2 * Math.PI * i / 399));
+  const mel = f => 2595 * Math.log10(1 + f / 700), inv = m => 700 * (Math.pow(10, m / 2595) - 1), M = 26;
+  const p = Array.from({length: M + 2}, (_, i) => inv(mel(100) + (mel(7000) - mel(100)) * i / (M + 1)) * N / VOX_SR);
+  const filtri = Array.from({length: M}, (_, m) => { const w = []; for(let k = Math.ceil(p[m]); k < p[m+2]; k++) w.push([k, k < p[m+1] ? (k - p[m]) / (p[m+1] - p[m]) : (p[m+2] - k) / (p[m+2] - p[m+1])]); return w; });
+  const dct = Array.from({length: 12}, (_, c) => Float64Array.from({length: M}, (_, m) => Math.cos(Math.PI * (c + 1) * (m + 0.5) / M) * Math.sqrt(2 / M) * (1 + 11 * Math.sin(Math.PI * (c + 1) / 22))));
+  return {N, fin, M, filtri, dct};
+})();
+function voxFft(re, im){
+  const n = re.length;
+  for(let i = 1, j = 0; i < n; i++){ let b = n >> 1; for(; j & b; b >>= 1) j ^= b; j ^= b; if(i < j){ [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for(let L = 2; L <= n; L <<= 1){
+    const a = -2 * Math.PI / L, h = L >> 1;
+    for(let k = 0; k < h; k++){ const c = Math.cos(a * k), s = Math.sin(a * k);
+      for(let i = k; i < n; i += L){ const j = i + h, x = re[j] * c - im[j] * s, y = re[j] * s + im[j] * c; re[j] = re[i] - x; im[j] = im[i] - y; re[i] += x; im[i] += y; } }
+  }
+}
+function voxImpronta(x){
+  const n = Math.floor((x.length - 400) / VOX_F) + 1; if(n < 6) return null;
+  const en = new Float64Array(n);
+  for(let t = 0; t < n; t++){ let s = 0; for(let i = 0; i < 400; i++){ const v = x[t * VOX_F + i]; s += v * v; } en[t] = 10 * Math.log10(s / 400 + 1e-10); }
+  // solo il tratto con la voce: toglie il silenzio prima e dopo
+  const mx = Math.max(...en), mn = Math.min(...en), sg = Math.max(mx - 28, mn + (mx - mn) * 0.3);
+  let a = 0, b = n - 1; while(a < b && en[a] < sg) a++; while(b > a && en[b] < sg) b--;
+  a = Math.max(0, a - 1); b = Math.min(n - 1, b + 1);
+  const nf = b - a + 1; if(nf < 6) return null;
+  const C = 13, base = new Float64Array(nf * C), {N, fin, M, filtri, dct} = VOX_T;
+  for(let t = 0; t < nf; t++){
+    const o = (t + a) * VOX_F, re = new Float64Array(N), im = new Float64Array(N);
+    for(let i = 0; i < 400; i++) re[i] = (x[o + i] - 0.97 * (x[o + i - 1] || 0)) * fin[i];
+    voxFft(re, im);
+    const lm = filtri.map(w => { let s = 1e-9; for(const [k, p] of w) s += p * (re[k] * re[k] + im[k] * im[k]); return Math.log(s); });
+    for(let c = 0; c < 12; c++){ let s = 0; for(let m = 0; m < M; m++) s += dct[c][m] * lm[m]; base[t * C + c] = s; }
+    base[t * C + 12] = Math.max(-30, en[t + a] - mx) * 0.4;
+  }
+  // toglie la media (microfono e distanza) dai coefficienti
+  for(let c = 0; c < 12; c++){ let s = 0; for(let t = 0; t < nf; t++) s += base[t * C + c]; s /= nf; for(let t = 0; t < nf; t++) base[t * C + c] -= s; }
+  const m = new Float32Array(nf * VOX_NC);
+  for(let t = 0; t < nf; t++) for(let c = 0; c < C; c++){
+    m[t * VOX_NC + c] = base[t * C + c];
+    m[t * VOX_NC + C + c] = 1.2 * (base[Math.min(nf - 1, t + 2) * C + c] - base[Math.max(0, t - 2) * C + c]) / 2;
+  }
+  return m;
+}
+function voxDist(A, B, passo = 1){
+  const D = VOX_NC, n = Math.floor(A.length / D / passo), m = Math.floor(B.length / D / passo); if(!n || !m) return Infinity;
+  if(Math.max(n, m) > 2.6 * Math.min(n, m)) return Infinity;
+  const w = Math.max(4, Math.ceil(Math.max(n, m) * 0.2));
+  let prev = new Float64Array(m + 1).fill(Infinity), cur = new Float64Array(m + 1); prev[0] = 0;
+  for(let i = 1; i <= n; i++){
+    cur.fill(Infinity); const c = i * m / n, r = w * Math.max(1, m / n), a = (i - 1) * passo * D;
+    for(let j = Math.max(1, Math.round(c - r)), j1 = Math.min(m, Math.round(c + r)); j <= j1; j++){
+      let d = 0; const b = (j - 1) * passo * D;
+      for(let k = 0; k < D; k++){ const t = A[a + k] - B[b + k]; d += t * t; }
+      d = Math.sqrt(d);
+      cur[j] = Math.min(prev[j] + d, prev[j-1] + 2 * d, cur[j-1] + d);
+    }
+    [prev, cur] = [cur, prev];
+  }
+  return prev[m] / (n + m) / 10;
+}
+// distanza da ogni frase imparata (media dei due esempi più vicini) e dalle altre persone
+function voxDistanze(m, escludi){
+  const per = new Map();
+  VOX.clips.forEach(c => { if(!c.st || c.id === escludi || !c.m) return; const k = c.st === 2 ? '*' : c.nk; if(!per.has(k)) per.set(k, []); per.get(k).push(c); });
+  const out = new Map();
+  per.forEach((l, k) => { const d = l.slice(k === '*' ? -VOX_MAXALTRI : -20).map(c => voxDist(m, c.m)).sort((a, b) => a - b); out.set(k, isFinite(d[1]) ? 0.7 * d[0] + 0.3 * d[1] : d[0]); });
+  return out;
+}
+
+// ---- trova la voce nel flusso audio (dal microfono o da un file) ----
+class VoxSegmenti {
+  constructor(sens, su){ this.sg = {bassa:13, media:9, alta:6}[sens] || 9; this.minV = sens === 'alta' ? 2 : 4; this.su = su; this.resto = new Float32Array(0); this.pre = []; this.att = null; this.fondo = null; this.n = 0; this.px = this.py = this.z1 = this.z2 = 0; this.ult = []; }
+  azzera(){ this.att = null; this.pre = []; this.ult = []; }
+  dai(x){
+    let b = x; if(this.resto.length){ b = new Float32Array(this.resto.length + x.length); b.set(this.resto); b.set(x, this.resto.length); }
+    let i = 0; for(; i + VOX_F <= b.length; i += VOX_F) this.quadro(b.slice(i, i + VOX_F));
+    this.resto = b.slice(i);
+  }
+  // volume nella sola banda della voce (circa 100-2000 Hz): così il fruscio conta poco e una voce debole si sente
+  livello(q){
+    let s = 0;
+    for(let i = 0; i < q.length; i++){ const y = q[i] - this.px + 0.96 * this.py; this.px = q[i]; this.py = y; this.z1 += 0.45 * (y - this.z1); this.z2 += 0.45 * (this.z1 - this.z2); s += this.z2 * this.z2; }
+    return 10 * Math.log10(s / q.length + 1e-9);
+  }
+  quadro(q){
+    this.n++; const l = this.livello(q); this.l = l;
+    if(this.fondo === null) this.fondo = l;
+    if(!this.att){
+      this.fondo += (l - this.fondo) * (l < this.fondo ? 0.2 : 0.012);
+      this.pre.push(q); if(this.pre.length > 18) this.pre.shift();
+      this.ult.push(l > this.fondo + this.sg); if(this.ult.length > 8) this.ult.shift();
+      if(this.n > 15 && this.ult.filter(Boolean).length >= 5){ this.att = {q: this.pre.slice(), forti: 5, ultimo: this.pre.length, da: this.n - this.pre.length, som: 0, lv: []}; this.ult = []; }
+      return;
+    }
+    const a = this.att; a.q.push(q); a.som += l; a.lv.push(l); if(a.lv.length > 60) a.lv.shift();
+    if(l > this.fondo + this.sg * 0.6){ a.forti++; a.ultimo = a.q.length; }
+    // rumore continuo (TV, aspirapolvere): si scarta e ci si abitua al nuovo livello
+    if(a.lv.length === 60){ // livello fermo per oltre un secondo: è rumore di fondo, non voce
+      const m = a.lv.reduce((x, y) => x + y) / 60; if(Math.sqrt(a.lv.reduce((x, y) => x + (y - m) * (y - m), 0) / 60) < 1.8 && l > this.fondo + this.sg * 0.6){ this.fondo = m; this.azzera(); return; }
+    }
+    if(a.q.length > 500){ this.fondo = a.som / (a.q.length - 18); this.azzera(); return; }
+    if(a.q.length - a.ultimo > 45) this.chiudi();
+  }
+  chiudi(){
+    const a = this.att; this.azzera(); if(!a || a.forti < 8) return;
+    const q = a.q.slice(0, a.ultimo + 8), x = new Float32Array(q.length * VOX_F); q.forEach((y, i) => x.set(y, i * VOX_F));
+    if(voxVocali(x) >= this.minV) this.su(x, a.da * VOX_F / VOX_SR);
+  }
+}
+// quanti tratti hanno un'intonazione (voce): i colpi e i fruscii non ce l'hanno
+function voxVocali(x){
+  let n = 0;
+  for(let o = 0; o + 900 <= x.length; o += 640){
+    let e = 0, best = 0; for(let i = 0; i < 640; i++) e += x[o+i] * x[o+i]; if(e < 1e-7) continue;
+    for(let L = 40; L <= 228; L += 2){ let s = 0, e2 = 0; for(let i = 0; i < 640; i += 2){ s += x[o+i] * x[o+i+L]; e2 += x[o+i+L] * x[o+i+L]; } best = Math.max(best, s / Math.sqrt(e / 2 * e2 + 1e-12)); }
+    if(best > 0.45) n++;
+  }
+  return n;
+}
+const voxInt = x => Int16Array.from(x, v => Math.max(-1, Math.min(1, v)) * 32767);
+const voxUnisci = l => { const x = new Float32Array(l.reduce((s, y) => s + y.length, 0)); let o = 0; l.forEach(y => { x.set(y, o); o += y.length; }); return x; };
+
+// ---- microfono ----
+async function voxApri(){
+  if(VOX.ctx) return true;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+  let s = null, ctx = null;
+  try{
+    // audio il più possibile «grezzo»: i filtri del browser tagliano le voci deboli
+    s = await navigator.mediaDevices.getUserMedia({audio:{channelCount:1, echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+    ctx = new (window.AudioContext || window.webkitAudioContext)({sampleRate:VOX_SR});
+    const u = URL.createObjectURL(new Blob([`registerProcessor('vox', class extends AudioWorkletProcessor{ constructor(){ super(); this.b = new Float32Array(1280); this.n = 0; } process(i){ const x = i[0] && i[0][0]; if(x) for(let k = 0; k < x.length; k++){ this.b[this.n++] = x[k]; if(this.n === 1280){ this.port.postMessage(this.b.slice()); this.n = 0; } } return true; } });`], {type:'text/javascript'}));
+    await ctx.audioWorklet.addModule(u); URL.revokeObjectURL(u);
+    const nodo = new AudioWorkletNode(ctx, 'vox', {numberOfInputs:1, numberOfOutputs:1});
+    ctx.createMediaStreamSource(s).connect(nodo); nodo.connect(ctx.destination);
+    nodo.port.onmessage = e => voxAudio(e.data);
+    if(ctx.state === 'suspended') await ctx.resume();
+    s.getAudioTracks()[0].addEventListener('ended', () => { if(VOX.on){ voxFerma(); avviso(LT('Il microfono si è spento: l\'ascolto è fermo.', 'O microfone desligou-se: a escuta parou.')); } });
+    VOX.stream = s; VOX.ctx = ctx; VOX.nodo = nodo; return true;
+  }catch(e){ if(s) s.getTracks().forEach(t => t.stop()); if(ctx) ctx.close().catch(() => {}); console.warn('microfono', e); return false; }
+}
+function voxChiudi(){
+  if(VOX.on || VOX.presa || !VOX.ctx) return;
+  VOX.nodo.port.onmessage = null; VOX.stream.getTracks().forEach(t => t.stop()); VOX.ctx.close().catch(() => {});
+  VOX.ctx = VOX.stream = VOX.nodo = null;
+}
+function voxAudio(x){
+  if(VOX.presa){ VOX.presa.push(x); return; }
+  if(!VOX.on) return;
+  const ora = Date.now();
+  if(ora > VOX.fine){ voxFerma(); avviso(LT('Ascolto finito: ora scrivi i significati.', 'Escuta terminada: agora escreve os significados.')); return; }
+  // non ascolta sé stesso: né la voce di ComSLA né i suoi suoni
+  if(parlando) VOX.muto = ora + 600;
+  if(ora < VOX.muto){ VOX.seg.azzera(); return; }
+  VOX.seg.dai(x);
+  const el = $('vox-liv'); if(el) el.style.width = Math.max(2, Math.min(100, (VOX.seg.l + 80) * 1.4)) + '%';
+}
+async function voxAvvia(ore){
+  if(!await VOX.pronto){ avviso(LT('Questo browser non permette di salvare le registrazioni.', 'Este browser não permite guardar gravações.')); return; }
+  if(voxNuovi().length >= VOX_MAXNUOVI){ avviso(LT('Ci sono già troppi suoni da capire: prima scrivi i significati.', 'Já há muitos sons por identificar.')); return; }
+  if(!await voxApri()){ avviso(LT('Microfono non disponibile: consenti il microfono accanto all\'indirizzo e riprova.', 'Microfone indisponível: permite o microfone e tenta de novo.')); return; }
+  VOX.seg = new VoxSegmenti(imp.voxSens, voxNuovo); VOX.fine = Date.now() + ore * 3600e3; VOX.on = true;
+  tieniSchermoAcceso(); voxSegnale(); 
+}
+function voxFerma(){ if(VOX.seg) VOX.seg.chiudi(); VOX.on = false; voxChiudi(); voxSegnale(); if(!stream && wakeLock){ wakeLock.release().catch(() => {}); wakeLock = null; } }
+// sempre visibile: chi entra nella stanza deve sapere che il microfono registra
+function voxSegnale(){
+  let s = $('vox-segnale'); if(!s){ s = document.createElement('div'); s.id = 'vox-segnale'; document.body.appendChild(s); }
+  s.classList.toggle('vis', VOX.on);
+  if(VOX.on) s.textContent = '● ' + LT('Registro la voce fino alle ', 'A gravar a voz até às ') + new Date(VOX.fine).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  if($('vox-stato')) modaleVox(); else if(catAtt === 'labiale') render();
+}
+async function voxNuovo(x){
+  const m = voxImpronta(x); if(!m) return;
+  try{
+    const c = await voxAggiungi({t: Date.now(), d: x.length / VOX_SR, pcm: voxInt(x), m, st:0, f:''});
+    if(VOX.on && voxNuovi().length >= VOX_MAXNUOVI){ voxFerma(); avviso(LT('Ascolto fermo: ci sono 800 suoni da capire.', 'Escuta parada: há 800 sons por identificar.')); }
+    if($('vox-conta')) $('vox-conta').textContent = voxNuovi().length;
+    // in «Ascoltami» propone subito le frasi, se il suono somiglia davvero a una di quelle imparate
+    if(catAtt === 'labiale' && !labAscolta && !labProposte.length && !labSess && !$('modale').classList.contains('aperto')){
+      const r = voxProponi(c); if(r.length){ labUltimo = {f:'', a:[], k:c.id}; labProposte = r; render(); }
+    }
+  }catch(e){ if(VOX.on){ voxFerma(); avviso(LT('Memoria piena: l\'ascolto è fermo.', 'Memória cheia: a escuta parou.')); } }
+}
+// quanto può essere lontano un suono per essere ancora «suo»: si regola su quanto varia davvero la sua voce
+function voxLimite(){
+  const chiave = VOX.clips.length + '|' + VOX.clips.filter(c => c.st === 1).length;
+  if(VOX.lim && VOX.lim[0] === chiave) return VOX.lim[1];
+  const per = {}, d = []; VOX.clips.forEach(c => { if(c.st === 1) (per[c.nk] = per[c.nk] || []).push(c); });
+  Object.values(per).forEach(l => { l = l.slice(-6); if(l.length > 1) l.forEach(a => { const m = Math.min(...l.filter(b => b !== a).map(b => voxDist(a.m, b.m))); if(isFinite(m)) d.push(m); }); });
+  d.sort((a, b) => a - b);
+  const lim = d.length < 6 ? 3.4 : Math.max(2.8, Math.min(4.2, d[Math.floor(d.length * 0.9)] * 1.12));
+  VOX.lim = [chiave, lim]; return lim;
+}
+function voxProponi(c){
+  const d = voxDistanze(c.m, c.id); let min = Infinity, chi = ''; d.forEach((v, k) => { if(v < min){ min = v; chi = k; } });
+  if(chi === '*' || min > voxLimite()) return [];
+  return labRiconosci({f:'', a:[], k:c.id}).slice(0, 3);
+}
+// registrazione breve comandata («Ora parlo», addestramento)
+async function voxPresaInizia(){ if(!await VOX.pronto || !await voxApri()) return false; if(VOX.seg) VOX.seg.azzera(); VOX.presa = []; return true; }
+function voxStaParlando(dt){
+  const v = new VoxSegmenti('alta'), l = VOX.presa.map(x => v.livello(x.subarray(0, VOX_F * 4)) );
+  const f = l.slice().sort((a, b) => a - b)[Math.floor(l.length * 0.1)], forti = l.map((x, i) => x > f + 8 ? i : -1).filter(i => i >= 0);
+  return forti.length < 3 ? dt < 4000 : l.length - forti[forti.length - 1] < 9;
+}
+async function voxPresaFine(){
+  const x = voxUnisci(VOX.presa || []); VOX.presa = null; voxChiudi();
+  let pezzo = null; const s = new VoxSegmenti('alta', y => { if(!pezzo || y.length > pezzo.length) pezzo = y; });
+  s.fondo = voxFondo(x); s.n = 20; s.dai(x); s.chiudi();
+  const m = pezzo && voxImpronta(pezzo); if(!m) return null;
+  try{ return (await voxAggiungi({t:Date.now(), d:pezzo.length / VOX_SR, pcm:voxInt(pezzo), m, st:0, f:''})).id; }catch(e){ return null; }
+}
+function voxFondo(x){ const v = new VoxSegmenti('alta'), l = []; for(let o = 0; o + VOX_F <= x.length; o += VOX_F) l.push(v.livello(x.subarray(o, o + VOX_F))); l.sort((a, b) => a - b); return l[Math.floor(l.length * 0.1)] ?? -80; }
+
+// ---- riascolto ----
+let voxFonte = null;
+async function voxSuona(ids){
+  voxZitto(); actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if(actx.state === 'suspended') await actx.resume();
+  const pezzi = [];
+  for(const id of ids.slice(0, 5)){ const x = await voxTx('readonly', s => s.get(id)); if(x && x.pcm){ const mx = x.pcm.reduce((a, v) => Math.max(a, Math.abs(v)), 1), y = new Float32Array(x.pcm.length + 6400); for(let i = 0; i < x.pcm.length; i++) y[i] = x.pcm[i] / mx * 0.85; pezzi.push(y); } }
+  if(!pezzi.length) return;
+  const tutto = voxUnisci(pezzi), b = actx.createBuffer(1, tutto.length, VOX_SR); b.copyToChannel(tutto, 0);
+  VOX.muto = Date.now() + tutto.length / VOX_SR * 1000 + 600;
+  voxFonte = actx.createBufferSource(); voxFonte.buffer = b; voxFonte.connect(actx.destination); voxFonte.start();
+}
+function voxZitto(){ if(voxFonte){ try{ voxFonte.stop(); }catch(e){} voxFonte = null; } }
+
+// ---- file registrati con il telefono ----
+async function voxImporta(files){
+  if(!await VOX.pronto) return;
+  let n = 0; const st = t => { const e = $('vox-stato'); if(e) e.textContent = t; };
+  for(const f of files){
+    st(LT('Leggo ', 'A ler ') + f.name + '…');
+    try{
+      const b = await new OfflineAudioContext(1, 1, VOX_SR).decodeAudioData(await f.arrayBuffer());
+      const x = b.getChannelData(0), base = f.lastModified - b.duration * 1000, trovati = [];
+      const seg = new VoxSegmenti(imp.voxSens, (y, da) => trovati.push([y, da]));
+      for(let o = 0; o < x.length; o += VOX_SR * 30){ seg.dai(x.slice(o, o + VOX_SR * 30)); st(`${f.name}: ${Math.round(o / x.length * 100)}%`); await new Promise(r => setTimeout(r)); }
+      seg.chiudi();
+      for(const [y, da] of trovati){ if(voxNuovi().length >= VOX_MAXNUOVI) break; const m = voxImpronta(y); if(m){ await voxAggiungi({t: base + da * 1000, o: da, d: y.length / VOX_SR, pcm: voxInt(y), m, st:0, f:''}); n++; } }
+    }catch(e){ console.warn(e); modaleVox(LT(`Non riesco a leggere «${esc(f.name)}». Se dura più di un'ora, dividilo in parti.`, `Não consigo ler «${esc(f.name)}».`)); return; }
+  }
+  modaleVox(n ? LT(`Trovati <b>${n}</b> suoni di voce. Ora scrivi i significati.`, `Encontrados <b>${n}</b> sons de voz.`) : LT('Nessuna voce trovata: prova con la sensibilità alta.', 'Nenhuma voz encontrada: tenta com sensibilidade alta.'));
+}
+
+// ---- finestra principale ----
+function modaleVox(m){
+  voxZitto();
+  const nuovi = voxNuovi().length, sens = {bassa:LT('bassa','baixa'), media:LT('media','média'), alta:LT('alta','alta')}[imp.voxSens] || 'media';
+  apriModale(`<h2>${LT('Ascolto prolungato', 'Escuta prolongada')}</h2>
+    <p>${LT('ComSLA ascolta per qualche ora e salva solo i momenti in cui sente una voce. Poi tu scrivi cosa voleva dire. Le registrazioni restano su questo dispositivo. Avvisa chi è nella stanza.', 'O ComSLA ouve durante algumas horas e guarda só os momentos com voz. Depois escreves o que queria dizer. As gravações ficam neste dispositivo. Avisa quem está no quarto.')}</p>
+    ${m ? `<p class="avviso-lab">${m}</p>` : ''}
+    <div class="lab-palco"><div class="lab-stato" id="vox-stato">${VOX.on ? LT('Sto ascoltando fino alle ', 'A ouvir até às ') + new Date(VOX.fine).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : LT('Microfono spento', 'Microfone desligado')}</div>
+      <div class="vox-barra"><i id="vox-liv"></i></div><div><b id="vox-conta">${nuovi}</b> ${LT('suoni da capire', 'sons por identificar')}</div></div>
+    <div class="azioni">
+      ${VOX.on ? `<button class="tile elimina" data-act="vox-ferma">${LT('Ferma', 'Parar')}</button>` : [1,2,4].map(h => `<button class="tile speciale" data-act="vox-avvia" data-h="${h}">${LT(h === 1 ? 'Ascolta 1 ora' : `Ascolta ${h} ore`, h === 1 ? 'Ouvir 1 hora' : `Ouvir ${h} horas`)}</button>`).join('')}
+      <button class="tile speciale" data-act="vox-significati">${LT('Scrivi i significati', 'Escrever os significados')}</button>
+      <button class="tile" data-act="vox-file">${LT('Aggiungi un audio del telefono', 'Juntar um áudio do telefone')}</button>
+      <button class="tile" data-act="vox-sens">${LT('Sensibilità', 'Sensibilidade')}: ${sens}</button>
+      <button class="tile" data-act="vox-wav">${LT('Salva la sua voce (file audio)', 'Guardar a voz (ficheiro)')}</button>
+      <button class="tile" data-act="labiale">${LT('Addestramento e precisione', 'Treino e precisão')}</button>
+      <button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button>
+    </div>
+    <h3>${LT('Esempi per frase (l\'ideale è 5 o più)', 'Exemplos por frase (o ideal são 5 ou mais)')}</h3>
+    <div class="lab-lista">${lab.voci.map(v => { const n = voxDi(v).length; return `<span class="${n >= 5 ? 'ok' : n ? 'meta' : ''}">${esc(labF(v))} <small>${n}</small></span>`; }).join('')}</div>`);
+}
+
+// ---- significati: un gruppo di suoni simili alla volta ----
+async function voxRaggruppa(){
+  const l = voxNuovi().filter(c => c.m).sort((a, b) => a.t - b.t), g = []; let ult = performance.now();
+  for(const c of l){
+    let best = null, bd = VOX_GRUPPO;
+    for(const x of g){ const d = voxDist(c.m, x[0].m, 2); if(d < bd){ bd = d; best = x; } }
+    if(best) best.push(c); else g.push([c]);
+    if(performance.now() - ult > 60){ await new Promise(r => setTimeout(r)); ult = performance.now(); }
+  }
+  VOX.gruppi = g.sort((a, b) => b.length - a.length).map(x => x.map(c => c.id)); VOX.gi = 0;
+}
+const voxGruppo = () => (VOX.gruppi[VOX.gi] || []).filter(i => VOX.map.has(i) && VOX.map.get(i).st === 0);
+async function modaleSignificati(suona){
+  while(VOX.gi < VOX.gruppi.length && !voxGruppo().length) VOX.gi++;
+  const g = voxGruppo();
+  if(!g.length){ VOX.gruppi = null; modaleVox(LT('Finito! Ora prova «Ascoltami», oppure guarda la precisione stimata.', 'Terminado! Agora experimenta «Ouve-me».')); return; }
+  const c0 = VOX.map.get(g[0]), d = [...voxDistanze(c0.m)].filter(x => x[0] !== '*' && isFinite(x[1])).sort((a, b) => a[1] - b[1]).slice(0, 3).map(x => x[0]);
+  const forse = d.map(k => lab.voci.find(v => normTesto(v.f) === k)).filter(Boolean);
+  const btn = (v, cls) => `<button class="vox-frase ${cls}" data-act="vox-assegna" data-id="${esc(v.id)}">${esc(labF(v))}</button>`;
+  apriModale(`<h2>${LT('Cosa voleva dire?', 'O que queria dizer?')}</h2>
+    <p>${LT(`Gruppo ${VOX.gi + 1} di ${VOX.gruppi.length}`, `Grupo ${VOX.gi + 1} de ${VOX.gruppi.length}`)} · ${g.length === 1 ? LT('1 suono', '1 som') : LT(`${g.length} suoni simili: togli con ✕ quelli che non c'entrano`, `${g.length} sons parecidos: tira com ✕ os que não pertencem`)}</p>
+    <div class="vox-suoni"><button class="tile speciale" data-act="vox-suona">▶ ${LT('Ascolta', 'Ouvir')}</button>
+      ${g.map(i => { const c = VOX.map.get(i); const q = c.o !== undefined ? Math.floor(c.o / 60) + ':' + String(Math.floor(c.o % 60)).padStart(2, '0') : new Date(c.t).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); return `<span><button data-act="vox-uno" data-i="${i}">▶ ${q}</button>${g.length > 1 ? `<button data-act="vox-togli" data-i="${i}" aria-label="${LT('Togli', 'Tirar')}">✕</button>` : ''}</span>`; }).join('')}</div>
+    ${forse.length ? `<h3>${LT('Forse', 'Talvez')}</h3><div class="vox-frasi">${forse.map(v => btn(v, 'forse')).join('')}</div>` : ''}
+    <h3>${LT('Frasi', 'Frases')}</h3><div class="vox-frasi">${lab.voci.filter(v => !forse.includes(v)).map(v => btn(v, '')).join('')}</div>
+    <label>${LT('Un\'altra frase', 'Outra frase')}<input class="campo" id="vox-testo" autocomplete="off"></label>
+    <div class="azioni">
+      <button class="tile speciale" data-act="vox-scrivi">${LT('Usa la frase scritta', 'Usar a frase escrita')}</button>
+      <button class="tile" data-act="vox-altri">${LT('È un\'altra persona', 'É outra pessoa')}</button>
+      <button class="tile elimina" data-act="vox-rumore">${LT('Rumore: elimina', 'Ruído: apagar')}</button>
+      <button class="tile" data-act="vox-salta">${LT('Non so, avanti', 'Não sei, seguinte')}</button>
+      <button class="tile" data-act="vox-esci">${LT('Continuo dopo', 'Continuo depois')}</button>
+    </div>`);
+  $('modale-corpo').scrollTop = 0; if(suona) voxSuona(g);
+}
+async function voxAssegna(v){
+  for(const i of voxGruppo()) await voxCambia(i, {st:1, f:v.f});
+  VOX.gi++; modaleSignificati(true);
+}
+async function voxAltri(){
+  for(const i of voxGruppo()) await voxCambia(i, {st:2, f:''}, true);
+  const a = VOX.clips.filter(c => c.st === 2).sort((x, y) => x.t - y.t); if(a.length > VOX_MAXALTRI) await voxElimina(a.slice(0, a.length - VOX_MAXALTRI).map(c => c.id));
+  VOX.gi++; modaleSignificati(true);
+}
+// un solo file .wav con tutte le frasi riconosciute come sue, una dopo l'altra
+async function voxWav(){
+  const l = VOX.clips.filter(c => c.st === 1 && c.audio).sort((a, b) => a.f.localeCompare(b.f) || a.t - b.t);
+  if(!l.length){ modaleVox(LT('Prima scrivi il significato di qualche suono.', 'Primeiro escreve o significado de algum som.')); return; }
+  const p = []; for(const c of l){ const x = await voxTx('readonly', s => s.get(c.id)); p.push(x.pcm, new Int16Array(VOX_SR / 2)); }
+  const n = p.reduce((s, x) => s + x.length, 0), h = new DataView(new ArrayBuffer(44)), t = (o, s) => [...s].forEach((c, i) => h.setUint8(o + i, c.charCodeAt(0)));
+  t(0, 'RIFF'); h.setUint32(4, 36 + n * 2, true); t(8, 'WAVEfmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true);
+  h.setUint32(24, VOX_SR, true); h.setUint32(28, VOX_SR * 2, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); t(36, 'data'); h.setUint32(40, n * 2, true);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([h, ...p], {type:'audio/wav'})); a.download = 'voce-comsla-' + oggiStat() + '.wav'; a.click();
+}
+// copia tra dispositivi: solo le impronte dei suoni (senza audio), bastano per riconoscere
+const voxB64 = m => { const b = new Uint8Array(m.buffer, m.byteOffset, m.byteLength); let s = ''; for(let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
+const voxCopia = () => VOX.clips.filter(c => c.st && c.m).map(c => ({t:c.t, d:c.d, st:c.st, f:c.f, m:voxB64(c.m)}));
+async function voxUnisciCopia(l){
+  if(!Array.isArray(l) || !await VOX.pronto) return 0;
+  const gia = new Set(VOX.clips.map(c => Math.round(c.t) + '|' + c.d)); let n = 0;
+  for(const c of l){ try{
+    if(!c || !c.m || gia.has(Math.round(c.t) + '|' + c.d)) continue;
+    const m = new Float32Array(Uint8Array.from(atob(c.m), x => x.charCodeAt(0)).buffer); if(!m.length || m.length % VOX_NC) continue;
+    await voxAggiungi({t:+c.t, d:+c.d, m, st:c.st === 2 ? 2 : 1, f:String(c.f || '')}); n++;
+  }catch(e){} }
+  return n;
+}
+async function voxAzione(a, el){
+  switch(a){
+    case 'vox': await VOX.pronto; modaleVox(); break;
+    case 'vox-avvia': voxAvvia(+el.dataset.h); break;
+    case 'vox-ferma': voxFerma(); break;
+    case 'vox-sens': imp.voxSens = {bassa:'media', media:'alta', alta:'bassa'}[imp.voxSens] || 'alta'; salva(); if(VOX.on) VOX.seg = new VoxSegmenti(imp.voxSens, voxNuovo); modaleVox(); break;
+    case 'vox-file': $('file-voce').click(); break;
+    case 'vox-wav': voxWav(); break;
+    case 'vox-significati':
+      if(!voxNuovi().length){ modaleVox(LT('Non ci sono suoni nuovi da capire.', 'Não há sons novos.')); break; }
+      $('vox-stato').textContent = LT('Raggruppo i suoni simili…', 'A agrupar os sons parecidos…'); await voxRaggruppa(); modaleSignificati(true); break;
+    case 'vox-suona': voxSuona(voxGruppo()); break;
+    case 'vox-uno': voxSuona([+el.dataset.i]); break;
+    case 'vox-togli': { const i = +el.dataset.i; VOX.gruppi[VOX.gi] = VOX.gruppi[VOX.gi].filter(x => x !== i); VOX.gruppi.push([i]); const t = $('vox-testo').value; await modaleSignificati(false); if($('vox-testo')) $('vox-testo').value = t; break; }
+    case 'vox-assegna': { const v = lab.voci.find(x => x.id === el.dataset.id); if(v) voxAssegna(v); break; }
+    case 'vox-scrivi': {
+      const t = $('vox-testo').value.replace(/\s+/g, ' ').trim(); if(!t){ $('vox-testo').focus(); break; }
+      let v = lab.voci.find(x => normTesto(x.f) === normTesto(t) || normTesto(labF(x)) === normTesto(t));
+      if(!v){ v = {id:'n' + Date.now().toString(36), p:t, f:t, c:[]}; lab.voci.unshift(v); labSalva(); }
+      voxAssegna(v); break; }
+    case 'vox-altri': voxAltri(); break;
+    case 'vox-rumore': await voxElimina(voxGruppo()); VOX.gi++; modaleSignificati(true); break;
+    case 'vox-salta': VOX.gi++; modaleSignificati(true); break;
+    case 'vox-esci': modaleVox(); break;
+  }
+}
+VOX.pronto.then(() => { if(catAtt === 'labiale') render(); });
 
 
 /* ================= COPIA COMPLETA TRA DISPOSITIVI =================
@@ -1919,9 +2401,10 @@ function copiaCompleta(){
   const mio = Object.assign({}, st); delete mio.altri;
   const labCopia = {v:1, voci: lab.voci.map(v => ({id:v.id, p:v.p, f:v.f, c:v.c.map(c => ({f:c.f, a:c.a}))}))};
   return {tipo:'comsla-copia', v:1, creato:Date.now(), dispositivo:idDisp, nome:navigator.userAgent.includes('Android') ? 'tablet' : 'computer',
-    imp:impCopia, mie, uso, st:mio, stAltri:st.altri || {}, lab:labCopia};
+    imp:impCopia, mie, uso, st:mio, stAltri:st.altri || {}, lab:labCopia, vox:voxCopia()};
 }
 async function esportaTutto(){
+  await VOX.pronto;
   const d = new Date(), nome = 'comsla-copia-' + d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') + '.json';
   const blob = new Blob([JSON.stringify(copiaCompleta())], {type:'application/json'});
   const file = new File([blob], nome, {type:'application/json'});
@@ -1931,7 +2414,7 @@ async function esportaTutto(){
   }
   const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = nome; l.click();
 }
-function importaTutto(d){
+async function importaTutto(d){
   // impostazioni (non quelle legate alla webcam di questo dispositivo)
   if(d.imp) Object.keys(d.imp).forEach(k => { if(!SOLO_QUI.includes(k) && k in PREDEF) imp[k] = d.imp[k]; });
   // frasi aggiunte: si uniscono senza doppioni
@@ -1955,6 +2438,7 @@ function importaTutto(d){
       (v2.c || []).forEach(c => { if(c && c.f && !gia.has(c.f) && v.c.length < LAB_MAX){ v.c.push({f:c.f, a:c.a || []}); gia.add(c.f); nuoveReg++; } });
     });
   }
+  nuoveReg += await voxUnisciCopia(d.vox);
   salva(); salvaUso(); salvaStat(); labSalva(); renderNav(); render();
   apriModale(`<h2>${LT('Copia importata', 'Cópia importada')}</h2><p>${LT(
     `Dal ${esc(d.nome || 'dispositivo')} del ${new Date(d.creato || Date.now()).toLocaleString('it-IT')}: impostazioni aggiornate, ${nuoveFrasi} frasi nuove, ${nuoveReg} registrazioni di Ascoltami in più, statistiche unite.`,
@@ -1969,6 +2453,7 @@ document.addEventListener('click', e => {
   const a = el.dataset.act, t = el.dataset.t;
   // mentre parla: bloccato tutto tranne AIUTO, Pausa, Impostazioni e le finestre
   if(parlando && !['sos','pausa','impostazioni'].includes(a) && !el.closest('#modale') && !el.closest('#avvio')) return;
+  if(a === 'vox' || a.startsWith('vox-')){ voxAzione(a, el).catch(e => { console.warn(e); avviso(LT('Operazione non riuscita: riprova.', 'Não foi possível: tenta de novo.')); }); return; }
   switch(a){
     case 'sezioni': modaleSezioni(); break;
     case 'parole-comp': modaleParoleComp(); break;
@@ -2090,19 +2575,21 @@ document.addEventListener('click', e => {
       <div class="azioni"><button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button></div>`); break;
     case 'sito': apriSito(el.dataset.u); break;
     case 'statistiche': modaleStatistiche(); break;
-    case 'labiale': modaleLabiale(); break;
+    case 'labiale': voxZitto(); modaleLabiale(); break;
     case 'lab-inizia': labSessione(); break;
     case 'lab-pausa': if(labSess){ labSess.stop = true; labUI(null, LT('In pausa', 'Em pausa')); } break;
     case 'lab-verifica': labVerifica(); break;
-    case 'lab-stima': { labUI(LT('Calcolo…', 'A calcular…'), ''); setTimeout(() => { const r = labStima(); labUI(r.n ? `${Math.round(r.t1/r.n*100)}%` : '–', r.n ? LT(`Su ${r.n} registrazioni: <b>${Math.round(r.t1/r.n*100)}%</b> indovinate al primo colpo, <b>${Math.round(r.t3/r.n*100)}%</b> tra le prime 3. Solo con le labbra: ${Math.round(r.b1/r.n*100)}%.`, `Em ${r.n} gravações: <b>${Math.round(r.t1/r.n*100)}%</b> à primeira, <b>${Math.round(r.t3/r.n*100)}%</b> entre as 3 primeiras. Só com os lábios: ${Math.round(r.b1/r.n*100)}%.`) : LT('Servono almeno 2 registrazioni per parola.', 'São precisas pelo menos 2 gravações por palavra.')); }, 50); break; }
+    case 'lab-stima': { labUI(LT('Calcolo…', 'A calcular…'), ''); setTimeout(() => { const r = labStima(); labUI(r.n ? `${Math.round(r.t1/r.n*100)}%` : '–', r.n ? LT(`Su ${r.n} registrazioni: <b>${Math.round(r.t1/r.n*100)}%</b> indovinate al primo colpo, <b>${Math.round(r.t3/r.n*100)}%</b> tra le prime 3. ${r.nb ? `Solo con le labbra: ${Math.round(r.b1/r.nb*100)}%.` : ''}`, `Em ${r.n} gravações: <b>${Math.round(r.t1/r.n*100)}%</b> à primeira, <b>${Math.round(r.t3/r.n*100)}%</b> entre as 3 primeiras. ${r.nb ? `Só com os lábios: ${Math.round(r.b1/r.nb*100)}%.` : ''}`) : LT('Servono almeno 2 registrazioni per parola.', 'São precisas pelo menos 2 gravações por palavra.')); }, 50); break; }
     case 'lab-piuusate': {
       const top = Object.values(statTutte().f).filter(r => r.c !== 'labiale' && r.t.split(' ').length <= 5).sort((a,b) => b.n - a.n).slice(0, 50);
       if(top.length < 20){ modaleLabiale(LT(`Le statistiche hanno solo ${top.length} frasi: per ora resta l'elenco di base. Riprova fra qualche settimana.`, `As estatísticas só têm ${top.length} frases.`)); break; }
       if(!window.confirm(LT('Sostituire l\'elenco con le 50 frasi più dette? Le registrazioni delle parole che restano si tengono.', 'Substituir a lista pelas 50 frases mais ditas?'))) break;
       const vecchie = new Map(lab.voci.map(v => [normTesto(v.f), v]));
       lab.voci = top.map((r, i) => vecchie.get(normTesto(r.t)) || {id:'s'+i+'_'+Date.now().toString(36), p:r.t, f:r.t, c:[]});
+      // le frasi con registrazioni della sua voce restano sempre
+      vecchie.forEach(v => { if(!lab.voci.includes(v) && voxDi(v).length) lab.voci.push(v); });
       labSalva(); modaleLabiale(); break; }
-    case 'lab-cancella': if(window.confirm(LT('Cancellare tutte le registrazioni?', 'Apagar todas as gravações?'))){ lab = labNuovo(LAB_PAROLE[imp.lingua] || LAB_PAROLE.it); labSalva(); modaleLabiale(); } break;
+    case 'lab-cancella': if(window.confirm(LT('Cancellare tutte le registrazioni, compresa la voce dell\'ascolto prolungato? Non si possono recuperare.', 'Apagar todas as gravações, incluindo a voz? Não se podem recuperar.'))){ lab = labNuovo(LAB_PAROLE[imp.lingua] || LAB_PAROLE.it); labMettiSue(); voxElimina(VOX.clips.map(c => c.id)).catch(() => {}).then(() => modaleLabiale()); } break;
     case 'lab-parlo': labParlo(); break;
     case 'lab-scegli': labScegli(+el.dataset.i); break;
     case 'lab-nessuna': labProposte = []; labUltimo = null; render(); break;
@@ -2131,6 +2618,7 @@ document.addEventListener('click', e => {
     case 'tvProva': tvTasto('KEY_VOLUP'); break;
   }
 });
+$('file-voce').addEventListener('change', async e => { const f = [...e.target.files]; e.target.value = ''; if(f.length) await voxImporta(f); });
 $('file-import').addEventListener('change', async e => {
   const f = e.target.files[0]; if(!f) return;
   try{
