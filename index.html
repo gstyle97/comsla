@@ -38,11 +38,16 @@ footer{display:flex;gap:10px;padding:8px 12px;background:#1b2430}
 .fbtn.parla{flex:2.6;background:var(--ok);color:#fff;font-size:clamp(26px,2.9vw,42px)}
 
 /* Corpo */
-main{display:grid;grid-template-columns:230px 1fr;gap:12px;padding:12px;min-height:0}
+main{display:grid;grid-template-columns:250px 1fr;gap:12px;padding:12px;min-height:0}
 nav{display:flex;flex-direction:column;gap:6px;min-height:0}
 .cat{flex:1;border:3px solid transparent;border-radius:12px;font-size:clamp(17px,1.6vw,22px);font-weight:700;text-align:left;padding:0 16px;
   background:var(--pane);border-left:14px solid var(--c)}
 .cat.attiva{background:var(--c);color:#fff}
+nav.snello .cat{font-size:clamp(21px,2.1vw,30px);border-left-width:18px;padding:0 14px}
+.cat.altre{flex:.7;border-left:3px solid var(--line);background:transparent;color:#475569;font-size:clamp(16px,1.5vw,20px);text-align:center}
+.tile.base-b{font-size:clamp(26px,3.2vw,48px);line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tile.base-radice{font-size:clamp(28px,3.5vw,54px);overflow-wrap:anywhere}
+.base-v{display:block;font-size:.5em;font-weight:500;opacity:.8;margin-top:4px}
 #cam-box{position:relative;height:112px;border-radius:14px;overflow:hidden;background:#000;flex:none}
 #cam{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 #stato{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px;padding:4px 8px}
@@ -414,7 +419,7 @@ const TESTI = {
 
 /* ================= PAROLE E FRASI ================= */
 const CATEGORIE = [
-  {id:'base', c:'#0f766e', tipo:'frase', cols:5, rows:6},
+  {id:'base', c:'#0f766e', tipo:'base'},
   {id:'tabella', c:'#d6336c', tipo:'frase', cols:5, rows:5},
   {id:'cura', c:'#0e7490', tipo:'frase'},
   {id:'labiale', c:'#be185d', tipo:'labiale'},
@@ -552,7 +557,7 @@ const TASTI_TV = [ // griglia 6x5 del telecomando: [etichetta, tasto Samsung]; n
 
 /* ================= STATO ================= */
 const PREDEF = {lingua:'it', gain:1.8, gainV:2.0, smooth:0.7, closeMs:700, soglia:0.5, modo:'occhi', dwellMs:1500, rate:0.95,
-  voxSens:'media', voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', sensPausa:'bassa', pausaDopoParla:true, smart:false, compExtra:{}, persExtra:{}, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:false, nascoste:['internet'], unOcchio:false, suono:true, avvioAuto:true, ultimoAvvio:'', srvTopic:'', srvServer:'https://ntfy.sh', srvSens:'media', srvPausaMin:3, srvTosse:true, srvAgit:true, srvVoce:true, srvSopr:true, srvBocca:false, srvSirena:true, ver:5};
+  voxSens:'media', voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', sensPausa:'bassa', pausaDopoParla:true, smart:false, compExtra:{}, persExtra:{}, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:false, nascoste:['internet'], unOcchio:false, suono:true, avvioAuto:true, ultimoAvvio:'', srvTopic:'', srvServer:'https://ntfy.sh', srvSens:'media', srvPausaMin:3, srvTosse:true, srvAgit:true, srvVoce:true, srvSopr:true, srvBocca:false, srvSirena:true, navPrincipali:['base','tabella','cura','rapide','componi','tastiera'], ver:5};
 let imp = JSON.parse(JSON.stringify(PREDEF));
 let mie = [];          // {testo, cat, tipo, lingua}
 let calSalvata = null; // ampiezze dei movimenti della testa
@@ -574,7 +579,7 @@ try{
 mie.forEach(m => { if(!m.lingua) m.lingua = 'it'; });
 function salva(){ try{ localStorage.setItem('comunicatore_v2', JSON.stringify({imp, mie, cal:calSalvata})); }catch(e){} }
 
-let inComposizione = false;
+let inComposizione = false, navTutte = false;
 let catAtt = 'base', pagina = 0, msg = '', eliminaModo = false, inPausa = false;
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -671,7 +676,7 @@ function sbloccaVoce(){
 }
 ['pointerdown','touchend','keydown'].forEach(ev => document.addEventListener(ev, sbloccaVoce, {capture:true, passive:true}));
 // Controllo della voce: mostra cosa succede davvero sul dispositivo (da fotografare e inviare se non funziona)
-const VERSIONE_APP = '2027-01-01 sorveglianza';
+const VERSIONE_APP = '2027-01-01 base-grande';
 function diagnosiVoce(){
   const ss = window.speechSynthesis;
   const tutte = ss ? ss.getVoices() : [];
@@ -780,9 +785,12 @@ function vociCategoria(cat){
 }
 function renderNav(){
   const visibili = CATEGORIE.filter(c => !(imp.nascoste||[]).includes(c.id) || c.id === catAtt);
-  $('nav').innerHTML = visibili.map(c =>
+  const princ = imp.navPrincipali || PREDEF.navPrincipali;
+  const mostra = navTutte ? visibili : visibili.filter(c => princ.includes(c.id) || c.id === catAtt);
+  $('nav').classList.toggle('snello', !navTutte);
+  $('nav').innerHTML = mostra.map(c =>
     `<button class="cat ${c.id===catAtt?'attiva':''}" style="--c:${c.c}" data-act="cat" data-id="${c.id}">${esc(T('c_'+c.id))}</button>`
-  ).join('') + `<div id="cam-box" style="display:${imp.mostraCam?'block':'none'}"><video id="cam" playsinline muted></video><div id="stato">${esc(T(stream?(landmarker?'visoOk':'camAccesa'):'camSpenta'))}${stream ? ' · ' + esc(((stream.getVideoTracks()[0]||{}).label||'').slice(0,28)) : ''}</div></div>`;
+  ).join('') + `<button class="cat altre" data-act="nav-altre">${navTutte ? LT('◂ Meno sezioni', '◂ Menos secções') : LT('Altre sezioni ▸', 'Outras secções ▸')}</button>` + `<div id="cam-box" style="display:${imp.mostraCam?'block':'none'}"><video id="cam" playsinline muted></video><div id="stato">${esc(T(stream?(landmarker?'visoOk':'camAccesa'):'camSpenta'))}${stream ? ' · ' + esc(((stream.getVideoTracks()[0]||{}).label||'').slice(0,28)) : ''}</div></div>`;
   if(stream){ $('cam').srcObject = stream; $('cam').play().catch(()=>{}); }
 }
 function render(){
@@ -792,6 +800,7 @@ function render(){
   if(cat.tipo === 'tv'){ renderTv(cat); return; }
   if(cat.tipo === 'componi'){ renderComponi(cat); return; }
   if(cat.tipo === 'siti'){ renderSiti(cat); return; }
+  if(cat.tipo === 'base'){ renderBase(cat); return; }
   if(cat.tipo === 'labiale'){ renderLabiale(cat); return; }
   const elenco = vociCategoria(cat);
   const speciali = [];
@@ -2698,6 +2707,100 @@ function modaleSorveglianza(){
     </div>`);
 }
 
+
+/* ================= SCHEDA BASE A PULSANTI GRANDI =================
+   Pochi pulsanti enormi; ognuno apre le sue possibilità. Per braccia, gambe, mani… si sceglie anche il lato.
+   Alla fine la frase si dice da sola e si torna all'inizio. */
+const BASE_DATI = {
+ it: {
+  lati: {m:['destro','sinistro'], f:['destra','sinistra'], tutti:'Tutti e due', tutte:'Tutte e due', dx:'Destra', sx:'Sinistra'},
+  parti: {
+   gambe:{s:'la gamba', p:'le gambe', g:'f', n:'Gambe'}, braccia:{s:'il braccio', p:'le braccia', g:'m', n:'Braccia'}, mani:{s:'la mano', p:'le mani', g:'f', n:'Mani'},
+   piedi:{s:'il piede', p:'i piedi', g:'m', n:'Piedi'}, cosce:{s:'la coscia', p:'le cosce', g:'f', n:'Cosce'}, ginocchia:{s:'il ginocchio', p:'le ginocchia', g:'m', n:'Ginocchia'},
+   spalle:{s:'la spalla', p:'le spalle', g:'f', n:'Spalle'}, orecchie:{s:'l\'orecchio', p:'le orecchie', g:'m', n:'Orecchie'},
+   testa:{u:'la testa', n:'Testa'}, schiena:{u:'la schiena', n:'Schiena'}, collo:{u:'il collo', n:'Collo'}, naso:{u:'il naso', n:'Naso'}, viso:{u:'il viso', n:'Viso'},
+   culo:{u:'il culo', n:'Culo'}, pancia:{u:'la pancia', n:'Pancia'}, cuscino:{u:'il cuscino', n:'Cuscino'}, calzini:{u:'i calzini', n:'Calzini'},
+   pantalone:{u:'il pantalone', n:'Pantalone'}, maglia:{u:'la maglia', n:'Maglia'}, coperta:{u:'la coperta', n:'Coperta'}, maschera:{u:'la maschera', n:'Maschera'},
+   occhiali:{u:'gli occhiali', n:'Occhiali'}, capelli:{u:'i capelli', n:'Capelli'}},
+  radice: [
+   {n:'Letto', frasi:['Alzami lo schienale','Abbassami lo schienale','Alzami le gambe','Piegami le gambe','Stendimi le gambe','Sistemami il cuscino','Mettimi la coperta','Toglimi la coperta','Girami sul fianco destro','Girami sul fianco sinistro']},
+   {n:'Massaggiami', v:'Massaggiami', parti:['gambe','schiena','piedi','braccia','mani','collo','spalle','cosce','ginocchia']},
+   {n:'Grattami', v:'Grattami', parti:['testa','naso','schiena','viso','braccia','gambe','orecchie','collo','piedi','pancia']},
+   {n:'Sistemami', v:'Sistemami', parti:['cuscino','testa','gambe','braccia','piedi','calzini','pantalone','maglia','coperta','maschera','occhiali','capelli']},
+   {n:'Pulisci e asciuga', frasi:['Asciugami la fronte','Asciugami il sudore','Puliscimi il naso','Puliscimi la bocca','Puliscimi gli occhi','Lavami le mani','Puliscimi le dita delle mani','Asciugami la saliva']},
+   {n:'Altro', frasi:['Accendi la luce','Spegni la luce','Mi dai le medicine','Devo andare in bagno','Ho sete','Ho freddo','Ho caldo','Ho dolore']}],
+  indietro:'◀ Indietro', altri:'Altri ▶', quale:'Quale lato?'},
+ pt: {
+  lati: {m:['direito','esquerdo'], f:['direita','esquerda'], tutti:'Os dois', tutte:'As duas', dx:'Direita', sx:'Esquerda'},
+  parti: {
+   gambe:{s:'a perna', p:'as pernas', g:'f', n:'Pernas'}, braccia:{s:'o braço', p:'os braços', g:'m', n:'Braços'}, mani:{s:'a mão', p:'as mãos', g:'f', n:'Mãos'},
+   piedi:{s:'o pé', p:'os pés', g:'m', n:'Pés'}, cosce:{s:'a coxa', p:'as coxas', g:'f', n:'Coxas'}, ginocchia:{s:'o joelho', p:'os joelhos', g:'m', n:'Joelhos'},
+   spalle:{s:'o ombro', p:'os ombros', g:'m', n:'Ombros'}, orecchie:{s:'a orelha', p:'as orelhas', g:'f', n:'Orelhas'},
+   testa:{u:'a cabeça', n:'Cabeça'}, schiena:{u:'as costas', n:'Costas'}, collo:{u:'o pescoço', n:'Pescoço'}, naso:{u:'o nariz', n:'Nariz'}, viso:{u:'a cara', n:'Cara'},
+   culo:{u:'o rabo', n:'Rabo'}, pancia:{u:'a barriga', n:'Barriga'}, cuscino:{u:'a almofada', n:'Almofada'}, calzini:{u:'as meias', n:'Meias'},
+   pantalone:{u:'as calças', n:'Calças'}, maglia:{u:'a camisola', n:'Camisola'}, coperta:{u:'o cobertor', n:'Cobertor'}, maschera:{u:'a máscara', n:'Máscara'},
+   occhiali:{u:'os óculos', n:'Óculos'}, capelli:{u:'o cabelo', n:'Cabelo'}},
+  radice: [
+   {n:'Cama', frasi:['Levanta-me o encosto','Baixa-me o encosto','Levanta-me as pernas','Dobra-me as pernas','Estica-me as pernas','Ajeita-me a almofada','Põe-me o cobertor','Tira-me o cobertor','Vira-me para o lado direito','Vira-me para o lado esquerdo']},
+   {n:'Massaja-me', v:'Massaja-me', parti:['gambe','schiena','piedi','braccia','mani','collo','spalle','cosce','ginocchia']},
+   {n:'Coça-me', v:'Coça-me', parti:['testa','naso','schiena','viso','braccia','gambe','orecchie','collo','piedi','pancia']},
+   {n:'Ajeita-me', v:'Ajeita-me', parti:['cuscino','testa','gambe','braccia','piedi','calzini','pantalone','maglia','coperta','maschera','occhiali','capelli']},
+   {n:'Limpar e secar', frasi:['Seca-me a testa','Seca-me o suor','Limpa-me o nariz','Limpa-me a boca','Limpa-me os olhos','Lava-me as mãos','Limpa-me os dedos das mãos','Seca-me a saliva']},
+   {n:'Outro', frasi:['Acende a luz','Apaga a luz','Dás-me os medicamentos','Tenho de ir à casa de banho','Tenho sede','Tenho frio','Tenho calor','Tenho dores']}],
+  indietro:'◀ Voltar', altri:'Mais ▶', quale:'Que lado?'}
+};
+let baseStato = {liv:0, gruppo:-1, parte:null, pag:0};
+function baseDi(){ return BASE_DATI[imp.lingua] || BASE_DATI.it; }
+function renderBase(cat){
+  const g = $('griglia'), B = baseDi(), st0 = baseStato;
+  const btn = (act, testo, extra = '', cls = '') => `<button class="tile base-b ${cls}" style="--c:${cat.c}" data-act="${act}" ${extra}>${testo}</button>`;
+  let html = '', cols = 3, rows = 3;
+  if(st0.liv === 0){
+    rows = 2;
+    html = B.radice.map((x, i) => btn('base-gruppo', esc(x.n), `data-i="${i}"`, 'base-radice')).join('');
+  } else if(st0.liv === 1){
+    const gr = B.radice[st0.gruppo];
+    const voci = gr.frasi ? gr.frasi.map(f => ({act:'base-frase', testo:esc(adattaGenere(f)), extra:`data-t="${esc(adattaGenere(f))}"`}))
+      : gr.parti.map(k => ({act:'base-parte', testo:esc(B.parti[k].n), extra:`data-k="${k}"`}));
+    const per = voci.length > 8 ? 7 : 8, tot = Math.ceil(voci.length / per);
+    if(st0.pag >= tot) st0.pag = 0;
+    html = btn('base-indietro', B.indietro, '', 'speciale') + voci.slice(st0.pag * per, st0.pag * per + per).map(v => btn(v.act, v.testo, v.extra)).join('');
+    if(tot > 1) html += btn('base-altri', B.altri, '', 'speciale');
+    if(gr.v) html = html.replace(B.indietro, B.indietro + `<small class="base-v">${esc(gr.v)}…</small>`);
+  } else {
+    rows = 2; cols = 2;
+    const p = B.parti[st0.parte], gr = B.radice[st0.gruppo];
+    html = btn('base-indietro', B.indietro + `<small class="base-v">${esc(gr.v)} · ${esc(p.n)}</small>`, '', 'speciale')
+      + btn('base-lato', B.lati.dx, 'data-l="0"') + btn('base-lato', B.lati.sx, 'data-l="1"') + btn('base-lato', p.g === 'f' ? B.lati.tutte : B.lati.tutti, 'data-l="2"');
+  }
+  const celle = (html.match(/<button/g) || []).length;
+  for(let i = celle; i < cols * rows; i++) html += '<div class="tile vuota"></div>';
+  g.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  g.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
+  g.innerHTML = html;
+  $('pagine').innerHTML = '';
+}
+function baseDici(frase){
+  frase = frase.charAt(0).toUpperCase() + frase.slice(1);
+  msg = frase; mostraMsg(); parla(frase); statFrase(frase, 'base');
+  baseStato = {liv:0, gruppo:-1, parte:null, pag:0}; render();
+}
+function baseAzione(act, el){
+  const B = baseDi(), s0 = baseStato;
+  if(act === 'base-gruppo'){ baseStato = {liv:1, gruppo:+el.dataset.i, parte:null, pag:0}; render(); }
+  else if(act === 'base-indietro'){ if(s0.liv === 2) s0.liv = 1; else baseStato = {liv:0, gruppo:-1, parte:null, pag:0}; render(); }
+  else if(act === 'base-altri'){ s0.pag++; render(); }
+  else if(act === 'base-frase') baseDici(el.dataset.t);
+  else if(act === 'base-parte'){
+    const p = B.parti[el.dataset.k], gr = B.radice[s0.gruppo];
+    if(p.u) baseDici(gr.v + ' ' + p.u); else { s0.parte = el.dataset.k; s0.liv = 2; render(); }
+  }
+  else if(act === 'base-lato'){
+    const p = B.parti[s0.parte], gr = B.radice[s0.gruppo], l = +el.dataset.l;
+    baseDici(gr.v + ' ' + (l === 2 ? p.p : p.s + ' ' + B.lati[p.g][l]));
+  }
+}
+
 /* ================= AZIONI ================= */
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if(!el) return;
@@ -2730,8 +2833,11 @@ document.addEventListener('click', e => {
       else if(CATEGORIE.length - imp.nascoste.length > 1) imp.nascoste.push(id);
       if(imp.nascoste.includes(catAtt)) catAtt = CATEGORIE.find(c => !imp.nascoste.includes(c.id)).id;
       salva(); renderNav(); render(); modaleSezioni(); break; }
-    case 'cat': if(el.dataset.id === 'componi' && catAtt !== 'componi') ordCache = {}; catAtt = el.dataset.id; pagina = 0; eliminaModo = false; renderNav(); render(); break;
+    case 'cat': if(el.dataset.id === 'base') baseStato = {liv:0, gruppo:-1, parte:null, pag:0};
+      if(el.dataset.id === 'componi' && catAtt !== 'componi') ordCache = {}; catAtt = el.dataset.id; pagina = 0; eliminaModo = false; renderNav(); render(); break;
     case 'pag': pagina += +el.dataset.d; render(); break;
+    case 'base-gruppo': case 'base-indietro': case 'base-altri': case 'base-frase': case 'base-parte': case 'base-lato': baseAzione(a, el); break;
+    case 'nav-altre': navTutte = !navTutte; renderNav(); break;
     case 'frase': msg = t; mostraMsg(); parla(t); statFrase(t, catAtt); inComposizione = false; break;
     case 'pezzo':
       // un'azione (Massaggiami…) comincia una frase nuova; parti del corpo e destra/sinistra si aggiungono
