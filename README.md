@@ -102,3 +102,9 @@ mai audio o immagini. Con il buio il controllo visivo si sospende e resta il mic
 Un server Home Assistant può iscriversi allo stesso codice ntfy e far suonare una sirena SmartLife/Tuya.
 
 È un aiuto in più, non un dispositivo medico: può dare falsi allarmi o non accorgersi di qualcosa.
+
+## Letto elettrico
+
+Da **TV e letto › Letto elettrico**: Schienale su/giù, Gambe su/giù, Tutto piatto e STOP (con conferma a doppio
+sguardo). ComSLA invia il comando con ntfy su un codice separato; un ponte RF (es. Broadlink RM4 Pro, 433/315 MHz)
+comandato da Home Assistant lo trasmette al letto. Ogni movimento va limitato a pochi secondi sul lato Home Assistant.

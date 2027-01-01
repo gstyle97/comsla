@@ -43,6 +43,9 @@ nav{display:flex;flex-direction:column;gap:6px;min-height:0}
 .cat{flex:1;border:3px solid transparent;border-radius:12px;font-size:clamp(17px,1.6vw,22px);font-weight:700;text-align:left;padding:0 16px;
   background:var(--pane);border-left:14px solid var(--c)}
 .cat.attiva{background:var(--c);color:#fff}
+.nav-sub{display:block;font-size:.62em;font-weight:500;opacity:.9;margin-top:2px}
+.letto-conferma{outline:8px solid #f59e0b;outline-offset:-8px}
+.tile.letto-stop{font-size:clamp(34px,4.4vw,64px)!important}
 nav.snello .cat{font-size:clamp(21px,2.1vw,30px);border-left-width:18px;padding:0 14px}
 .cat.altre{flex:.7;border-left:3px solid var(--line);background:transparent;color:#475569;font-size:clamp(16px,1.5vw,20px);text-align:center}
 .tile.base-b{font-size:clamp(26px,3.2vw,48px);line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -344,7 +347,7 @@ const TESTI = {
   erCamNessuna:'Non trovo nessuna webcam. Controlla che sia collegata, che sul portatile non sia spenta con un tasto o coperta da uno sportellino, e che Windows la veda (app Fotocamera). Se ce ne sono più di una, scegli quella giusta in Impostazioni › Webcam da usare.',
   erCamOccupata:'La webcam è usata da un altro programma (Teams, Zoom, Skype, WhatsApp, Gameface, app Fotocamera…). Chiudi gli altri programmi e premi Riprova. Se non basta, riavvia il computer.',
   erCamBrowser:'Qui il browser non dà accesso alla webcam. Apri https://gstyle97.github.io/comsla con Google Chrome o Microsoft Edge (non da un file sul computer e non dall\'anteprima della chat).', installa:'Installa come app', salvAuto:'Le impostazioni e le frasi si salvano da sole su questo computer.',
-  c_tabella:'Tabella', c_base:'Base', c_labiale:'Ascoltami', labTitolo:'Ascoltami: addestramento', stTitolo:'Statistiche d\'uso', stNota:'{n} frasi dette in {g} (in media {m} al giorno), dal {d}. I conti restano sui tuoi dispositivi: non vanno su nessun server.', stGiorni:'Ultimi 14 giorni', stSezioni:'Per sezione', stOre:'Momento della giornata', stMattina:'Mattina', stPomeriggio:'Pomeriggio', stSera:'Sera', stNotte:'Notte', stFrasi:'Le 25 frasi più dette', stParole:'Parole più usate nelle frasi composte', stParoleNo:'Ancora nessuna frase composta con Componi, Parole o Tastiera.', stMai:'Frasi pronte mai dette', stMaiNota:'Sono le candidate da spostare in fondo o da togliere.', stVuoto:'Ancora niente da mostrare: le statistiche partono dalla prima frase detta.', stCsv:'Scarica (Excel)', stAzzera:'Azzera', stAzzeraChiedi:'Cancellare tutte le statistiche?', c_aiuto:'AIUTO', c_cura:'Respiro e cura', c_modelli:'Domande e modelli', c_casa:'Casa e telefono', tmpOra:'ORA', tmpPrima:'PRIMA', tmpDopo:'DOPO', tmpLab:'tempo', s_layout:'Componi: disposizione', c_componi:'Componi', compScegliVerbo:'Scegli un\'azione qui sopra: qui compariranno le parole per completare la frase.', compAltri:'Altre ▶', compRicomincia:'Ricomincia', o_righe:'A righe', o_colonne:'A colonne', s_genere:'Chi usa ComSLA è', o_donna:'Donna', o_uomo:'Uomo', c_rapide:'Rapide', c_bisogni:'Bisogni', c_salute:'Salute', c_sentimenti:'Sentimenti', c_persone:'Persone', c_parole:'Parole', c_tastiera:'Tastiera', c_internet:'Internet', c_tv:'TV', c_mie:'Le mie frasi',
+  c_tabella:'Tabella', c_base:'Base', c_gfrasi:'Frasi pronte', c_gscrivi:'Scrivi', c_gcomandi:'TV e letto', c_letto:'Letto elettrico', c_labiale:'Ascoltami', labTitolo:'Ascoltami: addestramento', stTitolo:'Statistiche d\'uso', stNota:'{n} frasi dette in {g} (in media {m} al giorno), dal {d}. I conti restano sui tuoi dispositivi: non vanno su nessun server.', stGiorni:'Ultimi 14 giorni', stSezioni:'Per sezione', stOre:'Momento della giornata', stMattina:'Mattina', stPomeriggio:'Pomeriggio', stSera:'Sera', stNotte:'Notte', stFrasi:'Le 25 frasi più dette', stParole:'Parole più usate nelle frasi composte', stParoleNo:'Ancora nessuna frase composta con Componi, Parole o Tastiera.', stMai:'Frasi pronte mai dette', stMaiNota:'Sono le candidate da spostare in fondo o da togliere.', stVuoto:'Ancora niente da mostrare: le statistiche partono dalla prima frase detta.', stCsv:'Scarica (Excel)', stAzzera:'Azzera', stAzzeraChiedi:'Cancellare tutte le statistiche?', c_aiuto:'AIUTO', c_cura:'Respiro e cura', c_modelli:'Domande e modelli', c_casa:'Casa e telefono', tmpOra:'ORA', tmpPrima:'PRIMA', tmpDopo:'DOPO', tmpLab:'tempo', s_layout:'Componi: disposizione', c_componi:'Componi', compScegliVerbo:'Scegli un\'azione qui sopra: qui compariranno le parole per completare la frase.', compAltri:'Altre ▶', compRicomincia:'Ricomincia', o_righe:'A righe', o_colonne:'A colonne', s_genere:'Chi usa ComSLA è', o_donna:'Donna', o_uomo:'Uomo', c_rapide:'Rapide', c_bisogni:'Bisogni', c_salute:'Salute e respiro', c_sentimenti:'Sentimenti', c_persone:'Persone', c_parole:'Parole', c_tastiera:'Tastiera', c_internet:'Internet', c_tv:'TV', c_mie:'Le mie frasi',
   comunita:'<b>ComSLA è un progetto gratuito e senza scopo di lucro</b>, nato per una mamma con la SLA. Chiediamo l\'aiuto della comunità per <b>farlo conoscere</b> a chi ne ha bisogno e per <b>migliorarlo</b>: segnalazioni, idee, traduzioni e codice sono benvenuti su <a href="{url}" target="_blank" rel="noopener">{url}</a>.',
   info:'Informazioni', infoTitolo:'Informazioni su ComSLA',
   infoTesto:'ComSLA non è un dispositivo medico. Per usare tutto il computer con la testa (siti, social, video) si può affiancare un programma gratuito che muove il mouse con il viso, per esempio Project Gameface di Google: in quel caso ComSLA va usato con «Usa solo il mouse», perché la webcam può essere usata da un solo programma alla volta.',
@@ -401,7 +404,7 @@ const TESTI = {
   erCamNessuna:'Não encontro nenhuma webcam. Verifica que está ligada, que no portátil não está desligada por uma tecla ou tapada, e que o Windows a vê (aplicação Câmara). Se houver mais do que uma, escolhe a certa em Definições › Webcam a usar.',
   erCamOccupata:'A webcam está a ser usada por outro programa (Teams, Zoom, Skype, WhatsApp, Gameface, aplicação Câmara…). Fecha os outros programas e carrega em Tentar de novo. Se não chegar, reinicia o computador.',
   erCamBrowser:'Aqui o navegador não dá acesso à webcam. Abre https://gstyle97.github.io/comsla no Google Chrome ou Microsoft Edge (não a partir de um ficheiro no computador nem da pré-visualização do chat).', installa:'Instalar como app', salvAuto:'As definições e as frases guardam-se sozinhas neste computador.',
-  c_tabella:'Tabela', c_base:'Base', c_labiale:'Ouve-me', labTitolo:'Ouve-me: treino', stTitolo:'Estatísticas de uso', stNota:'{n} frases ditas em {g} (em média {m} por dia), desde {d}. Os dados ficam nos teus dispositivos: não vão para nenhum servidor.', stGiorni:'Últimos 14 dias', stSezioni:'Por secção', stOre:'Altura do dia', stMattina:'Manhã', stPomeriggio:'Tarde', stSera:'Noite', stNotte:'Madrugada', stFrasi:'As 25 frases mais ditas', stParole:'Palavras mais usadas nas frases compostas', stParoleNo:'Ainda nenhuma frase composta com Compor, Palavras ou Teclado.', stMai:'Frases prontas nunca ditas', stMaiNota:'São as candidatas a passar para o fim ou a retirar.', stVuoto:'Ainda nada para mostrar: as estatísticas começam na primeira frase dita.', stCsv:'Descarregar (Excel)', stAzzera:'Apagar', stAzzeraChiedi:'Apagar todas as estatísticas?', c_aiuto:'AJUDA', c_cura:'Respiração e cuidados', c_modelli:'Perguntas e modelos', c_casa:'Casa e telefone', tmpOra:'AGORA', tmpPrima:'ANTES', tmpDopo:'DEPOIS', tmpLab:'tempo', s_layout:'Compor: disposição', c_componi:'Compor', compScegliVerbo:'Escolhe uma ação aqui em cima: aqui aparecem as palavras para completar a frase.', compAltri:'Mais ▶', compRicomincia:'Recomeçar', o_righe:'Em linhas', o_colonne:'Em colunas', s_genere:'Quem usa o ComSLA é', o_donna:'Mulher', o_uomo:'Homem', c_rapide:'Rápidas', c_bisogni:'Necessidades', c_salute:'Saúde', c_sentimenti:'Sentimentos', c_persone:'Pessoas', c_parole:'Palavras', c_tastiera:'Teclado', c_internet:'Internet', c_tv:'TV', c_mie:'As minhas frases',
+  c_tabella:'Tabela', c_base:'Base', c_gfrasi:'Frases prontas', c_gscrivi:'Escrever', c_gcomandi:'TV e cama', c_letto:'Cama elétrica', c_labiale:'Ouve-me', labTitolo:'Ouve-me: treino', stTitolo:'Estatísticas de uso', stNota:'{n} frases ditas em {g} (em média {m} por dia), desde {d}. Os dados ficam nos teus dispositivos: não vão para nenhum servidor.', stGiorni:'Últimos 14 dias', stSezioni:'Por secção', stOre:'Altura do dia', stMattina:'Manhã', stPomeriggio:'Tarde', stSera:'Noite', stNotte:'Madrugada', stFrasi:'As 25 frases mais ditas', stParole:'Palavras mais usadas nas frases compostas', stParoleNo:'Ainda nenhuma frase composta com Compor, Palavras ou Teclado.', stMai:'Frases prontas nunca ditas', stMaiNota:'São as candidatas a passar para o fim ou a retirar.', stVuoto:'Ainda nada para mostrar: as estatísticas começam na primeira frase dita.', stCsv:'Descarregar (Excel)', stAzzera:'Apagar', stAzzeraChiedi:'Apagar todas as estatísticas?', c_aiuto:'AJUDA', c_cura:'Respiração e cuidados', c_modelli:'Perguntas e modelos', c_casa:'Casa e telefone', tmpOra:'AGORA', tmpPrima:'ANTES', tmpDopo:'DEPOIS', tmpLab:'tempo', s_layout:'Compor: disposição', c_componi:'Compor', compScegliVerbo:'Escolhe uma ação aqui em cima: aqui aparecem as palavras para completar a frase.', compAltri:'Mais ▶', compRicomincia:'Recomeçar', o_righe:'Em linhas', o_colonne:'Em colunas', s_genere:'Quem usa o ComSLA é', o_donna:'Mulher', o_uomo:'Homem', c_rapide:'Rápidas', c_bisogni:'Necessidades', c_salute:'Saúde e respiração', c_sentimenti:'Sentimentos', c_persone:'Pessoas', c_parole:'Palavras', c_tastiera:'Teclado', c_internet:'Internet', c_tv:'TV', c_mie:'As minhas frases',
   comunita:'<b>O ComSLA é um projeto gratuito e sem fins lucrativos</b>, nascido para uma mãe com ELA. Pedimos a ajuda da comunidade para o <b>dar a conhecer</b> a quem precisa e para o <b>melhorar</b>: sugestões, ideias, traduções e código são bem-vindos em <a href="{url}" target="_blank" rel="noopener">{url}</a>.',
   info:'Informações', infoTitolo:'Sobre o ComSLA',
   infoTesto:'O ComSLA não é um dispositivo médico. Para usar todo o computador com a cabeça (sites, redes sociais, vídeos) pode-se juntar um programa gratuito que move o rato com o rosto, por exemplo o Project Gameface da Google: nesse caso o ComSLA deve ser usado com «Usar só o rato», porque a webcam só pode ser usada por um programa de cada vez.',
@@ -421,7 +424,6 @@ const TESTI = {
 const CATEGORIE = [
   {id:'base', c:'#0f766e', tipo:'base'},
   {id:'tabella', c:'#d6336c', tipo:'frase', cols:5, rows:5},
-  {id:'cura', c:'#0e7490', tipo:'frase'},
   {id:'labiale', c:'#be185d', tipo:'labiale'},
   {id:'componi', c:'#ca8a04', tipo:'componi'},
   {id:'modelli', c:'#a16207', tipo:'frase'},
@@ -435,6 +437,7 @@ const CATEGORIE = [
   {id:'tastiera', c:'#374151', tipo:'tastiera'},
   {id:'internet', c:'#0369a1', tipo:'siti'},
   {id:'tv', c:'#111827', tipo:'tv'},
+  {id:'letto', c:'#7c3aed', tipo:'letto'},
   {id:'mie', c:'#6b21a8', tipo:'frase'},
 ];
 const VOCI = {
@@ -557,7 +560,7 @@ const TASTI_TV = [ // griglia 6x5 del telecomando: [etichetta, tasto Samsung]; n
 
 /* ================= STATO ================= */
 const PREDEF = {lingua:'it', gain:1.8, gainV:2.0, smooth:0.7, closeMs:700, soglia:0.5, modo:'occhi', dwellMs:1500, rate:0.95,
-  voxSens:'media', voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', sensPausa:'bassa', pausaDopoParla:true, smart:false, compExtra:{}, persExtra:{}, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:false, nascoste:['internet'], unOcchio:false, suono:true, avvioAuto:true, ultimoAvvio:'', srvTopic:'', srvServer:'https://ntfy.sh', srvSens:'media', srvPausaMin:3, srvTosse:true, srvAgit:true, srvVoce:true, srvSopr:true, srvBocca:false, srvSirena:true, navPrincipali:['base','tabella','cura','rapide','componi','tastiera'], ver:5};
+  voxSens:'media', voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', sensPausa:'bassa', pausaDopoParla:true, smart:false, compExtra:{}, persExtra:{}, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:false, nascoste:['internet'], unOcchio:false, suono:true, avvioAuto:true, ultimoAvvio:'', srvTopic:'', srvServer:'https://ntfy.sh', srvSens:'media', srvPausaMin:3, srvTosse:true, srvAgit:true, srvVoce:true, srvSopr:true, srvBocca:false, srvSirena:true, lettoTopic:'', lettoConferma:true, ver:5};
 let imp = JSON.parse(JSON.stringify(PREDEF));
 let mie = [];          // {testo, cat, tipo, lingua}
 let calSalvata = null; // ampiezze dei movimenti della testa
@@ -676,7 +679,7 @@ function sbloccaVoce(){
 }
 ['pointerdown','touchend','keydown'].forEach(ev => document.addEventListener(ev, sbloccaVoce, {capture:true, passive:true}));
 // Controllo della voce: mostra cosa succede davvero sul dispositivo (da fotografare e inviare se non funziona)
-const VERSIONE_APP = '2027-01-01 base-grande';
+const VERSIONE_APP = '2027-01-01 menu-gruppi';
 function diagnosiVoce(){
   const ss = window.speechSynthesis;
   const tutte = ss ? ss.getVoices() : [];
@@ -779,21 +782,25 @@ function saluto(){
   return h < 14 ? 'Buongiorno' : h < 21 ? 'Buonasera' : 'Buonanotte';
 }
 function vociCategoria(cat){
-  const base = (L()[cat.id] || []).map(t => ({testo:adattaGenere(t), tipo:cat.tipo}));
+  let lista = listaSezione(cat.id);
+  if(GRUPPI[2].sub.includes(cat.id) && cat.id !== 'mie'){ const viste = giaViste(cat.id), qui = new Set(); lista = lista.filter(t => { const k = chiaveFrase(t); if(viste.has(k) || qui.has(k)) return false; qui.add(k); return true; }); }
+  const base = lista.map(t => ({testo:adattaGenere(t), tipo:cat.tipo}));
   const agg = mie.map((m,i)=>({...m, idx:i})).filter(m => m.cat === cat.id && m.lingua === imp.lingua);
   return cat.id === 'mie' ? agg : base.concat(agg);
 }
 function renderNav(){
-  const visibili = CATEGORIE.filter(c => !(imp.nascoste||[]).includes(c.id) || c.id === catAtt);
-  const princ = imp.navPrincipali || PREDEF.navPrincipali;
-  const mostra = navTutte ? visibili : visibili.filter(c => princ.includes(c.id) || c.id === catAtt);
-  $('nav').classList.toggle('snello', !navTutte);
-  $('nav').innerHTML = mostra.map(c =>
-    `<button class="cat ${c.id===catAtt?'attiva':''}" style="--c:${c.c}" data-act="cat" data-id="${c.id}">${esc(T('c_'+c.id))}</button>`
-  ).join('') + `<button class="cat altre" data-act="nav-altre">${navTutte ? LT('◂ Meno sezioni', '◂ Menos secções') : LT('Altre sezioni ▸', 'Outras secções ▸')}</button>` + `<div id="cam-box" style="display:${imp.mostraCam?'block':'none'}"><video id="cam" playsinline muted></video><div id="stato">${esc(T(stream?(landmarker?'visoOk':'camAccesa'):'camSpenta'))}${stream ? ' · ' + esc(((stream.getVideoTracks()[0]||{}).label||'').slice(0,28)) : ''}</div></div>`;
+  const g0 = gruppoDi(catAtt);
+  $('nav').classList.add('snello');
+  $('nav').innerHTML = GRUPPI.map(g => {
+    const c = g.cat ? CATEGORIE.find(x => x.id === g.cat).c : g.c, att = g0 === g;
+    const sotto = att && g.sub && catAtt !== g.id ? `<small class="nav-sub">${esc(T('c_' + catAtt))}</small>` : '';
+    return `<button class="cat ${att ? 'attiva' : ''}" style="--c:${c}" data-act="gruppo" data-id="${g.id}">${esc(T('c_' + (g.cat || g.id)))}${sotto}</button>`;
+  }).join('') + `<div id="cam-box" style="display:${imp.mostraCam?'block':'none'}"><video id="cam" playsinline muted></video><div id="stato">${esc(T(stream?(landmarker?'visoOk':'camAccesa'):'camSpenta'))}${stream ? ' · ' + esc(((stream.getVideoTracks()[0]||{}).label||'').slice(0,28)) : ''}</div></div>`;
   if(stream){ $('cam').srcObject = stream; $('cam').play().catch(()=>{}); }
 }
 function render(){
+  const gm = GRUPPI.find(g => g.id === catAtt && g.sub);
+  if(gm){ renderMenu(gm); return; }
   const cat = CATEGORIE.find(c=>c.id===catAtt);
   const g = $('griglia'), p = $('pagine');
   if(cat.tipo === 'tastiera'){ renderTastiera(); return; }
@@ -801,6 +808,7 @@ function render(){
   if(cat.tipo === 'componi'){ renderComponi(cat); return; }
   if(cat.tipo === 'siti'){ renderSiti(cat); return; }
   if(cat.tipo === 'base'){ renderBase(cat); return; }
+  if(cat.tipo === 'letto'){ renderLetto(cat); return; }
   if(cat.tipo === 'labiale'){ renderLabiale(cat); return; }
   const elenco = vociCategoria(cat);
   const speciali = [];
@@ -1617,6 +1625,7 @@ function modaleImp(){
       <button class="tile" data-act="statistiche">${esc(T('stTitolo'))}</button>
       <button class="tile" data-act="labiale">${esc(T('labTitolo'))}</button>
       <button class="tile" data-act="vox">${LT('Ascolto prolungato', 'Escuta prolongada')}</button>
+      <button class="tile" data-act="letto-imp">${LT('Letto elettrico', 'Cama elétrica')}</button>
       <button class="tile" data-act="sorveglianza">${LT('Sorveglianza a letto', 'Vigilância na cama')}</button>
       <button class="tile" data-act="info">${esc(T('info'))}</button>
       <button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button>
@@ -2708,6 +2717,87 @@ function modaleSorveglianza(){
 }
 
 
+
+/* ================= MENU A GRUPPI ================= */
+const GRUPPI = [
+  {id:'base', cat:'base'},
+  {id:'tabella', cat:'tabella'},
+  {id:'gfrasi', c:'#1f5fbf', sub:['rapide','bisogni','salute','sentimenti','casa','modelli','mie']},
+  {id:'gscrivi', c:'#ca8a04', sub:['componi','parole','persone','tastiera','labiale']},
+  {id:'gcomandi', c:'#111827', sub:['tv','letto','internet']},
+];
+const gruppoDi = id => GRUPPI.find(g => g.id === id || g.cat === id || (g.sub || []).includes(id));
+const subVisibili = g => g.sub.filter(id => !(imp.nascoste || []).includes(id) && CATEGORIE.some(c => c.id === id));
+function renderMenu(g){
+  const el = $('griglia'), sub = subVisibili(g);
+  const cols = sub.length <= 4 ? 2 : 3, rows = sub.length <= 2 ? 1 : sub.length <= 6 ? 2 : 3;
+  el.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  el.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
+  let html = sub.map(id => { const c = CATEGORIE.find(x => x.id === id); return `<button class="tile base-b base-radice" style="--c:${c.c}" data-act="cat" data-id="${id}">${esc(T('c_' + id))}</button>`; }).join('');
+  for(let i = sub.length; i < cols * rows; i++) html += '<div class="tile vuota"></div>';
+  el.innerHTML = html; $('pagine').innerHTML = '';
+}
+// toglie i doppioni: una frase già presente nella Tabella o in una sezione precedente del gruppo non si ripete
+const chiaveFrase = t => normTesto(adattaGenere(String(t).replace(/^[PWA]:/, '').split('|')[0]));
+let cacheDoppioni = {};
+setInterval(() => { cacheDoppioni = {}; }, 60000);
+function giaViste(catId){
+  const k = imp.lingua + '|' + catId; if(cacheDoppioni[k]) return cacheDoppioni[k];
+  const viste = new Set((L().tabella || []).map(chiaveFrase));
+  for(const id of GRUPPI[2].sub){ if(id === catId) break; listaSezione(id).forEach(t => viste.add(chiaveFrase(t))); }
+  return cacheDoppioni[k] = viste;
+}
+const listaSezione = id => id === 'salute' ? (L().cura || []).concat(L().salute || []) : (L()[id] || []);
+
+/* ================= LETTO ELETTRICO (telecomando a radiofrequenza) =================
+   ComSLA manda il comando con ntfy (come gli allarmi, ma su un codice separato); un ponte RF in casa
+   (Broadlink RM4 Pro o un telecomando universale SmartLife IR+RF, comandato da Home Assistant) lo trasmette al letto.
+   Ogni movimento dura pochi secondi e c'è sempre STOP. */
+const LETTO_CMD = ['schienale_su','gambe_su','stop','schienale_giu','gambe_giu','piatto'];
+const lettoNomi = () => ({schienale_su:LT('Schienale su', 'Encosto para cima'), gambe_su:LT('Gambe su', 'Pernas para cima'), stop:'STOP',
+  schienale_giu:LT('Schienale giù', 'Encosto para baixo'), gambe_giu:LT('Gambe giù', 'Pernas para baixo'), piatto:LT('Tutto piatto', 'Tudo plano')});
+let lettoAttesa = null, lettoTimer = null, lettoStato = '';
+function renderLetto(cat){
+  const g = $('griglia'), N = lettoNomi();
+  g.style.gridTemplateColumns = 'repeat(3,minmax(0,1fr))'; g.style.gridTemplateRows = 'repeat(2,minmax(0,1fr))';
+  g.innerHTML = LETTO_CMD.map(k => `<button class="tile base-b ${k === 'stop' ? 'elimina letto-stop' : ''} ${lettoAttesa === k ? 'letto-conferma' : ''}" style="--c:${cat.c}" data-act="letto" data-k="${k}">${esc(N[k])}${lettoAttesa === k ? `<small class="base-v">${LT('guarda di nuovo per confermare', 'olha outra vez para confirmar')}</small>` : ''}</button>`).join('');
+  $('pagine').innerHTML = `<div class="info" style="flex:1">${imp.lettoTopic ? esc(lettoStato || LT('Letto collegato tramite ponte RF', 'Cama ligada pela ponte RF')) : LT('Letto non ancora collegato: Impostazioni › Letto elettrico', 'Cama ainda não ligada: Definições › Cama elétrica')}</div><button class="tile" data-act="letto-imp" style="flex:none;padding:0 22px">${LT('Impostazioni letto', 'Definições da cama')}</button>`;
+}
+async function lettoInvia(k){
+  if(!imp.lettoTopic){ modaleLetto(); return; }
+  lettoStato = LT('Invio: ', 'A enviar: ') + lettoNomi()[k] + '…'; if(catAtt === 'letto') render();
+  try{
+    const r = await fetch((imp.srvServer || 'https://ntfy.sh').replace(/\/+$/, ''), {method:'POST', body: JSON.stringify({topic: imp.lettoTopic, message: k, title: 'letto', priority: 1})});
+    if(!r.ok) throw new Error(r.status);
+    lettoStato = lettoNomi()[k] + ' ✓ ' + new Date().toLocaleTimeString(LT('it-IT', 'pt-PT'), {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    bip(k === 'stop' ? 440 : 880, 0.08, 0.15);
+  }catch(e){ lettoStato = LT('Comando NON inviato: controlla internet', 'Comando NÃO enviado: verifica a internet'); bip(220, 0.3, 0.3); }
+  if(catAtt === 'letto') render();
+}
+function lettoClic(k){
+  // STOP parte sempre subito; gli altri comandi chiedono un secondo sguardo (se la conferma è attiva)
+  if(k === 'stop' || !imp.lettoConferma || lettoAttesa === k){ lettoAttesa = null; clearTimeout(lettoTimer); lettoInvia(k); render(); return; }
+  lettoAttesa = k; clearTimeout(lettoTimer); lettoTimer = setTimeout(() => { lettoAttesa = null; if(catAtt === 'letto') render(); }, 5000);
+  render();
+}
+function modaleLetto(msgExtra){
+  apriModale(`<h2>${LT('Letto elettrico', 'Cama elétrica')}</h2>
+    ${msgExtra ? `<p class="avviso-lab">${msgExtra}</p>` : ''}
+    <p>${LT('Il browser non può trasmettere onde radio: serve un <b>ponte RF</b> vicino al letto che impara i tasti del telecomando. ComSLA gli manda il comando via internet, con un codice separato da quello degli allarmi.', 'O browser não transmite rádio: é preciso uma <b>ponte RF</b> junto à cama.')}</p>
+    <ol class="srv-passi">
+      <li>${LT('Controlla sul telecomando del letto (o sull\'etichetta) la frequenza: deve essere <b>433 MHz</b> o <b>315 MHz</b>. Se è 2,4 GHz o Bluetooth, il ponte RF non funziona.', 'Verifica a frequência do comando: <b>433 MHz</b> ou <b>315 MHz</b>.')}</li>
+      <li>${LT('Ponte consigliato: <b>Broadlink RM4 Pro</b> (impara i tasti RF, funziona con Home Assistant). In alternativa un telecomando universale SmartLife «IR+RF».', 'Ponte recomendada: <b>Broadlink RM4 Pro</b>.')}</li>
+      <li>${LT('Sul server Home Assistant un\'automazione ascolta questo codice e, per ogni comando, trasmette il tasto per pochi secondi:', 'No Home Assistant uma automação ouve este código:')} <code class="srv-topic">${esc(imp.lettoTopic || LT('(premi «Crea il codice»)', '(carrega em «Criar o código»)'))}</code></li>
+    </ol>
+    <p><small>${LT('Comandi inviati: ', 'Comandos: ')}${LETTO_CMD.join(', ')}.</small></p>
+    <div class="srv-opz"><button class="tile ${imp.lettoConferma ? 'attiva' : ''}" data-act="letto-conferma">${imp.lettoConferma ? '✓ ' : ''}${LT('Chiedi conferma prima di muovere il letto (consigliato)', 'Pedir confirmação antes de mexer a cama')}</button></div>
+    <div class="azioni">
+      ${imp.lettoTopic ? '' : `<button class="tile speciale" data-act="letto-codice">${LT('Crea il codice', 'Criar o código')}</button>`}
+      <button class="tile" data-act="letto-prova">${LT('Prova: manda STOP', 'Teste: enviar STOP')}</button>
+      <button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button>
+    </div>`);
+}
+
 /* ================= SCHEDA BASE A PULSANTI GRANDI =================
    Pochi pulsanti enormi; ognuno apre le sue possibilità. Per braccia, gambe, mani… si sceglie anche il lato.
    Alla fine la frase si dice da sola e si torna all'inizio. */
@@ -2837,7 +2927,12 @@ document.addEventListener('click', e => {
       if(el.dataset.id === 'componi' && catAtt !== 'componi') ordCache = {}; catAtt = el.dataset.id; pagina = 0; eliminaModo = false; renderNav(); render(); break;
     case 'pag': pagina += +el.dataset.d; render(); break;
     case 'base-gruppo': case 'base-indietro': case 'base-altri': case 'base-frase': case 'base-parte': case 'base-lato': baseAzione(a, el); break;
-    case 'nav-altre': navTutte = !navTutte; renderNav(); break;
+    case 'gruppo': { const g = GRUPPI.find(x => x.id === el.dataset.id); catAtt = g.cat || g.id; if(catAtt === 'base') baseStato = {liv:0, gruppo:-1, parte:null, pag:0}; pagina = 0; eliminaModo = false; renderNav(); render(); break; }
+    case 'letto': lettoClic(el.dataset.k); break;
+    case 'letto-imp': modaleLetto(); break;
+    case 'letto-conferma': imp.lettoConferma = !imp.lettoConferma; salva(); modaleLetto(); break;
+    case 'letto-codice': imp.lettoTopic = srvTopicNuovo().replace('comsla-', 'comsla-letto-'); salva(); modaleLetto(); break;
+    case 'letto-prova': lettoInvia('stop'); modaleLetto(LT('STOP inviato. Se il ponte è configurato, il letto riceve il comando.', 'STOP enviado.')); break;
     case 'frase': msg = t; mostraMsg(); parla(t); statFrase(t, catAtt); inComposizione = false; break;
     case 'pezzo':
       // un'azione (Massaggiami…) comincia una frase nuova; parti del corpo e destra/sinistra si aggiungono
