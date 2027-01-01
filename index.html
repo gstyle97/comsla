@@ -82,6 +82,22 @@ nav{display:flex;flex-direction:column;gap:6px;min-height:0}
 .vox-frase.forse{border-color:var(--blue);background:#e7f0ff;font-weight:700}
 #vox-segnale{display:none;position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:700;background:#b91c1c;color:#fff;padding:4px 14px;border-radius:999px;font-size:15px;font-weight:700;pointer-events:none}
 #vox-segnale.vis{display:block}
+#srv-segnale{position:fixed;left:50%;transform:translateX(-50%);top:4px;z-index:60;display:none;border:0;border-radius:999px;padding:6px 16px;background:#15803d;color:#fff;font:600 15px system-ui;cursor:pointer}
+#srv-segnale.vis{display:block}#srv-segnale.pausa{background:#b45309}
+#srv-allarme{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(185,28,28,.92);color:#fff;text-align:center}
+#srv-allarme.vis{display:flex}#srv-allarme b{font-size:64px}#srv-allarme p{font-size:28px;margin:14px 0 26px}
+#srv-allarme .tile{font-size:28px;padding:24px 40px;height:auto}
+.srv-stato{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0}
+.srv-stato .tile{height:auto;padding:14px 22px;font-size:20px}.srv-grande{font-size:24px!important}
+.srv-dati .vox-barra{display:inline-block;vertical-align:middle;width:170px;height:12px;background:#e5e7eb;border-radius:6px;overflow:hidden}.srv-dati .vox-barra i{display:block;height:100%;background:#16a34a}
+.tile.speciale[data-verbo]{font-size:.85em}
+.srv-dati{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;flex:1;min-width:280px;font-size:16px}
+.srv-opz{display:flex;flex-wrap:wrap;gap:8px}.srv-opz .tile{height:auto;min-height:54px;padding:8px 16px;font-size:17px}
+.srv-opz .tile.attiva{background:#dcfce7;border-color:#16a34a}
+.srv-passi li{margin:6px 0}.srv-topic{font-size:20px;background:#0f172a;color:#fff;padding:4px 10px;border-radius:8px;user-select:all}
+.srv-log{max-height:220px;overflow:auto;background:#f8fafc;border-radius:10px;padding:8px 12px}
+.srv-riga{padding:3px 0;border-bottom:1px solid #e5e7eb}.srv-riga span{color:#6b7280;margin-right:8px}
+.srv-riga.tosse,.srv-riga.agitazione,.srv-riga.chiama,.srv-riga.aiuto{font-weight:700;color:#b91c1c}
 .tile .due{display:flex;flex-direction:column;align-items:center;gap:2px}
 .tile .due small{font-size:.52em;font-weight:500;opacity:.75;line-height:1.1}
 .tile.speciale{background:#e7f0ff;border-color:var(--blue);color:var(--blue)}
@@ -323,7 +339,7 @@ const TESTI = {
   erCamNessuna:'Non trovo nessuna webcam. Controlla che sia collegata, che sul portatile non sia spenta con un tasto o coperta da uno sportellino, e che Windows la veda (app Fotocamera). Se ce ne sono più di una, scegli quella giusta in Impostazioni › Webcam da usare.',
   erCamOccupata:'La webcam è usata da un altro programma (Teams, Zoom, Skype, WhatsApp, Gameface, app Fotocamera…). Chiudi gli altri programmi e premi Riprova. Se non basta, riavvia il computer.',
   erCamBrowser:'Qui il browser non dà accesso alla webcam. Apri https://gstyle97.github.io/comsla con Google Chrome o Microsoft Edge (non da un file sul computer e non dall\'anteprima della chat).', installa:'Installa come app', salvAuto:'Le impostazioni e le frasi si salvano da sole su questo computer.',
-  c_tabella:'Tabella', c_labiale:'Ascoltami', labTitolo:'Ascoltami: addestramento', stTitolo:'Statistiche d\'uso', stNota:'{n} frasi dette in {g} (in media {m} al giorno), dal {d}. I conti restano sui tuoi dispositivi: non vanno su nessun server.', stGiorni:'Ultimi 14 giorni', stSezioni:'Per sezione', stOre:'Momento della giornata', stMattina:'Mattina', stPomeriggio:'Pomeriggio', stSera:'Sera', stNotte:'Notte', stFrasi:'Le 25 frasi più dette', stParole:'Parole più usate nelle frasi composte', stParoleNo:'Ancora nessuna frase composta con Componi, Parole o Tastiera.', stMai:'Frasi pronte mai dette', stMaiNota:'Sono le candidate da spostare in fondo o da togliere.', stVuoto:'Ancora niente da mostrare: le statistiche partono dalla prima frase detta.', stCsv:'Scarica (Excel)', stAzzera:'Azzera', stAzzeraChiedi:'Cancellare tutte le statistiche?', c_aiuto:'AIUTO', c_cura:'Respiro e cura', c_modelli:'Domande e modelli', c_casa:'Casa e telefono', tmpOra:'ORA', tmpPrima:'PRIMA', tmpDopo:'DOPO', tmpLab:'tempo', s_layout:'Componi: disposizione', c_componi:'Componi', compScegliVerbo:'Scegli un\'azione qui sopra: qui compariranno le parole per completare la frase.', compAltri:'Altre ▶', compRicomincia:'Ricomincia', o_righe:'A righe', o_colonne:'A colonne', s_genere:'Chi usa ComSLA è', o_donna:'Donna', o_uomo:'Uomo', c_rapide:'Rapide', c_bisogni:'Bisogni', c_salute:'Salute', c_sentimenti:'Sentimenti', c_persone:'Persone', c_parole:'Parole', c_tastiera:'Tastiera', c_internet:'Internet', c_tv:'TV', c_mie:'Le mie frasi',
+  c_tabella:'Tabella', c_base:'Base', c_labiale:'Ascoltami', labTitolo:'Ascoltami: addestramento', stTitolo:'Statistiche d\'uso', stNota:'{n} frasi dette in {g} (in media {m} al giorno), dal {d}. I conti restano sui tuoi dispositivi: non vanno su nessun server.', stGiorni:'Ultimi 14 giorni', stSezioni:'Per sezione', stOre:'Momento della giornata', stMattina:'Mattina', stPomeriggio:'Pomeriggio', stSera:'Sera', stNotte:'Notte', stFrasi:'Le 25 frasi più dette', stParole:'Parole più usate nelle frasi composte', stParoleNo:'Ancora nessuna frase composta con Componi, Parole o Tastiera.', stMai:'Frasi pronte mai dette', stMaiNota:'Sono le candidate da spostare in fondo o da togliere.', stVuoto:'Ancora niente da mostrare: le statistiche partono dalla prima frase detta.', stCsv:'Scarica (Excel)', stAzzera:'Azzera', stAzzeraChiedi:'Cancellare tutte le statistiche?', c_aiuto:'AIUTO', c_cura:'Respiro e cura', c_modelli:'Domande e modelli', c_casa:'Casa e telefono', tmpOra:'ORA', tmpPrima:'PRIMA', tmpDopo:'DOPO', tmpLab:'tempo', s_layout:'Componi: disposizione', c_componi:'Componi', compScegliVerbo:'Scegli un\'azione qui sopra: qui compariranno le parole per completare la frase.', compAltri:'Altre ▶', compRicomincia:'Ricomincia', o_righe:'A righe', o_colonne:'A colonne', s_genere:'Chi usa ComSLA è', o_donna:'Donna', o_uomo:'Uomo', c_rapide:'Rapide', c_bisogni:'Bisogni', c_salute:'Salute', c_sentimenti:'Sentimenti', c_persone:'Persone', c_parole:'Parole', c_tastiera:'Tastiera', c_internet:'Internet', c_tv:'TV', c_mie:'Le mie frasi',
   comunita:'<b>ComSLA è un progetto gratuito e senza scopo di lucro</b>, nato per una mamma con la SLA. Chiediamo l\'aiuto della comunità per <b>farlo conoscere</b> a chi ne ha bisogno e per <b>migliorarlo</b>: segnalazioni, idee, traduzioni e codice sono benvenuti su <a href="{url}" target="_blank" rel="noopener">{url}</a>.',
   info:'Informazioni', infoTitolo:'Informazioni su ComSLA',
   infoTesto:'ComSLA non è un dispositivo medico. Per usare tutto il computer con la testa (siti, social, video) si può affiancare un programma gratuito che muove il mouse con il viso, per esempio Project Gameface di Google: in quel caso ComSLA va usato con «Usa solo il mouse», perché la webcam può essere usata da un solo programma alla volta.',
@@ -380,7 +396,7 @@ const TESTI = {
   erCamNessuna:'Não encontro nenhuma webcam. Verifica que está ligada, que no portátil não está desligada por uma tecla ou tapada, e que o Windows a vê (aplicação Câmara). Se houver mais do que uma, escolhe a certa em Definições › Webcam a usar.',
   erCamOccupata:'A webcam está a ser usada por outro programa (Teams, Zoom, Skype, WhatsApp, Gameface, aplicação Câmara…). Fecha os outros programas e carrega em Tentar de novo. Se não chegar, reinicia o computador.',
   erCamBrowser:'Aqui o navegador não dá acesso à webcam. Abre https://gstyle97.github.io/comsla no Google Chrome ou Microsoft Edge (não a partir de um ficheiro no computador nem da pré-visualização do chat).', installa:'Instalar como app', salvAuto:'As definições e as frases guardam-se sozinhas neste computador.',
-  c_tabella:'Tabela', c_labiale:'Ouve-me', labTitolo:'Ouve-me: treino', stTitolo:'Estatísticas de uso', stNota:'{n} frases ditas em {g} (em média {m} por dia), desde {d}. Os dados ficam nos teus dispositivos: não vão para nenhum servidor.', stGiorni:'Últimos 14 dias', stSezioni:'Por secção', stOre:'Altura do dia', stMattina:'Manhã', stPomeriggio:'Tarde', stSera:'Noite', stNotte:'Madrugada', stFrasi:'As 25 frases mais ditas', stParole:'Palavras mais usadas nas frases compostas', stParoleNo:'Ainda nenhuma frase composta com Compor, Palavras ou Teclado.', stMai:'Frases prontas nunca ditas', stMaiNota:'São as candidatas a passar para o fim ou a retirar.', stVuoto:'Ainda nada para mostrar: as estatísticas começam na primeira frase dita.', stCsv:'Descarregar (Excel)', stAzzera:'Apagar', stAzzeraChiedi:'Apagar todas as estatísticas?', c_aiuto:'AJUDA', c_cura:'Respiração e cuidados', c_modelli:'Perguntas e modelos', c_casa:'Casa e telefone', tmpOra:'AGORA', tmpPrima:'ANTES', tmpDopo:'DEPOIS', tmpLab:'tempo', s_layout:'Compor: disposição', c_componi:'Compor', compScegliVerbo:'Escolhe uma ação aqui em cima: aqui aparecem as palavras para completar a frase.', compAltri:'Mais ▶', compRicomincia:'Recomeçar', o_righe:'Em linhas', o_colonne:'Em colunas', s_genere:'Quem usa o ComSLA é', o_donna:'Mulher', o_uomo:'Homem', c_rapide:'Rápidas', c_bisogni:'Necessidades', c_salute:'Saúde', c_sentimenti:'Sentimentos', c_persone:'Pessoas', c_parole:'Palavras', c_tastiera:'Teclado', c_internet:'Internet', c_tv:'TV', c_mie:'As minhas frases',
+  c_tabella:'Tabela', c_base:'Base', c_labiale:'Ouve-me', labTitolo:'Ouve-me: treino', stTitolo:'Estatísticas de uso', stNota:'{n} frases ditas em {g} (em média {m} por dia), desde {d}. Os dados ficam nos teus dispositivos: não vão para nenhum servidor.', stGiorni:'Últimos 14 dias', stSezioni:'Por secção', stOre:'Altura do dia', stMattina:'Manhã', stPomeriggio:'Tarde', stSera:'Noite', stNotte:'Madrugada', stFrasi:'As 25 frases mais ditas', stParole:'Palavras mais usadas nas frases compostas', stParoleNo:'Ainda nenhuma frase composta com Compor, Palavras ou Teclado.', stMai:'Frases prontas nunca ditas', stMaiNota:'São as candidatas a passar para o fim ou a retirar.', stVuoto:'Ainda nada para mostrar: as estatísticas começam na primeira frase dita.', stCsv:'Descarregar (Excel)', stAzzera:'Apagar', stAzzeraChiedi:'Apagar todas as estatísticas?', c_aiuto:'AJUDA', c_cura:'Respiração e cuidados', c_modelli:'Perguntas e modelos', c_casa:'Casa e telefone', tmpOra:'AGORA', tmpPrima:'ANTES', tmpDopo:'DEPOIS', tmpLab:'tempo', s_layout:'Compor: disposição', c_componi:'Compor', compScegliVerbo:'Escolhe uma ação aqui em cima: aqui aparecem as palavras para completar a frase.', compAltri:'Mais ▶', compRicomincia:'Recomeçar', o_righe:'Em linhas', o_colonne:'Em colunas', s_genere:'Quem usa o ComSLA é', o_donna:'Mulher', o_uomo:'Homem', c_rapide:'Rápidas', c_bisogni:'Necessidades', c_salute:'Saúde', c_sentimenti:'Sentimentos', c_persone:'Pessoas', c_parole:'Palavras', c_tastiera:'Teclado', c_internet:'Internet', c_tv:'TV', c_mie:'As minhas frases',
   comunita:'<b>O ComSLA é um projeto gratuito e sem fins lucrativos</b>, nascido para uma mãe com ELA. Pedimos a ajuda da comunidade para o <b>dar a conhecer</b> a quem precisa e para o <b>melhorar</b>: sugestões, ideias, traduções e código são bem-vindos em <a href="{url}" target="_blank" rel="noopener">{url}</a>.',
   info:'Informações', infoTitolo:'Sobre o ComSLA',
   infoTesto:'O ComSLA não é um dispositivo médico. Para usar todo o computador com a cabeça (sites, redes sociais, vídeos) pode-se juntar um programa gratuito que move o rato com o rosto, por exemplo o Project Gameface da Google: nesse caso o ComSLA deve ser usado com «Usar só o rato», porque a webcam só pode ser usada por um programa de cada vez.',
@@ -398,6 +414,7 @@ const TESTI = {
 
 /* ================= PAROLE E FRASI ================= */
 const CATEGORIE = [
+  {id:'base', c:'#0f766e', tipo:'frase', cols:5, rows:6},
   {id:'tabella', c:'#d6336c', tipo:'frase', cols:5, rows:5},
   {id:'cura', c:'#0e7490', tipo:'frase'},
   {id:'labiale', c:'#be185d', tipo:'labiale'},
@@ -451,6 +468,7 @@ const VOCI = {
     'Sono contenta di vederti','Mi manchi','Grazie di tutto','Scusa','Non ti preoccupare','Sono tranquilla',
     'Abbracciami','Raccontami qualcosa','Voglio stare da sola','Resta con me',
     '@saluto','Ciao, benvenuto','Grazie della visita','Come stai?','Com\'è andata oggi?','Siediti vicino a me','Raccontami della tua giornata','Sono orgogliosa di te','Hai ragione','Non sono d\'accordo','Che bello!','Che peccato','Auguri!','Buon compleanno','Mi fai ridere','Sei bravo','Sei brava','Mi sei mancato','Mi sei mancata'],
+  base:['Asciugami la fronte','Sistemami il cuscino','Alzami lo schienale','Alzami le gambe','Piegami le gambe','Massaggiami le gambe','A:Sistemami…','A:Massaggiami…','A:Grattami…','A:Puliscimi…','A:la testa|Testa','A:la fronte|Fronte','A:gli occhi|Occhi','A:il naso|Naso','A:la schiena|Schiena','A:le braccia|Braccia','A:le mani|Mani','A:le dita delle mani|Dita','A:il culo|Culo','A:la coscia|Coscia','A:le ginocchia|Ginocchia','A:i calzini|Calzini','A:il pantalone|Pantalone','A:la maglia|Maglia','A:la coperta|Coperta','A:a destra|Destra','A:a sinistra|Sinistra','A:la luce|Luce','A:le medicine|Medicine','A:il bagno|Bagno'],
   cura:['Non riesco a respirare','Ho la saliva in bocca','Ho il catarro, aiutami a tossire','Usa la macchina della tosse','Sistemami la maschera','La maschera perde aria','La maschera mi fa male al naso','Toglimi la maschera un momento','Rimettimi la maschera','Bagnami le labbra','Ho la gola secca','Dammi tempo, sono affannata'],
   casa:['Chi è alla porta?','Fallo entrare','Falla entrare','Offrigli un caffè','Hai chiuso a chiave?','Che ore sono?','Che giorno è oggi?','Che tempo fa?','Cosa c\'è da mangiare?','Hai fatto la spesa?','Hai chiuso il gas?','Accendi la radio','Rispondi al telefono','Leggimi i messaggi','Fammi una videochiamata con Marta','Fammi una videochiamata con Mattia','Sposta lo schermo più vicino','Alza lo schermo','La webcam non mi vede bene','Rifai la taratura','Metti in carica il computer','Voglio scrivere un messaggio'],
   modelli:['P:Quando viene …?','P:Dov\'è …?','P:Come sta …?','P:A che ora arriva …?','P:Hai sentito …?','Chi ha chiamato?','W:Ricordati di …','P:Di\' a … che …','W:Prima … poi …','P:Quando arriva …, chiamami'],
@@ -499,6 +517,7 @@ const VOCI = {
     'Fico contente por te ver','Tenho saudades tuas','Obrigada por tudo','Desculpa','Não te preocupes','Estou tranquila',
     'Abraça-me','Conta-me alguma coisa','Quero estar sozinha','Fica comigo',
     '@saluto','Olá, bem-vindo','Obrigada pela visita','Como estás?','Como correu hoje?','Senta-te ao pé de mim','Conta-me o teu dia','Tenho orgulho em ti','Tens razão','Não concordo','Que bom!','Que pena','Parabéns!','Feliz aniversário','Fazes-me rir','És bom','És boa','Tive saudades tuas','Fizeste-me falta'],
+  base:['Seca-me a testa','Ajeita-me a almofada','Levanta-me o encosto','Levanta-me as pernas','Dobra-me as pernas','Massaja-me as pernas','A:Ajeita-me…','A:Massaja-me…','A:Coça-me…','A:Limpa-me…','A:a cabeça|Cabeça','A:a testa|Testa','A:os olhos|Olhos','A:o nariz|Nariz','A:as costas|Costas','A:os braços|Braços','A:as mãos|Mãos','A:os dedos das mãos|Dedos','A:o rabo|Rabo','A:a coxa|Coxa','A:os joelhos|Joelhos','A:as meias|Meias','A:as calças|Calças','A:a camisola|Camisola','A:o cobertor|Cobertor','A:à direita|Direita','A:à esquerda|Esquerda','A:a luz|Luz','A:os medicamentos|Medicamentos','A:a casa de banho|Casa de banho'],
   cura:['Não consigo respirar','Tenho saliva na boca','Tenho expetoração, ajuda-me a tossir','Usa a máquina da tosse','Ajeita-me a máscara','A máscara está a perder ar','A máscara magoa-me o nariz','Tira-me a máscara um momento','Põe-me outra vez a máscara','Molha-me os lábios','Tenho a garganta seca','Dá-me tempo, estou cansada de respirar'],
   casa:['Quem está à porta?','Deixa-o entrar','Deixa-a entrar','Oferece-lhe um café','Fechaste à chave?','Que horas são?','Que dia é hoje?','Como está o tempo?','O que há para comer?','Fizeste as compras?','Fechaste o gás?','Liga o rádio','Atende o telefone','Lê-me as mensagens','Faz-me uma videochamada com a Marta','Faz-me uma videochamada com o Mattia','Põe o ecrã mais perto','Sobe o ecrã','A webcam não me vê bem','Repete a calibração','Põe o computador a carregar','Quero escrever uma mensagem'],
   modelli:['P:Quando vem …?','P:Onde está …?','P:Como está …?','P:A que horas chega …?','P:Falaste com …?','Quem telefonou?','W:Lembra-te de …','P:Diz a … que …','W:Primeiro … depois …','P:Quando chegar …, chama-me'],
@@ -533,7 +552,7 @@ const TASTI_TV = [ // griglia 6x5 del telecomando: [etichetta, tasto Samsung]; n
 
 /* ================= STATO ================= */
 const PREDEF = {lingua:'it', gain:1.8, gainV:2.0, smooth:0.7, closeMs:700, soglia:0.5, modo:'occhi', dwellMs:1500, rate:0.95,
-  voxSens:'media', voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', sensPausa:'bassa', pausaDopoParla:true, smart:false, compExtra:{}, persExtra:{}, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:false, nascoste:['internet'], unOcchio:false, suono:true, avvioAuto:true, ultimoAvvio:'', ver:5};
+  voxSens:'media', voci:{it:0, pt:0}, camId:'', genere:'f', compLayout:'righe', ferma:10, doppio:'sosta', sensPausa:'bassa', pausaDopoParla:true, smart:false, compExtra:{}, persExtra:{}, siti:[], tvIp:'', tvToken:'', ogniParola:false, specchio:true, invertiY:false, mostraCam:false, nascoste:['internet'], unOcchio:false, suono:true, avvioAuto:true, ultimoAvvio:'', srvTopic:'', srvServer:'https://ntfy.sh', srvSens:'media', srvPausaMin:3, srvTosse:true, srvAgit:true, srvVoce:true, srvSopr:true, srvBocca:false, srvSirena:true, ver:5};
 let imp = JSON.parse(JSON.stringify(PREDEF));
 let mie = [];          // {testo, cat, tipo, lingua}
 let calSalvata = null; // ampiezze dei movimenti della testa
@@ -555,7 +574,8 @@ try{
 mie.forEach(m => { if(!m.lingua) m.lingua = 'it'; });
 function salva(){ try{ localStorage.setItem('comunicatore_v2', JSON.stringify({imp, mie, cal:calSalvata})); }catch(e){} }
 
-let catAtt = 'tabella', pagina = 0, msg = '', eliminaModo = false, inPausa = false;
+let inComposizione = false;
+let catAtt = 'base', pagina = 0, msg = '', eliminaModo = false, inPausa = false;
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T = (k, par) => {
@@ -651,7 +671,7 @@ function sbloccaVoce(){
 }
 ['pointerdown','touchend','keydown'].forEach(ev => document.addEventListener(ev, sbloccaVoce, {capture:true, passive:true}));
 // Controllo della voce: mostra cosa succede davvero sul dispositivo (da fotografare e inviare se non funziona)
-const VERSIONE_APP = '2026-12-29 gocce';
+const VERSIONE_APP = '2027-01-01 sorveglianza';
 function diagnosiVoce(){
   const ss = window.speechSynthesis;
   const tutte = ss ? ss.getVoices() : [];
@@ -802,10 +822,12 @@ function render(){
     // frasi a modello: «P:Quando viene …?» si completa con una persona, «W:» con le parole
     const mm = /^([PW]):/.exec(testo);
     if(mm){ testo = testo.slice(2); dest = mm[1] === 'P' ? 'persone' : 'parole'; if(!elim) act = 'modello'; }
+    let verbo = false;
+    if(testo.startsWith('A:')){ testo = testo.slice(2); if(!elim) act = 'pezzo'; verbo = /…$/.test(testo); }
     // «frase|parola»: si legge la parola grande, si sente la frase completa
     const [frase, grande] = testo.includes('|') ? testo.split('|') : [testo, null];
     const dentro = grande ? `<span class="due"><small>${esc(frase)}</small><span>${esc(grande)}</span></span>` : esc(frase);
-    return `<button class="${cls}" style="--c:${cat.c}" data-act="${act}" data-t="${esc(frase)}" ${dest?`data-dest="${dest}"`:''} ${v.idx!==undefined?`data-idx="${v.idx}"`:''}>${dentro}</button>`;
+    return `<button class="${cls}${verbo ? ' speciale' : ''}" style="--c:${cat.c}" data-act="${act}" data-t="${esc(verbo ? frase.replace(/…$/, '') : frase)}" ${verbo ? 'data-verbo="1"' : ''} ${dest?`data-dest="${dest}"`:''} ${v.idx!==undefined?`data-idx="${v.idx}"`:''}>${dentro}</button>`;
   }).join('');
   const vuote = cols*rows - speciali.length - pezzo.length;
   if(cat.id==='mie' && !elenco.length)
@@ -1586,6 +1608,7 @@ function modaleImp(){
       <button class="tile" data-act="statistiche">${esc(T('stTitolo'))}</button>
       <button class="tile" data-act="labiale">${esc(T('labTitolo'))}</button>
       <button class="tile" data-act="vox">${LT('Ascolto prolungato', 'Escuta prolongada')}</button>
+      <button class="tile" data-act="sorveglianza">${LT('Sorveglianza a letto', 'Vigilância na cama')}</button>
       <button class="tile" data-act="info">${esc(T('info'))}</button>
       <button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button>
     </div>`);
@@ -2451,6 +2474,230 @@ async function importaTutto(d){
     <div class="azioni"><button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button></div>`);
 }
 
+
+/* ================= SORVEGLIANZA A LETTO =================
+   Con la webcam e il microfono del dispositivo vicino al letto controlla tosse, agitazione e chiamate
+   (voce, sopracciglia alzate 3 volte, bocca aperta a lungo, tasto AIUTO). L'allarme suona sul dispositivo
+   e arriva ai telefoni con l'app gratuita ntfy. Non esce audio né video: solo il testo dell'allarme.
+   È un aiuto in più, non un dispositivo medico: può sbagliare e non sostituisce la sorveglianza. */
+const SRV = {on:false, pausaFino:0, s:null, ctx:null, an:null, buf:null, spe:null, t:null, rum:-60, muto:0, ev:null, tossi:[], voci:[], ultimo:{}, log:[], buio:false, tLuce:0, livello:-90,
+  vis:{presente:false, visto:0, prec:null, tPrec:0, vel:[], cambi:[], scatto:0, bocca:0, jawPrec:0, boccaDa:0, sopr:[], soprSu:false, agit:0}};
+const SRV_SENS = {bassa:{db:20, tossiMin:8, raffica:5, agit:0.5}, media:{db:15, tossiMin:6, raffica:4, agit:0.35}, alta:{db:11, tossiMin:4, raffica:3, agit:0.25}};
+const srvS = () => SRV_SENS[imp.srvSens] || SRV_SENS.media;
+try{ SRV.log = JSON.parse(localStorage.getItem('comsla_srvlog') || '[]'); }catch(e){}
+function srvTopicNuovo(){ return 'comsla-' + Array.from(crypto.getRandomValues(new Uint8Array(9)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join(''); }
+
+async function srvAvvia(){
+  if(SRV.on) return;
+  if(!imp.srvTopic){ imp.srvTopic = srvTopicNuovo(); salva(); }
+  try{
+    SRV.s = await navigator.mediaDevices.getUserMedia({audio:{channelCount:1, echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+  }catch(e){ avviso(LT('Microfono non disponibile: consenti il microfono e riprova. Se «Ascolto prolungato» è acceso, fermalo.', 'Microfone indisponível: permite o microfone e tenta de novo.')); return; }
+  SRV.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  SRV.an = SRV.ctx.createAnalyser(); SRV.an.fftSize = 1024; SRV.an.smoothingTimeConstant = 0;
+  SRV.ctx.createMediaStreamSource(SRV.s).connect(SRV.an);
+  SRV.buf = new Float32Array(SRV.an.fftSize); SRV.spe = new Float32Array(SRV.an.frequencyBinCount);
+  if(SRV.ctx.state === 'suspended') await SRV.ctx.resume().catch(() => {});
+  SRV.s.getAudioTracks()[0].addEventListener('ended', () => { if(SRV.on){ srvAllarme('guasto', LT('Il microfono si è spento: la sorveglianza non sente più.', 'O microfone desligou-se.')); srvFerma(); } });
+  SRV.on = true; SRV.rum = -60; SRV.tossi = []; SRV.voci = []; SRV.ev = null;
+  SRV.t = setInterval(srvAudio, 50);
+  tieniSchermoAcceso(); srvSegnale();
+  srvNota('avvio', LT('Sorveglianza avviata', 'Vigilância iniciada'));
+}
+function srvFerma(){
+  if(!SRV.on) return;
+  clearInterval(SRV.t); SRV.on = false;
+  try{ SRV.s.getTracks().forEach(t => t.stop()); SRV.ctx.close(); }catch(e){}
+  SRV.s = SRV.ctx = SRV.an = null;
+  srvNota('stop', LT('Sorveglianza fermata', 'Vigilância parada'));
+  srvSegnale();
+}
+function srvSegnale(){
+  let s = $('srv-segnale'); if(!s){ s = document.createElement('button'); s.id = 'srv-segnale'; s.dataset.act = 'sorveglianza'; document.body.appendChild(s); }
+  s.classList.toggle('vis', SRV.on);
+  const pausa = Date.now() < SRV.pausaFino;
+  s.classList.toggle('pausa', pausa);
+  s.textContent = SRV.on ? (pausa ? '● ' + LT('Sorveglianza in pausa fino alle ', 'Vigilância em pausa até às ') + new Date(SRV.pausaFino).toLocaleTimeString(LT('it-IT', 'pt-PT'), {hour:'2-digit', minute:'2-digit'}) : '● ' + LT('Sorveglianza attiva', 'Vigilância ativa') + (SRV.buio ? ' · ' + LT('buio: solo microfono', 'escuro: só microfone') : '')) : '';
+}
+
+// ---- microfono: tosse e voce ----
+function srvAudio(){
+  if(!SRV.an) return;
+  SRV.an.getFloatTimeDomainData(SRV.buf);
+  let e = 0; for(let i = 0; i < SRV.buf.length; i++) e += SRV.buf[i] * SRV.buf[i];
+  const db = 10 * Math.log10(e / SRV.buf.length + 1e-12);
+  SRV.an.getFloatFrequencyData(SRV.spe);
+  const bin = SRV.ctx.sampleRate / SRV.an.fftSize, taglio = Math.round(1500 / bin);
+  let alto = 0, tot = 0;
+  for(let i = 2; i < SRV.spe.length; i++){ const p = Math.pow(10, SRV.spe[i] / 10); tot += p; if(i >= taglio) alto += p; }
+  const hf = tot ? alto / tot : 0;
+  const ora = performance.now();
+  SRV.livello = db;
+  // non ascolta sé stesso: la voce di ComSLA e la sirena
+  if(parlando || SRV.sirena) SRV.muto = ora + 900;
+  // rumore di fondo: scende subito, sale piano (così una TV accesa a lungo diventa «fondo»)
+  SRV.rum += (db - SRV.rum) * (db < SRV.rum ? 0.2 : 0.004);
+  const S = srvS(), sopra = db > SRV.rum + S.db && ora > SRV.muto;
+  if(sopra){
+    if(!SRV.ev) SRV.ev = {t0:ora, picco:db, tPicco:ora, n:0, hf:0, mov:0, bocca:0};
+    const ev = SRV.ev; ev.n++; ev.hf += hf; ev.ult = ora;
+    if(db > ev.picco){ ev.picco = db; ev.tPicco = ora; }
+    ev.mov = Math.max(ev.mov, SRV.vis.scatto); ev.bocca = Math.max(ev.bocca, SRV.vis.bocca);
+    if(ora - ev.t0 > 6000){ srvEvento(ev); SRV.ev = null; }
+  } else if(SRV.ev && ora - SRV.ev.ult > 150){ srvEvento(SRV.ev); SRV.ev = null; }
+  // controlli che valgono ogni secondo
+  if(!SRV.tCtrl || ora - SRV.tCtrl > 1000){ SRV.tCtrl = ora; srvControlli(ora); }
+  const el = $('srv-liv'); if(el) el.style.width = Math.max(2, Math.min(100, (db + 80) * 1.3)) + '%';
+}
+function srvEvento(ev){
+  const ora = performance.now(), dur = ev.ult - ev.t0 + 50, attacco = ev.tPicco - ev.t0, hf = ev.hf / ev.n;
+  const vedo = SRV.vis.presente && !SRV.buio && ora - SRV.vis.visto < 1500;
+  // tosse: breve, esplosiva, con tanti acuti; se il viso si vede, deve esserci uno scatto della testa o la bocca aperta
+  if(dur >= 100 && dur <= 800 && attacco <= 150 && hf > 0.22 && (!vedo || ev.mov > 25 || ev.bocca > 0.25)){
+    SRV.tossi.push(ora); srvNota('tosse1', LT('colpo di tosse', 'tosse'), true);
+    SRV.tossi = SRV.tossi.filter(t => ora - t < 60000);
+    const S = srvS(), dieci = SRV.tossi.filter(t => ora - t < 10000).length;
+    if(imp.srvTosse && dieci >= S.raffica) srvAllarme('tosse', LT(`tosse a raffica: ${dieci} colpi in 10 secondi`, `tosse seguida: ${dieci} vezes em 10 segundos`));
+    else if(imp.srvTosse && SRV.tossi.length >= S.tossiMin) srvAllarme('tosse', LT(`tosse continua: ${SRV.tossi.length} colpi in un minuto`, `tosse contínua: ${SRV.tossi.length} vezes num minuto`));
+    return;
+  }
+  // voce: più lunga, con pochi acuti; se il viso si vede, la bocca si deve muovere (così la TV non conta)
+  if(dur >= 450 && hf < 0.4 && (!vedo || ev.bocca > 0.12)){
+    SRV.voci.push({t:ora, d:dur}); srvNota('voce1', LT('voce', 'voz'), true);
+    SRV.voci = SRV.voci.filter(x => ora - x.t < 30000);
+    if(imp.srvVoce && (dur >= 1500 || SRV.voci.length >= 3)) srvAllarme('chiama', LT('ha chiamato con la voce', 'chamou com a voz'));
+  }
+}
+// ---- webcam: agitazione e chiamate con il viso ----
+function srvVisivo(r, p){
+  const V = SRV.vis, ora = performance.now();
+  if(!r){ if(V.presente){ V.presente = false; V.cambi.push(ora); } V.scatto *= 0.9; V.bocca *= 0.9; return; }
+  if(!V.presente){ V.presente = true; V.cambi.push(ora); }
+  V.visto = ora;
+  if(V.prec){
+    const dt = (ora - V.tPrec) / 1000;
+    if(dt > 0 && dt < 0.5){ const vel = Math.hypot(angDiff(p.x, V.prec.x), angDiff(p.y, V.prec.y)) / dt; V.vel.push([ora, vel]); V.scatto = Math.max(vel, V.scatto * 0.85); }
+  }
+  V.prec = p; V.tPrec = ora;
+  const bs = r.faceBlendshapes && r.faceBlendshapes[0] ? r.faceBlendshapes[0].categories : [];
+  const val = n => (bs.find(c => c.categoryName === n) || {score:0}).score;
+  const jaw = val('jawOpen'), brow = Math.max(val('browInnerUp'), (val('browOuterUpLeft') + val('browOuterUpRight')) / 2);
+  V.bocca = Math.max(Math.abs(jaw - V.jawPrec) * 8, V.bocca * 0.9, jaw > 0.3 ? jaw : 0); V.jawPrec = jaw;
+  if(SRV.buio) return;
+  // bocca spalancata per più di 2,5 secondi
+  if(imp.srvBocca && jaw > 0.55){ if(!V.boccaDa) V.boccaDa = ora; else if(ora - V.boccaDa > 2500){ V.boccaDa = 0; srvAllarme('chiama', LT('ha tenuto la bocca aperta (chiamata)', 'manteve a boca aberta (chamada)')); } } else V.boccaDa = 0;
+  // sopracciglia alzate 3 volte in 5 secondi
+  const su = brow > 0.5;
+  if(su && !V.soprSu) V.sopr.push(ora);
+  V.soprSu = su; V.sopr = V.sopr.filter(t => ora - t < 5000);
+  if(imp.srvSopr && V.sopr.length >= 3){ V.sopr = []; srvAllarme('chiama', LT('ha alzato le sopracciglia 3 volte (chiamata)', 'levantou as sobrancelhas 3 vezes (chamada)')); }
+}
+function srvControlli(ora){
+  const V = SRV.vis, S = srvS();
+  V.vel = V.vel.filter(x => ora - x[0] < 20000); V.cambi = V.cambi.filter(t => ora - t < 20000);
+  V.agit = V.vel.length > 150 ? V.vel.filter(x => x[1] > 30).length / V.vel.length : 0;
+  if(imp.srvAgit && !SRV.buio){
+    if(V.agit > S.agit) srvAllarme('agitazione', LT(`si muove molto da 20 secondi (${Math.round(V.agit*100)}% del tempo)`, `mexe-se muito há 20 segundos (${Math.round(V.agit*100)}%)`));
+    else if(V.cambi.length >= 8) srvAllarme('agitazione', LT('entra ed esce dall\'inquadratura', 'entra e sai do enquadramento'));
+  }
+  // luce: ogni 3 secondi misura quanto è buia l'immagine
+  if(ora - SRV.tLuce > 3000){ SRV.tLuce = ora; srvLuce(); }
+  const ag = $('srv-agit'); if(ag) ag.textContent = `${Math.round(V.agit * 100)}%`;
+  const vi = $('srv-viso'); if(vi) vi.textContent = SRV.buio ? LT('troppo buio: controllo solo con il microfono', 'escuro: só microfone') : (!stream ? LT('webcam spenta: solo microfono', 'webcam desligada: só microfone') : V.presente ? LT('visibile', 'visível') : LT('non si vede', 'não se vê'));
+  const to = $('srv-tosse'); if(to) to.textContent = SRV.tossi.length;
+  if(Date.now() >= SRV.pausaFino && $('srv-segnale') && $('srv-segnale').classList.contains('pausa')) srvSegnale();
+}
+const srvTela = document.createElement('canvas'); srvTela.width = 32; srvTela.height = 24;
+function srvLuce(){
+  const v = $('cam'); if(!stream || !v || v.readyState < 2){ SRV.buio = false; return; }
+  try{
+    const c = srvTela.getContext('2d', {willReadFrequently:true}); c.drawImage(v, 0, 0, 32, 24);
+    const d = c.getImageData(0, 0, 32, 24).data; let s = 0; for(let i = 0; i < d.length; i += 4) s += d[i] * 0.3 + d[i+1] * 0.59 + d[i+2] * 0.11;
+    const buio = s / (d.length / 4) < 30;
+    if(buio !== SRV.buio){ SRV.buio = buio; srvSegnale(); }
+  }catch(e){}
+}
+
+// ---- allarmi ----
+const SRV_NOMI = () => ({tosse:LT('Tosse', 'Tosse'), agitazione:LT('Agitazione', 'Agitação'), chiama:LT('Chiamata', 'Chamada'), aiuto:LT('AIUTO', 'AJUDA'), prova:LT('Prova', 'Teste'), guasto:LT('Problema', 'Problema')});
+function srvNota(tipo, testo, minore){
+  SRV.log.unshift({t:Date.now(), tipo, testo, m:minore ? 1 : 0});
+  SRV.log = SRV.log.slice(0, 200);
+  try{ localStorage.setItem('comsla_srvlog', JSON.stringify(SRV.log)); }catch(e){}
+  const el = $('srv-log'); if(el) el.innerHTML = srvLogHtml();
+}
+function srvAllarme(tipo, dett){
+  const ora = Date.now();
+  if(tipo !== 'aiuto' && tipo !== 'prova' && ora < SRV.pausaFino) return;
+  const pausa = (imp.srvPausaMin || 3) * 60000;
+  if(tipo !== 'prova' && SRV.ultimo[tipo] && ora - SRV.ultimo[tipo] < pausa) return;
+  SRV.ultimo[tipo] = ora;
+  const nome = SRV_NOMI()[tipo] || tipo;
+  srvNota(tipo, nome + ': ' + dett);
+  srvInvia(`ComSLA – ${nome}`, dett + ' (' + new Date().toLocaleTimeString(LT('it-IT', 'pt-PT'), {hour:'2-digit', minute:'2-digit'}) + ')', tipo !== 'prova');
+  if(imp.srvSirena && tipo !== 'prova') srvSirena();
+  let a = $('srv-allarme'); if(!a){ a = document.createElement('div'); a.id = 'srv-allarme'; document.body.appendChild(a); }
+  a.innerHTML = `<div><b>${esc(nome)}</b><p>${esc(dett)}</p><button class="tile speciale" data-act="srv-visto">${LT('Ho visto, arrivo', 'Vi, vou já')}</button></div>`;
+  a.classList.add('vis');
+}
+function srvSirena(){
+  if(SRV.sirena) return;
+  let n = 0;
+  SRV.sirena = setInterval(() => { bip(n % 2 ? 740 : 1100, 0.45, 0.9); if(++n >= 20) srvSirenaStop(); }, 500);
+}
+function srvSirenaStop(){ clearInterval(SRV.sirena); SRV.sirena = null; }
+async function srvInvia(titolo, testo, urgente, tentativo = 0){
+  if(!imp.srvTopic) return false;
+  try{
+    const r = await fetch((imp.srvServer || 'https://ntfy.sh').replace(/\/+$/, ''), {method:'POST', body: JSON.stringify({topic: imp.srvTopic, title: titolo, message: testo, priority: urgente ? 5 : 3, tags: urgente ? ['rotating_light'] : ['white_check_mark']})});
+    if(!r.ok) throw new Error(r.status);
+    return true;
+  }catch(e){
+    if(tentativo < 4){ setTimeout(() => srvInvia(titolo, testo, urgente, tentativo + 1), 10000 * (tentativo + 1)); }
+    else srvNota('guasto', LT('Allarme NON arrivato ai telefoni: controlla internet', 'Alarme NÃO chegou aos telefones: verifica a internet'));
+    return false;
+  }
+}
+function srvLogHtml(){
+  const nomi = SRV_NOMI();
+  const righe = SRV.log.filter(x => !x.m).slice(0, 12);
+  const minori = SRV.log.filter(x => x.m && Date.now() - x.t < 3600e3);
+  return (righe.length ? righe.map(x => `<div class="srv-riga ${x.tipo}"><span>${new Date(x.t).toLocaleString(LT('it-IT', 'pt-PT'), {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}</span> ${esc(x.testo)}</div>`).join('') : `<p>${LT('Nessun allarme finora.', 'Nenhum alarme até agora.')}</p>`)
+    + `<p><small>${LT(`Nell'ultima ora: ${minori.filter(x => x.tipo === 'tosse1').length} colpi di tosse, ${minori.filter(x => x.tipo === 'voce1').length} voci sentite (sotto la soglia di allarme).`, `Na última hora: ${minori.filter(x => x.tipo === 'tosse1').length} tosses, ${minori.filter(x => x.tipo === 'voce1').length} vozes.`)}</small></p>`;
+}
+function modaleSorveglianza(){
+  const opz = (k, lab) => `<button class="tile ${imp[k] ? 'attiva' : ''}" data-act="srv-opz" data-k="${k}">${imp[k] ? '✓ ' : ''}${lab}</button>`;
+  const scelta = (k, val, lab) => `<button class="tile ${imp[k] === val ? 'attiva' : ''}" data-act="srv-set" data-k="${k}" data-v="${val}">${lab}</button>`;
+  apriModale(`<h2>${LT('Sorveglianza a letto', 'Vigilância na cama')}</h2>
+    <p>${LT('Il dispositivo vicino al letto controlla con webcam e microfono. Quando c\'è un allarme suona qui e arriva ai telefoni. Lascia ComSLA aperto, con lo schermo acceso e il caricatore attaccato.', 'O dispositivo junto à cama vigia com webcam e microfone. Deixa o ComSLA aberto, com o ecrã ligado e o carregador.')}</p>
+    <div class="srv-stato">
+      <button class="tile ${SRV.on ? 'elimina' : 'speciale'} srv-grande" data-act="${SRV.on ? 'srv-ferma' : 'srv-avvia'}">${SRV.on ? LT('Ferma la sorveglianza', 'Parar a vigilância') : LT('Avvia la sorveglianza', 'Iniciar a vigilância')}</button>
+      ${SRV.on ? `<button class="tile" data-act="srv-pausa">${LT('Pausa 15 minuti (sono qui io)', 'Pausa 15 minutos')}</button>` : ''}
+      <div class="srv-dati"><div>${LT('Suono', 'Som')}: <span class="vox-barra"><i id="srv-liv"></i></span></div>
+        <div>${LT('Viso', 'Cara')}: <b id="srv-viso">–</b></div><div>${LT('Movimento', 'Movimento')}: <b id="srv-agit">–</b></div><div>${LT('Tosse nell\'ultimo minuto', 'Tosse no último minuto')}: <b id="srv-tosse">–</b></div></div>
+    </div>
+    <h3>${LT('Cosa controllare', 'O que vigiar')}</h3>
+    <div class="srv-opz">${opz('srvTosse', LT('Tosse continua o a raffica', 'Tosse contínua ou seguida'))}${opz('srvAgit', LT('Agitazione', 'Agitação'))}${opz('srvVoce', LT('Chiamata con la voce', 'Chamada com a voz'))}${opz('srvSopr', LT('Chiamata: sopracciglia alzate 3 volte', 'Chamada: sobrancelhas 3 vezes'))}${opz('srvBocca', LT('Chiamata: bocca aperta a lungo', 'Chamada: boca aberta muito tempo'))}${opz('srvSirena', LT('Sirena anche su questo dispositivo', 'Sirene também neste dispositivo'))}</div>
+    <h3>${LT('Sensibilità', 'Sensibilidade')}</h3>
+    <div class="srv-opz">${scelta('srvSens', 'bassa', LT('Bassa (meno falsi allarmi)', 'Baixa'))}${scelta('srvSens', 'media', LT('Media', 'Média'))}${scelta('srvSens', 'alta', LT('Alta (non perde niente)', 'Alta'))}</div>
+    <h3>${LT('Tempo minimo tra due allarmi uguali', 'Tempo mínimo entre alarmes iguais')}</h3>
+    <div class="srv-opz">${[1, 3, 5, 10].map(m => scelta('srvPausaMin', m, m + ' min')).join('')}</div>
+    <h3>${LT('Telefoni', 'Telefones')}</h3>
+    <ol class="srv-passi">
+      <li>${LT('Su ogni telefono installa l\'app gratuita <b>ntfy</b> (Play Store o App Store).', 'Em cada telefone instala a app gratuita <b>ntfy</b>.')}</li>
+      <li>${LT('Nell\'app tocca <b>+</b> e scrivi questo nome, uguale:', 'Na app toca em <b>+</b> e escreve este nome:')} <code class="srv-topic">${esc(imp.srvTopic || LT('(si crea all\'avvio)', '(cria-se ao iniciar)'))}</code></li>
+      <li>${LT('Premi <b>Prova</b> qui sotto: deve arrivare una notifica. Nelle impostazioni di ntfy attiva «Ignora Non disturbare» per le notifiche urgenti, così suona anche di notte.', 'Carrega em <b>Teste</b>: deve chegar uma notificação.')}</li>
+    </ol>
+    <p><small>${LT('Il nome è il vostro codice segreto: chi lo conosce riceve gli allarmi. Viaggia solo il testo dell\'allarme, mai audio o immagini.', 'O nome é o vosso código secreto. Só viaja o texto do alarme.')}</small></p>
+    <h3>${LT('Ultimi allarmi', 'Últimos alarmes')}</h3>
+    <div id="srv-log" class="srv-log">${srvLogHtml()}</div>
+    <div class="azioni">
+      <button class="tile" data-act="srv-prova">${LT('Prova: manda un allarme ai telefoni', 'Teste: enviar um alarme')}</button>
+      <button class="tile" data-act="srv-nuovocodice">${LT('Cambia il codice', 'Mudar o código')}</button>
+      <button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button>
+    </div>`);
+}
+
 /* ================= AZIONI ================= */
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if(!el) return;
@@ -2485,12 +2732,16 @@ document.addEventListener('click', e => {
       salva(); renderNav(); render(); modaleSezioni(); break; }
     case 'cat': if(el.dataset.id === 'componi' && catAtt !== 'componi') ordCache = {}; catAtt = el.dataset.id; pagina = 0; eliminaModo = false; renderNav(); render(); break;
     case 'pag': pagina += +el.dataset.d; render(); break;
-    case 'frase': msg = t; mostraMsg(); parla(t); statFrase(t, catAtt); break;
+    case 'frase': msg = t; mostraMsg(); parla(t); statFrase(t, catAtt); inComposizione = false; break;
+    case 'pezzo':
+      // un'azione (Massaggiami…) comincia una frase nuova; parti del corpo e destra/sinistra si aggiungono
+      if(el.dataset.verbo || !inComposizione || !msg) msg = t; else msg += ' ' + t;
+      inComposizione = true; mostraMsg(); parla(t); break;
     case 'modello': msg = t; mostraMsg(); catAtt = el.dataset.dest || 'parole'; pagina = 0; renderNav(); render(); break;
     case 'parola': case 'sugg-parola': aggiungiParola(t); if(a === 'sugg-parola' || imp.ogniParola) render(); else render(); break;
     case 'parla':
       if(msg.includes('…')){ msg = msg.replace(/\s*…\s*/g, ' ').replace(/\s+([?,])/g, '$1').trim(); mostraMsg(); }
-      parla(msg); statFrase(msg, catAtt);
+      parla(msg); statFrase(msg, catAtt); inComposizione = false;
       if(catAtt === 'componi' && msg && msg === fraseComposta()) imparaFrase();
       // dopo aver parlato, i clic con lo sguardo vanno in pausa (il puntatore resta attivo)
       if(imp.pausaDopoParla !== false && stream && !inPausa){ if(parlando) pausaDopo = true; else impostaPausa(true); }
@@ -2531,7 +2782,7 @@ document.addEventListener('click', e => {
     case 'c-ricomincia': comp = nuovaFrase(); msg = ''; mostraMsg(); render(); break;
     case 'c-tempo': comp.tempo = comp.tempo === 'ora' ? 'prima' : comp.tempo === 'prima' ? 'dopo' : 'ora'; render(); aggiornaComposta(); break;
     case 'c-layout': imp.compLayout = imp.compLayout === 'colonne' ? 'righe' : 'colonne'; salva(); render(); break;
-    case 'sos': sos(); statFrase(T('c_aiuto'), 'aiuto'); break;
+    case 'sos': sos(); statFrase(T('c_aiuto'), 'aiuto'); if(imp.srvTopic) srvAllarme('aiuto', LT('ha premuto AIUTO', 'carregou em AJUDA')); break;
     case 'pausa': impostaPausa(!inPausa); break;
     case 'tasto': msg += (msg===''||msg.endsWith(' ')) && t!==' ' ? t : t.toLowerCase(); mostraMsg(); render(); break;
     case 'lettera-canc': msg = msg.slice(0,-1); mostraMsg(); render(); break;
@@ -2579,6 +2830,15 @@ document.addEventListener('click', e => {
       <div class="azioni"><button class="tile speciale" data-act="chiudi">${esc(T('chiudi'))}</button></div>`); break;
     case 'sito': apriSito(el.dataset.u); break;
     case 'statistiche': modaleStatistiche(); break;
+    case 'sorveglianza': modaleSorveglianza(); break;
+    case 'srv-avvia': srvAvvia().then(modaleSorveglianza); break;
+    case 'srv-ferma': srvFerma(); modaleSorveglianza(); break;
+    case 'srv-pausa': SRV.pausaFino = Date.now() + 15 * 60000; srvSegnale(); srvNota('pausa', LT('Pausa di 15 minuti', 'Pausa de 15 minutos')); chiudiModale(); break;
+    case 'srv-opz': imp[el.dataset.k] = !imp[el.dataset.k]; salva(); modaleSorveglianza(); break;
+    case 'srv-set': imp[el.dataset.k] = isNaN(+el.dataset.v) ? el.dataset.v : +el.dataset.v; salva(); modaleSorveglianza(); break;
+    case 'srv-prova': if(!imp.srvTopic){ imp.srvTopic = srvTopicNuovo(); salva(); } srvAllarme('prova', LT('Se leggi questo, gli allarmi arrivano su questo telefono.', 'Se lês isto, os alarmes chegam a este telefone.')); modaleSorveglianza(); break;
+    case 'srv-nuovocodice': if(window.confirm(LT('Cambiare il codice? Poi va riscritto nell\'app ntfy di tutti i telefoni.', 'Mudar o código?'))){ imp.srvTopic = srvTopicNuovo(); salva(); modaleSorveglianza(); } break;
+    case 'srv-visto': srvSirenaStop(); $('srv-allarme').classList.remove('vis'); srvNota('visto', LT('Allarme visto', 'Alarme visto'), true); break;
     case 'labiale': voxZitto(); modaleLabiale(); break;
     case 'lab-inizia': labSessione(); break;
     case 'lab-pausa': if(labSess){ labSess.stop = true; labUI(null, LT('In pausa', 'Em pausa')); } break;
@@ -2944,8 +3204,9 @@ function ciclo(){
   let r;
   try{ r = landmarker.detectForVideo(v, performance.now()); }catch(e){ return; }
   const lm = r.faceLandmarks && r.faceLandmarks[0];
-  if(!lm){ stato('visoNo'); chiusiDa = 0; aggiornaAnello(0); return; }
+  if(!lm){ if(SRV.on) srvVisivo(null); stato('visoNo'); chiusiDa = 0; aggiornaAnello(0); return; }
   const p = posaTesta(r);
+  if(SRV.on) srvVisivo(r, p);
   if(calibrando){ if(performance.now() >= calibrando.da) calibrando.campioni.push(p); return; }
   if(!centro) return;
 

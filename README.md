@@ -90,3 +90,15 @@ L'app spiega il motivo sotto il pulsante **Avvia con la webcam**. I casi più co
 ComSLA **non è un dispositivo medico** e non sostituisce gli ausili prescritti. In caso di emergenza non affidarti solo al pulsante AIUTO.
 
 Ispirato all'esperienza di [eSLA](https://www.esla.it), comunicatore gratuito per persone con SLA.
+
+## Sorveglianza a letto
+
+Da **Impostazioni › Sorveglianza a letto**: il dispositivo vicino al letto (tablet o PC con webcam) controlla
+con webcam e microfono **tosse continua o a raffica**, **agitazione** e **chiamate** (voce, sopracciglia alzate
+3 volte, bocca aperta a lungo, tasto AIUTO). L'allarme suona sul dispositivo e arriva ai telefoni tramite
+l'app gratuita **ntfy** (si iscrive al codice mostrato nella finestra). Viaggia solo il testo dell'allarme,
+mai audio o immagini. Con il buio il controllo visivo si sospende e resta il microfono.
+
+Un server Home Assistant può iscriversi allo stesso codice ntfy e far suonare una sirena SmartLife/Tuya.
+
+È un aiuto in più, non un dispositivo medico: può dare falsi allarmi o non accorgersi di qualcosa.
